@@ -5089,17 +5089,17 @@
         },
         {
             "name": "drupal/entity_print",
-            "version": "2.20.0",
+            "version": "2.21.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/entity_print.git",
-                "reference": "8.x-2.20"
+                "reference": "8.x-2.21"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/entity_print-8.x-2.20.zip",
-                "reference": "8.x-2.20",
-                "shasum": "e89ff5234eb1dd4d2f6e500cdf594272c9f216a1"
+                "url": "https://ftp.drupal.org/files/projects/entity_print-8.x-2.21.zip",
+                "reference": "8.x-2.21",
+                "shasum": "d6a3db4717109079bbbea93f53a9b4e77bfdbc13"
             },
             "require": {
                 "dompdf/dompdf": ">=2.0.7",
@@ -5115,8 +5115,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "8.x-2.20",
-                    "datestamp": "1794419450",
+                    "version": "8.x-2.21",
+                    "datestamp": "1796835943",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -5163,7 +5163,8 @@
             ],
             "support": {
                 "source": "https://git.drupalcode.org/project/entity_print"
-            }
+            },
+            "published-time": "2026-12-09T03:26:01+00:00"
         },
         {
             "name": "drupal/entity_reference_revisions",
@@ -9670,26 +9671,26 @@
         },
         {
             "name": "drupal/publishcontent",
-            "version": "1.8.0",
+            "version": "1.9.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/publishcontent.git",
-                "reference": "8.x-1.8"
+                "reference": "8.x-1.9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/publishcontent-8.x-1.8.zip",
-                "reference": "8.x-1.8",
-                "shasum": "cbf12ecf96001a12afdad8b9610d66674f44bf12"
+                "url": "https://ftp.drupal.org/files/projects/publishcontent-8.x-1.9.zip",
+                "reference": "8.x-1.9",
+                "shasum": "9b8a228fb227aff83be6f50d7ea4e8b8c5585d2e"
             },
             "require": {
-                "drupal/core": "^10.2 || ^11"
+                "drupal/core": "^10.3 || ^11"
             },
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "8.x-1.8",
-                    "datestamp": "1773160688",
+                    "version": "8.x-1.9",
+                    "datestamp": "1796835959",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -9732,9 +9733,14 @@
             ],
             "description": "Adds a 'Publish' or 'Unpublish' link on the node edit/view pages, and a 'Publish Link' field if the Views module is enabled.",
             "homepage": "https://www.drupal.org/project/publishcontent",
+            "keywords": [
+                "Actively maintained",
+                "Administration tools"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/publishcontent"
-            }
+            },
+            "published-time": "2026-12-09T14:45:35+00:00"
         },
         {
             "name": "drupal/purge",
@@ -11672,17 +11678,17 @@
         },
         {
             "name": "drupal/webform",
-            "version": "6.3.1",
+            "version": "6.3.2",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/webform.git",
-                "reference": "6.3.1"
+                "reference": "6.3.2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/webform-6.3.1.zip",
-                "reference": "6.3.1",
-                "shasum": "f737cb4e614df7f54b9bb77fe40109e7abab789b"
+                "url": "https://ftp.drupal.org/files/projects/webform-6.3.2.zip",
+                "reference": "6.3.2",
+                "shasum": "0109781672699a81ac30ddc8ab2d500050e6fed5"
             },
             "require": {
                 "drupal/core": "^10.3 || ^11.0"
@@ -11728,8 +11734,8 @@
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "6.3.1",
-                    "datestamp": "1790179518",
+                    "version": "6.3.2",
+                    "datestamp": "1796837556",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -11771,12 +11777,17 @@
             ],
             "description": "Enables the creation of webforms and questionnaires.",
             "homepage": "https://drupal.org/project/webform",
+            "keywords": [
+                "Actively maintained",
+                "Integrations"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/webform",
                 "issues": "https://www.drupal.org/project/issues/webform?version=8.x",
                 "docs": "https://www.drupal.org/docs/8/modules/webform",
                 "forum": "https://drupal.stackexchange.com/questions/tagged/webform"
-            }
+            },
+            "published-time": "2026-12-09T17:30:35+00:00"
         },
         {
             "name": "drupal/webform_encrypt",
