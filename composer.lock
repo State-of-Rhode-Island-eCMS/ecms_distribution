@@ -17746,14 +17746,14 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:State-of-Rhode-Island-eCMS/ecms_profile.git",
-                "reference": "89a20292bb93dbb403c336a31c688af849abc55f"
+                "reference": "ae7a10827eb3effc32d7aef3d0dd2cf59c0eb0ce"
             },
             "require": {
                 "composer/installers": "^1.9 || ^2.0",
                 "cweagans/composer-patches": "^1.6",
                 "drupal/acquia_connector": "^4.1",
                 "drupal/acquia_purge": "^1.1",
-                "drupal/acquia_search": "^3.0",
+                "drupal/acquia_search": "^3.2",
                 "drupal/acsf": "^2.82",
                 "drupal/address": "^2.0.4",
                 "drupal/address_phonenumber": "^10.0",
@@ -17945,7 +17945,7 @@
                 }
             ],
             "description": "Drupal installation profile for the State of Rhode Island's eCMS system",
-            "time": "2026-12-10T13:23:19+00:00"
+            "time": "2026-12-10T13:28:41+00:00"
         },
         {
             "name": "sabberworm/php-css-parser",
