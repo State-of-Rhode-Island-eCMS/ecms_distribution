@@ -17757,7 +17757,7 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:State-of-Rhode-Island-eCMS/ecms_profile.git",
-                "reference": "0ee622005eade2cababf9748a89f187e2b01cb19"
+                "reference": "6985902a4473311a964596139c2507799a67b3c4"
             },
             "require": {
                 "composer/installers": "^1.9 || ^2.0",
@@ -17923,7 +17923,7 @@
                     },
                     "drupal/paragraphs": {
                         "3090200 - Paragraph access check uses default revision instead of referencing revision": "https://www.drupal.org/files/issues/2026-07-06/paragraphs-parent-access-block-content-skip-3090200-97.patch",
-                        "2887353 - Paragraph Translation Sync": "https://gist.githubusercontent.com/pfrilling/87798df963feab76fbef5f4abe65fa10/raw/76c8f8cd06574b16b7da71ea2a0c1708d6d21871/paragraphs-translation-sync-2887353-60.patch"
+                        "2887353 - Paragraph Translation Sync": "https://gist.githubusercontent.com/pfrilling/87798df963feab76fbef5f4abe65fa10/raw/7eb65aa116180f5152e395df0b326dee5f5215b4/paragraphs-translation-sync-2887353-60.patch"
                     },
                     "drupal/seckit": {
                         "3536611 - Add support for the Cross-Origin-Opener-Policy (COOP) header": "https://gist.githubusercontent.com/pfrilling/9e27b66ee95c85ae510c1a8fcb24593b/raw/49e4da0b175fa1064b5827f9bd76242596212bc9/gistfile1.txt"
@@ -17956,7 +17956,7 @@
                 }
             ],
             "description": "Drupal installation profile for the State of Rhode Island's eCMS system",
-            "time": "2026-12-10T13:38:05+00:00"
+            "time": "2026-12-10T13:39:30+00:00"
         },
         {
             "name": "sabberworm/php-css-parser",
