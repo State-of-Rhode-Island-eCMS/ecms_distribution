@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2ce28b568c2f2f9f2f03d6ee7fca8107",
+    "content-hash": "208c4c457323c86b62f24851d1fbcc26",
     "packages": [
         {
             "name": "acquia/http-hmac-php",
@@ -17758,11 +17758,11 @@
         },
         {
             "name": "rhodeislandecms/ecms_profile",
-            "version": "dev-RIGA-894/contrib-module-updates",
+            "version": "dev-rc/2.0.15",
             "source": {
                 "type": "git",
                 "url": "git@github.com:State-of-Rhode-Island-eCMS/ecms_profile.git",
-                "reference": "3c11b3151f88d6ccd1a0bd64dbb3c05d1a9cfd57"
+                "reference": "1dcbfc26e44045a9ff43756e04956e71673a3a8d"
             },
             "require": {
                 "composer/installers": "^1.9 || ^2.0",
@@ -17961,7 +17961,7 @@
                 }
             ],
             "description": "Drupal installation profile for the State of Rhode Island's eCMS system",
-            "time": "2026-12-10T14:09:46+00:00"
+            "time": "2026-12-10T14:16:27+00:00"
         },
         {
             "name": "sabberworm/php-css-parser",
