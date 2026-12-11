@@ -12,7 +12,7 @@ It is built on these rules:
 ## Requirements
 
 - Node 24 on your own machine (`.nvmrc`). The DDEV container stays on Node 10 for the distribution's older build, so run the commands below on the host.
-- Drupal core 11.4 with the Design Tokens patch in `patches/` (applied by Composer), and Canvas 1.12.
+- Drupal core 11.4 with the Design Tokens patch in `patches/` (applied by Composer), and Canvas 1.14.
 
 ## Commands
 
@@ -114,7 +114,7 @@ After adding a component or changing its props, run the check below. It fails if
 ddev governor-drush php:script themes/custom/bayberry/scripts/check-canvas-components.php
 ```
 
-Things Canvas 1.12 is particular about:
+Things Canvas is particular about. These were found on 1.12, and the templates and recipes still work unchanged on 1.14:
 
 - **Don't give a `format: date` prop an example.** Canvas stores it in a form its own config schema rejects, and the next recipe that touches the component fails.
 - **A required prop only binds to a required field.** In a content template, Canvas offers a field for a required prop only if the field is required too. This is why the News body field is required.
