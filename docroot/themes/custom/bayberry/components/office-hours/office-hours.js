@@ -111,6 +111,92 @@
   }
 
   /**
+   * When an open spell ends: the current slot's close, carried on through any
+   * slot that starts by then, today or on the coming days.
+   *
+   * @param {{week: Array, exceptions: Array}} hours
+   * @param {{date: string, day: number, minutes: number}} now
+   * @param {number} close
+   *   The current slot's close, in minutes after today's midnight.
+   * @return {number}
+   *   Minutes after today's midnight, or Infinity when the office stays open
+   *   past the days this looks ahead.
+   */
+  function openUntil(hours, now, close) {
+    const horizon = (LOOKAHEAD_DAYS + 1) * 1440;
+    const slots = [];
+    for (let offset = 0; offset <= LOOKAHEAD_DAYS; offset += 1) {
+      const { date, day } = offset ? addDays(now.date, offset) : now;
+      slotsFor(hours, date, day).slots.forEach((slot) => {
+        slots.push({ open: slot.open + offset * 1440, close: slot.close + offset * 1440 });
+      });
+    }
+    let end = close;
+    let next = slots.find((slot) => slot.open <= end && slot.close > end);
+    while (next && end < horizon) {
+      end = next.close;
+      next = slots.find((slot) => slot.open <= end && slot.close > end);
+    }
+    return end < horizon ? end : Infinity;
+  }
+
+  /**
+   * Names a coming day: "today", "tomorrow", a weekday, or past a week a date.
+   *
+   * @param {number} offset
+   *   Days from today.
+   * @param {string} date
+   *   The day as YYYY-MM-DD.
+   * @param {string} locale
+   * @return {string}
+   */
+  function dayName(offset, date, locale) {
+    if (offset === 0) {
+      return Drupal.t("today");
+    }
+    if (offset === 1) {
+      return Drupal.t("tomorrow");
+    }
+    const noon = new Date(`${date}T12:00:00Z`);
+    return offset < 7
+      ? noon.toLocaleDateString(locale, { weekday: "long", timeZone: "UTC" })
+      : noon.toLocaleDateString(locale, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          timeZone: "UTC",
+        });
+  }
+
+  /**
+   * The sentence for an office that is open now.
+   *
+   * @param {{week: Array, exceptions: Array}} hours
+   * @param {{date: string, day: number, minutes: number}} now
+   * @param {{open: number, close: number}} current
+   * @param {string} locale
+   * @return {string}
+   */
+  function openMessage(hours, now, current, locale) {
+    const end = openUntil(hours, now, current.close);
+    if (end === Infinity) {
+      return Drupal.t("Open now");
+    }
+    if (end === 1440) {
+      return Drupal.t("Open now until midnight");
+    }
+    // Within a day a time is enough; past that, name the day too.
+    if (end - now.minutes <= 1440) {
+      return Drupal.t("Open now until !time", { "!time": formatTime(end) });
+    }
+    const offset = Math.floor(end / 1440);
+    return Drupal.t("Open now until !when at !time", {
+      "!when": dayName(offset, addDays(now.date, offset).date, locale),
+      "!time": formatTime(end % 1440),
+    });
+  }
+
+  /**
    * Whether the office is open, and the sentence that says so.
    *
    * @param {{week: Array, exceptions: Array}} hours
@@ -122,13 +208,7 @@
     const today = slotsFor(hours, now.date, now.day);
     const current = currentSlot(hours, now, today.slots);
     if (current) {
-      return {
-        open: true,
-        message:
-          current.close === 1440
-            ? Drupal.t("Open now until midnight")
-            : Drupal.t("Open now until !time", { "!time": formatTime(current.close) }),
-      };
+      return { open: true, message: openMessage(hours, now, current, locale) };
     }
 
     // Why today is different, when an exception closed the office all day.
@@ -144,28 +224,11 @@
         .slots.filter((slot) => offset || slot.open > now.minutes)
         .sort((a, b) => a.open - b.open)[0];
       if (next) {
-        let when;
-        if (offset === 0) {
-          when = Drupal.t("today");
-        } else if (offset === 1) {
-          when = Drupal.t("tomorrow");
-        } else {
-          const noon = new Date(`${date}T12:00:00Z`);
-          when =
-            offset < 7
-              ? noon.toLocaleDateString(locale, { weekday: "long", timeZone: "UTC" })
-              : noon.toLocaleDateString(locale, {
-                  weekday: "long",
-                  month: "long",
-                  day: "numeric",
-                  timeZone: "UTC",
-                });
-        }
         return {
           open: false,
           message: Drupal.t("!reason We open !when at !time", {
             "!reason": reason,
-            "!when": when,
+            "!when": dayName(offset, date, locale),
             "!time": formatTime(next.open),
           }),
         };
@@ -183,7 +246,7 @@
         } catch {
           return;
         }
-        if (!hours?.week?.length || !window.Intl) {
+        if (!(hours?.week?.length || hours?.exceptions?.length) || !window.Intl) {
           return;
         }
         const text = element.querySelector('[data-slot="status"]');
