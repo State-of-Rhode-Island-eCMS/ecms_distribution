@@ -1,0 +1,56 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 4929ca89-9a60-4efd-bf04-08b92f4cf8dc
+  bundle: news
+  default_langcode: en
+  depends:
+    ebbde5fe-c1a7-47aa-9adb-68e164e9338e: media
+default:
+  revision_uid:
+    -
+      target_id: 0
+  status:
+    -
+      value: true
+  uid:
+    -
+      target_id: 0
+  title:
+    -
+      value: 'Sample executive order: title goes here'
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_news_body:
+    -
+      value: '<p>This is a <strong>sample</strong> executive order.</p><h2>Why</h2><ul><li>One</li><li>Two</li></ul>'
+      format: full_html
+  field_news_contact:
+    -
+      value: 'Press Office, 401-222-2080'
+  field_news_date:
+    -
+      value: '2027-01-05'
+  field_news_document:
+    -
+      entity: ebbde5fe-c1a7-47aa-9adb-68e164e9338e
+  field_news_number:
+    -
+      value: 27-01
+  field_news_summary:
+    -
+      value: 'Placeholder text.'
+  field_news_type:
+    -
+      value: executive_order

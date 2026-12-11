@@ -1,0 +1,9 @@
+{
+    "name": "rhodeislandecms/bayberry_roles",
+    "description": "The four State of Rhode Island editorial roles, with the labels Azure AD sign-in maps groups to.",
+    "type": "drupal-recipe",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "drupal/core": "^11.4"
+    }
+}

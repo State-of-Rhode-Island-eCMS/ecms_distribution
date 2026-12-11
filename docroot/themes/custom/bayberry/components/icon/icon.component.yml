@@ -1,0 +1,68 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Icon
+status: stable
+group: Internal
+description: |
+  A line icon on a gold disc. Decorative: it is hidden from screen readers, so
+  never use it as the only label for something.
+# Templates and other components use this one. Editors pick an icon through
+# the component that includes it, such as Icon Card.
+noUi: true
+props:
+  type: object
+  required:
+    - name
+  properties:
+    name:
+      type: string
+      title: Icon
+      description: Each name is a file in assets/icons.
+      enum:
+        - access
+        - basket
+        - briefcase
+        - calendar
+        - capitol
+        - car
+        - chat
+        - compass
+        - family
+        - heart
+        - home
+        - idea
+        - phone
+        - star
+        - store
+        - sun
+        - team
+      meta:enum:
+        access: Accessibility
+        basket: Basket (food)
+        briefcase: Briefcase (jobs)
+        calendar: Calendar
+        capitol: State House
+        car: Car
+        chat: Speech bubble
+        compass: Compass
+        family: Family
+        heart: Heart (health)
+        home: House
+        idea: Light bulb (idea)
+        phone: Phone
+        star: Star
+        store: Storefront (business)
+        sun: Sun
+        team: People (team)
+      examples:
+        - phone
+    size:
+      type: string
+      title: Size
+      enum:
+        - md
+        - sm
+      meta:enum:
+        md: Medium
+        sm: Small
+      examples:
+        - md

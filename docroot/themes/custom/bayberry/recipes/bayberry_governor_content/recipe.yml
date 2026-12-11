@@ -1,0 +1,6 @@
+name: "Governor content"
+description: "The starting pages, media and sample news for the Office of the Governor site."
+type: "Bayberry"
+recipes:
+  - bayberry_news
+  - bayberry_governor_page_template

@@ -1,26 +1,18 @@
 {#
 /**
  * @file
- * Bayberry page layout.
+ * Fallback page layout.
  *
- * Canvas renders page content into the content region.
+ * Canvas normally renders the whole page from its page template (a "page
+ * variant"), which replaces this file. This layout is used only when no Canvas
+ * page template applies, and prints the theme regions in the same order.
+ *
+ * The "disabled" region is never printed. See bayberry.info.yml.
  */
 #}
-<div class="flex min-h-screen flex-col font-sans text-slate-900">
-  {% if page.header %}
-    <header class="border-b border-slate-200" role="banner">
-      {{ page.header }}
-    </header>
-  {% endif %}
-
-  <main class="flex-1" role="main">
-    <a id="main-content" tabindex="-1"></a>
-    {{ page.content }}
-  </main>
-
-  {% if page.footer %}
-    <footer class="bg-brand text-white" role="contentinfo">
-      {{ page.footer }}
-    </footer>
-  {% endif %}
-</div>
+{{ page.global_header }}
+{{ page.page_header }}
+{{ page.highlighted }}
+{% include 'bayberry:main-content' with { content: page.content } only %}
+{{ page.need_help }}
+{{ page.page_footer }}

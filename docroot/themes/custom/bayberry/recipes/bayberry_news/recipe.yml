@@ -1,0 +1,51 @@
+name: "Bayberry news"
+description: "The News content type: press releases, executive orders and legislative transmittal messages."
+type: "Bayberry"
+recipes:
+  - bayberry_roles
+  - bayberry_media
+  - bayberry_canvas
+  - core/recipes/full_html_format_editor
+install:
+  - node
+  - datetime
+  - options
+  - text
+config:
+  strict:
+    # Field storages set the database layout, so they must match exactly.
+    - field.storage.node.field_news_action
+    - field.storage.node.field_news_body
+    - field.storage.node.field_news_contact
+    - field.storage.node.field_news_date
+    - field.storage.node.field_news_document
+    - field.storage.node.field_news_number
+    - field.storage.node.field_news_summary
+    - field.storage.node.field_news_type
+  import:
+    node:
+      - core.entity_view_mode.node.full
+      - core.entity_view_mode.node.teaser
+  actions:
+    user.role.content_author:
+      grantPermissions:
+        - "create news content"
+        - "edit any news content"
+        - "view own unpublished content"
+        - "view news revisions"
+    user.role.content_publisher:
+      grantPermissions:
+        - "create news content"
+        - "edit any news content"
+        - "delete any news content"
+        - "view own unpublished content"
+        - "view news revisions"
+        - "revert news revisions"
+    user.role.site_admin:
+      grantPermissions:
+        - "create news content"
+        - "edit any news content"
+        - "delete any news content"
+        - "view own unpublished content"
+        - "view news revisions"
+        - "revert news revisions"

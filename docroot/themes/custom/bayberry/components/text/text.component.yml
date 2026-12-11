@@ -1,0 +1,19 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Text
+status: stable
+group: Text
+description: |
+  Formatted text: paragraphs, lists, links and subheadings. Color comes from
+  the section it sits in.
+props:
+  type: object
+  required:
+    - text
+  properties:
+    text:
+      title: Text
+      type: string
+      contentMediaType: text/html
+      x-formatting-context: block
+      examples:
+        - "<p>The Office of the Governor is here to help. Tell us what you need and we will point you to the right place.</p>"

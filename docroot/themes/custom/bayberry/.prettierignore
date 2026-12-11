@@ -1,0 +1,14 @@
+# Build output and generated files.
+dist/
+src/css/generated/
+node_modules/
+package-lock.json
+test-results/
+
+# Theme and recipe config is exported by Drupal in its own YAML style.
+config/
+recipes/*/config/
+recipes/*/content/
+
+# See prettier.config.mjs.
+*.twig

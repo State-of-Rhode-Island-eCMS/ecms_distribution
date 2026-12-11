@@ -1,0 +1,74 @@
+/*
+ * Maps Bayberry's tokens into Tailwind utilities.
+ *
+ * Tailwind's default colors, type sizes, fonts, radii, line heights and
+ * breakpoints are removed, so only values from this system exist as utilities.
+ * The design is square-cornered: there are no radius tokens. rounded-full
+ * still works for the round icon discs and status dots.
+ */
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --radius-*: initial;
+  --leading-*: initial;
+  --tracking-*: initial;
+  --breakpoint-*: initial;
+
+  /* CSS variables can't be used in media queries, so breakpoints live here. */
+  --breakpoint-md: 43.75rem; /* 700px: card grids go multi-column */
+  --breakpoint-lg: 56.25rem; /* 900px: two-column layouts */
+  --breakpoint-xl: 60rem; /* 960px: the main navigation goes inline */
+}
+
+/*
+ * "inline" makes each utility reference the variable where it is used, not at
+ * :root. That is what lets a nested data-surface, or a scoped design token
+ * override, change what the utility resolves to.
+ *
+ * It only covers Tailwind's own utilities, such as font-medium. Tailwind also
+ * writes each name below once at :root, where var(--font-display) is fixed for
+ * the whole page. Hand-written CSS must use the variable on the right
+ * (--bayberry-font-display, --surface), never the Tailwind name on the left.
+ * tests/tokens.test.mjs checks that.
+ */
+@theme inline {
+  /* Semantic color roles, defined per surface in brand/surfaces.css. */
+  --color-surface: var(--surface);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-muted: var(--on-surface-muted);
+  --color-heading: var(--heading);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-action-hover: var(--action-hover);
+  --color-on-action-hover: var(--on-action-hover);
+  --color-focus-ring: var(--focus-ring);
+  --color-focus-halo: var(--focus-halo);
+  --color-field: var(--field);
+  --color-on-field: var(--on-field);
+  --color-field-border: var(--field-border);
+  --color-status-open: var(--status-open);
+  --color-status-closed: var(--status-closed);
+  --color-error: var(--error);
+  --color-tag: var(--tag);
+  --color-on-tag: var(--on-tag);
+  --color-icon-disc: var(--icon-disc);
+  --color-on-icon-disc: var(--on-icon-disc);
+
+  /* Design tokens from bayberry.tokens.yml. */
+  --font-display: var(--bayberry-font-display);
+  --font-body: var(--bayberry-font-body);
+  --font-script: var(--bayberry-font-script);
+
+  --font-weight-regular: var(--bayberry-weight-regular);
+  --font-weight-medium: var(--bayberry-weight-medium);
+  --font-weight-bold: var(--bayberry-weight-bold);
+  --font-weight-heavy: var(--bayberry-weight-heavy);
+}

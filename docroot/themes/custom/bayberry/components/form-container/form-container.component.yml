@@ -1,0 +1,10 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Form Container
+status: stable
+group: Forms
+description: |
+  A bordered white box for a form. Place the form inside it.
+slots:
+  form:
+    title: Form
+    description: The form to show.

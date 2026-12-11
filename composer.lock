@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "21be1b5bb2c152ea6386a5c8c3bf56d8",
+    "content-hash": "9e2b4a6ff8fe778ddfa804aa3f986c28",
     "packages": [
         {
             "name": "acquia/http-hmac-php",

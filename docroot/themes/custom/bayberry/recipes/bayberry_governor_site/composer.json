@@ -1,0 +1,10 @@
+{
+    "name": "rhodeislandecms/bayberry_governor_site",
+    "description": "Everything the Office of the Governor site needs, applied after core's standard recipe.",
+    "type": "drupal-recipe",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "drupal/core": "^11.4",
+        "drupal/canvas": "^1.12"
+    }
+}

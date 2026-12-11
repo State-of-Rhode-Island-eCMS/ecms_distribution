@@ -1,0 +1,1740 @@
+Design Tokens and CSS variables API for Drupal core 11.4.
+
+Issue:  https://www.drupal.org/project/drupal/issues/3531854
+Source: https://git.drupalcode.org/project/drupal/-/merge_requests/17039 (the 11.x
+        backport, at commit 043a25beac2e15368ae7a5b4a9cd0b25d390148f). The API
+        ships in core 11.5; remove this patch when the distribution gets there.
+
+Changed from the merge request for the 11.4 distribution:
+  - Tests and the spelling dictionary are left out.
+  - system_update_11501() is left out. Recording an 11.5 update number on an
+    11.4 site would make it skip later 11.4 system updates. A fresh install
+    creates the design_token entity type by itself. Existing sites need it
+    installed by a deploy step (see the Bayberry theme README).
+  - The core.services.yml hunk is rerolled so it applies to 11.4.14 without fuzz.
+
+diff --git a/core/config/schema/core.entity.schema.yml b/core/config/schema/core.entity.schema.yml
+--- a/core/config/schema/core.entity.schema.yml
++++ b/core/config/schema/core.entity.schema.yml
+@@ -89,6 +89,39 @@
+         type: boolean
+         label: 'Value'
+ 
++core.design_token.*:
++  type: config_entity
++  label: 'Design token'
++  constraints:
++    FullyValidatable: ~
++  mapping:
++    id:
++      type: machine_name
++      label: 'ID'
++    path:
++      type: string
++      label: 'The CSS variable path'
++      constraints:
++        Regex:
++          pattern: '/^[a-z0-9_\s\-\.]+$/'
++          message: "The %value path is not valid."
++    type:
++      type: string
++      label: 'The design token value type'
++      constraints:
++        PluginExists:
++          manager: plugin.manager.design_token_value
++          interface: 'Drupal\Core\Theme\DesignToken\DesignTokenValueInterface'
++    scopes:
++      type: sequence
++      label: 'The scopes of the value overrides.'
++      sequence:
++        type: design_token_value.[%parent.%parent.type]
++      constraints:
++        ValidSequenceKeys:
++          constraints:
++            CssSelector: []
++
+ field_formatter:
+   type: mapping
+   label: 'Field formatter'
+diff --git a/core/core.services.yml b/core/core.services.yml
+--- a/core/core.services.yml
++++ b/core/core.services.yml
+@@ -2088,5 +2088,17 @@
+       ]
+     tags:
+       - { name: needs_destruction }
++  plugin.manager.design_token:
++    class: Drupal\Core\Theme\DesignToken\DesignTokenPluginManager
++    arguments:
++      - '@module_handler'
++      - '@theme_handler'
++      - '@cache.discovery'
++      - '@plugin.manager.design_token_value'
++  Drupal\Core\Theme\DesignToken\DesignTokenPluginManagerInterface: '@plugin.manager.design_token'
++  plugin.manager.design_token_value:
++    class: Drupal\Core\Theme\DesignToken\DesignTokenValuePluginManager
++    parent: default_plugin_manager
++  Drupal\Core\Theme\DesignToken\DesignTokenValuePluginManagerInterface: '@plugin.manager.design_token_value'
+   Drupal\Core\Extension\ThemeSettingsProvider:
+     autowire: true
+diff --git a/core/modules/system/system.permissions.yml b/core/modules/system/system.permissions.yml
+--- a/core/modules/system/system.permissions.yml
++++ b/core/modules/system/system.permissions.yml
+@@ -32,3 +32,7 @@
+ administer actions:
+   title: 'Administer actions'
+   restrict access: true
++administer design tokens:
++  title: 'Administer design token entities'
++  description: 'Allows to administer the design tokens.'
++  restrict access: true
+diff --git a/core/config/schema/core.design_token_values.schema.yml b/core/config/schema/core.design_token_values.schema.yml
+new file mode 100644
+index 0000000000000000000000000000000000000000..03093843c947a79006cbc891b7aef9dfe541aa18
+--- /dev/null
++++ b/core/config/schema/core.design_token_values.schema.yml
+@@ -0,0 +1,48 @@
++design_token_value.dimension:
++  type: mapping
++  label: 'Dimension'
++  mapping:
++    value:
++      type: float
++      label: 'Value'
++    unit:
++      type: string
++      label: 'Unit'
++
++design_token_value.fontFamily:
++  type: sequence
++  label: 'Font families'
++  sequence:
++    type: string
++
++design_token_value.fontWeight:
++  type: integer
++  label: 'Font weight'
++  constraints:
++    Range:
++      min: 1
++      max: 1000
++
++design_token_value.number:
++  type: float
++  label: 'Number'
++
++design_token_value.typography:
++  type: mapping
++  label: 'Typography'
++  mapping:
++    fontFamily:
++      type: design_token_value.fontFamily
++      label: 'Font families'
++    fontSize:
++      type: design_token_value.dimension
++      label: 'Font size'
++    fontWeight:
++      type: design_token_value.fontWeight
++      label: 'Font weight'
++    letterSpacing:
++      type: design_token_value.dimension
++      label: 'Letter spacing'
++    lineHeight:
++      type: design_token_value.number
++      label: 'Line height'
+diff --git a/core/lib/Drupal/Core/Theme/DesignToken/Attribute/DesignTokenValue.php b/core/lib/Drupal/Core/Theme/DesignToken/Attribute/DesignTokenValue.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..755014516952ef8999ba3668d31cf9e2b4751720
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/DesignToken/Attribute/DesignTokenValue.php
+@@ -0,0 +1,32 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\DesignToken\Attribute;
++
++use Drupal\Component\Plugin\Attribute\Plugin;
++use Drupal\Core\StringTranslation\TranslatableMarkup;
++
++/**
++ * Defines design token value attribute.
++ */
++#[\Attribute(\Attribute::TARGET_CLASS)]
++class DesignTokenValue extends Plugin {
++
++  /**
++   * Constructor.
++   *
++   * @param string $id
++   *   The plugin ID.
++   * @param \Drupal\Core\StringTranslation\TranslatableMarkup|null $label
++   *   (optional) The human-readable name of the plugin.
++   * @param class-string|null $deriver
++   *   (optional) The deriver class.
++   */
++  public function __construct(
++    public readonly string $id,
++    public readonly ?TranslatableMarkup $label = NULL,
++    public readonly ?string $deriver = NULL,
++  ) {}
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/DesignToken/DesignToken.php b/core/lib/Drupal/Core/Theme/DesignToken/DesignToken.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ba11074217071a3f828357fab9551ab96df2654
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/DesignToken/DesignToken.php
+@@ -0,0 +1,81 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\DesignToken;
++
++use Drupal\Component\Plugin\Definition\PluginDefinition;
++use Drupal\Core\StringTranslation\TranslatableMarkup;
++
++/**
++ * A token: distinguishable by containing a $value property.
++ */
++class DesignToken extends PluginDefinition implements DtcgInterface {
++
++  /**
++   * DTCG: $type.
++   *
++   * Actual data type which ensures consistency, validation, and tool
++   * compatibility across platforms.
++   */
++  public readonly ?string $type;
++
++  /**
++   * Construct a DTCG token.
++   *
++   * @param string $provider
++   *   The Drupal extension providing the token.
++   * @param string $name
++   *   The token's machine name.
++   * @param \Drupal\Core\Theme\DesignToken\DesignTokenValueInterface $value
++   *   The token value.
++   * @param ?\Drupal\Core\Theme\DesignToken\Group $parent
++   *   The parent group.
++   * @param ?\Drupal\Core\StringTranslation\TranslatableMarkup $description
++   *   A plain text description explaining the token's purpose.
++   * @param ?string $type
++   *   The token type if present.
++   */
++  public function __construct(
++    string $provider,
++    public readonly string $name,
++    public readonly DesignTokenValueInterface $value,
++    public readonly ?Group $parent = NULL,
++    public readonly ?TranslatableMarkup $description = NULL,
++    ?string $type = NULL,
++  ) {
++    $this->type = $type ?? $parent->type ?? NULL;
++    $this->provider = $provider;
++    // Spaces are allowed path but not for plugin IDs.
++    $this->id = \strtr($this->getPath(), [' ' => '_']);
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function getType(): ?string {
++    return $this->type;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function getPath(): string {
++    return $this->parent ? ($this->parent->getPath() . '.' . $this->name) : $this->name;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function toDtcg(): array {
++    $data = [
++      '$type' => $this->type,
++      '$value' => $this->value->toDtcg(),
++    ];
++    if ($this->description) {
++      $data['$description'] = $this->description->render();
++    }
++    return $data;
++  }
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenPluginManager.php b/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenPluginManager.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..fb36ff92278cb6012cc9ce62efdbc375d9e9235a
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenPluginManager.php
+@@ -0,0 +1,180 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\DesignToken;
++
++use Drupal\Component\Plugin\Discovery\DiscoveryInterface;
++use Drupal\Component\Plugin\Exception\PluginException;
++use Drupal\Core\Cache\CacheBackendInterface;
++use Drupal\Core\Extension\ModuleHandlerInterface;
++use Drupal\Core\Extension\ThemeHandlerInterface;
++use Drupal\Core\Plugin\DefaultPluginManager;
++use Drupal\Core\Plugin\Discovery\YamlDiscovery;
++use Drupal\Core\Plugin\Factory\ContainerFactory;
++use Drupal\Core\StringTranslation\TranslatableMarkup;
++
++/**
++ * Defines a design tokens plugin manager.
++ *
++ * @method \Drupal\Core\Theme\DesignToken\DesignToken|null getDefinition($plugin_id, $exception_on_invalid = TRUE)
++ * @method \Drupal\Core\Theme\DesignToken\DesignToken[] getDefinitions()
++ *
++ * @internal
++ *   The design tokens API is experimental and is not meant for production use.
++ *   See https://www.drupal.org/core/experimental for more information.
++ */
++class DesignTokenPluginManager extends DefaultPluginManager implements DesignTokenPluginManagerInterface {
++
++  public function __construct(
++    ModuleHandlerInterface $module_handler,
++    protected readonly ThemeHandlerInterface $themeHandler,
++    CacheBackendInterface $cacheBackend,
++    protected readonly DesignTokenValuePluginManagerInterface $designTokenValuePluginManager,
++  ) {
++    $this->moduleHandler = $module_handler;
++    $this->factory = new ContainerFactory($this);
++    $this->alterInfo('design_token_info');
++    $this->setCacheBackend($cacheBackend, 'design_token', ['design_token']);
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function findDefinitions(): array {
++    $discovered = parent::findDefinitions();
++    return $this->extractDefinitions($discovered);
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  protected function getDiscovery(): DiscoveryInterface {
++    if (!$this->discovery) {
++      $this->discovery = new YamlDiscovery('tokens', $this->moduleHandler->getModuleDirectories() + $this->themeHandler->getThemeDirectories());
++    }
++    return $this->discovery;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  protected function providerExists(mixed $provider): bool {
++    /** @var string $provider */
++    return $this->moduleHandler->moduleExists($provider) || $this->themeHandler->themeExists($provider);
++  }
++
++  /**
++   * Convert raw plugin definitions from the discovery into a flattened list.
++   *
++   * YamlDiscovery doesn't know about the nested groups structure of DTCG and
++   * may create a plugin by group instead of a plugin by token.
++   *
++   * @param array $discovered
++   *   The raw plugin definitions from the discovery.
++   *
++   * @return array
++   *   The extracted definitions.
++   */
++  protected function extractDefinitions(array $discovered): array {
++    $definitions = [];
++    foreach ($discovered as $id => $data) {
++      // Id & provider have been automatically added by YamlDiscovery.
++      unset($data['id']);
++      $provider = $data['provider'];
++      unset($data['provider']);
++      $tree = $this->parseDtcg($provider, $id, $data);
++      $definitions += $this->flattenDefinitions($tree);
++    }
++    return $definitions;
++  }
++
++  /**
++   * Parse W3C DTCG format.
++   *
++   * @param string $provider
++   *   The Drupal extension providing the token.
++   * @param string $name
++   *   The token name.
++   * @param array $data
++   *   The raw DTCG data.
++   * @param ?\Drupal\Core\Theme\DesignToken\Group $parent
++   *   The parent group. NULL if root.
++   *
++   * @return \Drupal\Core\Theme\DesignToken\DtcgInterface|null
++   *   A DTCG object.
++   */
++  protected function parseDtcg(string $provider, string $name, array $data, ?Group $parent = NULL): ?DtcgInterface {
++    // phpcs:ignore Drupal.Semantics.FunctionT.NotLiteralString
++    $description = isset($data['$description']) ? new TranslatableMarkup($data['$description']) : NULL;
++
++    // An array with a $value property is a token.
++    if (isset($data['$value'])) {
++      try {
++        $data['$value'] = DesignTokenValuePluginBase::prepareConfiguration($data['$value']);
++        /** @var \Drupal\Core\Theme\DesignToken\DesignTokenValueInterface $value */
++        $value = $this->designTokenValuePluginManager->createInstance($data['$type'] ?? $parent?->type, $data['$value']);
++        return new DesignToken(
++          $provider,
++          $name,
++          $value,
++          $parent,
++          $description,
++          $data['$type'] ?? NULL
++        );
++      }
++      catch (PluginException) {
++        // Type does not have a design token value plugin or has an invalid
++        // structure.
++        return NULL;
++      }
++    }
++
++    // An array without a $value property is a group.
++    $group = new Group(
++      $provider,
++      $name,
++      [],
++      $parent,
++      $description,
++      $data['$type'] ?? NULL
++    );
++
++    $children = [];
++    foreach ($data as $childName => $childData) {
++      if (str_starts_with($childName, '$')) {
++        continue;
++      }
++
++      $child = $this->parseDtcg($provider, $childName, $childData, $group);
++      if ($child) {
++        $children[$childName] = $child;
++      }
++    }
++    $group->setChildren($children);
++    return $group;
++  }
++
++  /**
++   * Get Design Token plugins from a tree of processed DTCG objects.
++   *
++   * @param ?\Drupal\Core\Theme\DesignToken\DtcgInterface $dtcgTree
++   *   A DTCG object.
++   *
++   * @return array
++   *   The list of design token plugins.
++   */
++  protected function flattenDefinitions(?DtcgInterface $dtcgTree): array {
++    $tokens = [];
++    if ($dtcgTree instanceof DesignToken) {
++      $tokens[$dtcgTree->id()] = $dtcgTree;
++    }
++    elseif ($dtcgTree instanceof Group) {
++      foreach ($dtcgTree->getChildren() as $child) {
++        $tokens += $this->flattenDefinitions($child);
++      }
++    }
++    return $tokens;
++  }
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenPluginManagerInterface.php b/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenPluginManagerInterface.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..c54af7d7e540a49d42446964d334a84374c26889
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenPluginManagerInterface.php
+@@ -0,0 +1,41 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\DesignToken;
++
++use Drupal\Component\Plugin\PluginManagerInterface;
++
++/**
++ * Interface for design token manager.
++ *
++ * @internal
++ *   This API is experimental.
++ */
++interface DesignTokenPluginManagerInterface extends PluginManagerInterface {
++
++  /**
++   * {@inheritdoc}
++   *
++   * @return \Drupal\Core\Theme\DesignToken\DesignToken|null
++   *   The design token. NULL if not found.
++   */
++  public function getDefinition($plugin_id, $exception_on_invalid = TRUE);
++
++  /**
++   * {@inheritdoc}
++   *
++   * @return \Drupal\Core\Theme\DesignToken\DesignToken[]
++   *   The design tokens.
++   */
++  public function getDefinitions();
++
++  /**
++   * {@inheritdoc}
++   *
++   * @return \Drupal\Core\Theme\DesignToken\DesignToken[]
++   *   The design tokens.
++   */
++  public function findDefinitions(): array;
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenValueInterface.php b/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenValueInterface.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..73bd9d23cd945324fc72fdd9d24638444e250cbd
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenValueInterface.php
+@@ -0,0 +1,41 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\DesignToken;
++
++/**
++ * Interface for design tokens value plugins.
++ */
++interface DesignTokenValueInterface {
++
++  /**
++   * Exports as DTCG.
++   *
++   * @return mixed
++   *   DTCG data of the value key.
++   */
++  public function toDtcg(): mixed;
++
++  /**
++   * Exports as CSS value.
++   *
++   * @return string
++   *   The CSS variable.
++   */
++  public function toCss(): string;
++
++  /**
++   * Prepares configuration for plugin creation.
++   *
++   * Ensures that the configuration is an associative array.
++   *
++   * @param mixed $configuration
++   *   The configuration to prepare.
++   *
++   * @return array
++   *   The prepared configuration.
++   */
++  public static function prepareConfiguration(mixed $configuration): array;
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenValuePluginBase.php b/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenValuePluginBase.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..82825b61ffb7f4d049d2daa8c51fdf4ae4284d48
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenValuePluginBase.php
+@@ -0,0 +1,25 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\DesignToken;
++
++use Drupal\Core\Plugin\ConfigurablePluginBase;
++use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
++
++/**
++ * Base class for design token value plugins.
++ */
++abstract class DesignTokenValuePluginBase extends ConfigurablePluginBase implements DesignTokenValueInterface, ContainerFactoryPluginInterface {
++
++  /**
++   * {@inheritdoc}
++   */
++  public static function prepareConfiguration(mixed $configuration): array {
++    if (!is_array($configuration) || array_is_list($configuration)) {
++      $configuration = ['value' => $configuration];
++    }
++    return $configuration;
++  }
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenValuePluginCollection.php b/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenValuePluginCollection.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..ac8e585acc4fa1ea77c15ac12f648d72bed7c6a1
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenValuePluginCollection.php
+@@ -0,0 +1,70 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\DesignToken;
++
++use Drupal\Component\Plugin\ConfigurableInterface;
++use Drupal\Component\Plugin\LazyPluginCollection;
++use Drupal\Core\Theme\Entity\DesignToken as DesignTokenEntity;
++
++/**
++ * A collection of design token value plugins.
++ */
++class DesignTokenValuePluginCollection extends LazyPluginCollection {
++
++  public function __construct(
++    protected DesignTokenValuePluginManagerInterface $manager,
++    protected string $pluginId,
++    protected array $configurations = [],
++  ) {
++    if (!empty($this->configurations)) {
++      $instance_ids = array_keys($this->configurations);
++      $this->instanceIds = array_combine($instance_ids, $instance_ids);
++    }
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  protected function initializePlugin($instance_id): void {
++    $this->set($instance_id, $this->manager->createInstance($this->pluginId, DesignTokenValuePluginBase::prepareConfiguration($this->configurations[$instance_id] ?? [])));
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function setConfiguration(array $configuration) {
++    // Track each instance ID as it is updated.
++    $unprocessed_instance_ids = $this->getInstanceIds();
++
++    foreach ($configuration as $instance_id => $instance_configuration) {
++      $this->configurations[$instance_id] = $instance_configuration;
++      $instance = $this->get($instance_id);
++      if ($instance instanceof ConfigurableInterface) {
++        $instance->setConfiguration(DesignTokenValuePluginBase::prepareConfiguration($instance_configuration));
++      }
++      // Remove this instance ID from the list being updated.
++      unset($unprocessed_instance_ids[$instance_id]);
++    }
++
++    // Remove remaining instances that had no configuration specified for them.
++    foreach ($unprocessed_instance_ids as $unprocessed_instance_id) {
++      $this->removeInstanceId($unprocessed_instance_id);
++    }
++    return $this;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function getConfiguration(): array {
++    $preparedConfigurations = [];
++    foreach ($this->configurations as $instanceId => $configuration) {
++      $instance = $this->get($instanceId);
++      $preparedConfigurations[DesignTokenEntity::getConfigScopeName($instanceId)] = $instance->toDtcg();
++    }
++    return $preparedConfigurations;
++  }
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenValuePluginManager.php b/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenValuePluginManager.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..d0b4e33de4efffa0d4eeb9b5af0040d1ae9bea2a
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenValuePluginManager.php
+@@ -0,0 +1,33 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\DesignToken;
++
++use Drupal\Core\Cache\CacheBackendInterface;
++use Drupal\Core\Extension\ModuleHandlerInterface;
++use Drupal\Core\Plugin\DefaultPluginManager;
++use Drupal\Core\Theme\DesignToken\Attribute\DesignTokenValue;
++
++/**
++ * Defines a design token value plugin manager.
++ *
++ * @internal
++ *   The design tokens API is experimental and is not meant for production use.
++ *   See https://www.drupal.org/core/experimental for more information.
++ */
++class DesignTokenValuePluginManager extends DefaultPluginManager implements DesignTokenValuePluginManagerInterface {
++
++  public function __construct(\Traversable $namespaces, CacheBackendInterface $cache_backend, ModuleHandlerInterface $module_handler) {
++    parent::__construct(
++      'Plugin/DesignTokenValue',
++      $namespaces,
++      $module_handler,
++      DesignTokenValueInterface::class,
++      DesignTokenValue::class
++    );
++    $this->alterInfo('design_token_value_info');
++    $this->setCacheBackend($cache_backend, 'design_token_value_plugins');
++  }
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenValuePluginManagerInterface.php b/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenValuePluginManagerInterface.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..24c69efc89628c251502ae2e4238d312a9e84d9d
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/DesignToken/DesignTokenValuePluginManagerInterface.php
+@@ -0,0 +1,17 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\DesignToken;
++
++use Drupal\Component\Plugin\PluginManagerInterface;
++
++/**
++ * Interface for design token value manager.
++ *
++ * @internal
++ *   This API is experimental.
++ */
++interface DesignTokenValuePluginManagerInterface extends PluginManagerInterface {
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/DesignToken/DtcgInterface.php b/core/lib/Drupal/Core/Theme/DesignToken/DtcgInterface.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..97208c875a3d3c0839d51703e765b9e09d43bef9
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/DesignToken/DtcgInterface.php
+@@ -0,0 +1,40 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\DesignToken;
++
++/**
++ * Interface for DTCG tokens and groups.
++ *
++ * DTCG: Design Tokens Community Group.
++ *
++ * @see https://www.designtokens.org/
++ */
++interface DtcgInterface {
++
++  /**
++   * The type of the token or group.
++   *
++   * @return string|null
++   *   The type of the token or group. NULL if undefined.
++   */
++  public function getType(): ?string;
++
++  /**
++   * The path of the token or group.
++   *
++   * @return string
++   *   The path of the token or group.
++   */
++  public function getPath(): string;
++
++  /**
++   * Exports to the DTCG representation.
++   *
++   * @return array
++   *   The DTCG representation.
++   */
++  public function toDtcg(): array;
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/DesignToken/Enum/DimensionUnit.php b/core/lib/Drupal/Core/Theme/DesignToken/Enum/DimensionUnit.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..7edbe1d13f34cdf3e61fe8403ca65efa54aaa135
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/DesignToken/Enum/DimensionUnit.php
+@@ -0,0 +1,15 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\DesignToken\Enum;
++
++/**
++ * Enumeration of the dimension token value possible units.
++ */
++enum DimensionUnit: string implements DimensionUnitInterface {
++
++  case Rem = 'rem';
++  case Px = 'px';
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/DesignToken/Enum/DimensionUnitInterface.php b/core/lib/Drupal/Core/Theme/DesignToken/Enum/DimensionUnitInterface.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..b7cf610811317a05c27be7365607d766bdac6b6c
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/DesignToken/Enum/DimensionUnitInterface.php
+@@ -0,0 +1,10 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\DesignToken\Enum;
++
++/**
++ * Interface for dimension units.
++ */
++interface DimensionUnitInterface extends \BackedEnum {}
+diff --git a/core/lib/Drupal/Core/Theme/DesignToken/Enum/FontWeightAlias.php b/core/lib/Drupal/Core/Theme/DesignToken/Enum/FontWeightAlias.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..a4949bce0f8c1d8f1294582f6e6e3da0012319dc
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/DesignToken/Enum/FontWeightAlias.php
+@@ -0,0 +1,57 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\DesignToken\Enum;
++
++/**
++ * Enumeration of the font weight token value possible aliases.
++ */
++enum FontWeightAlias: string {
++
++  case Thin = 'thin';
++  case Hairline = 'hairline';
++  case ExtraLight = 'extra-light';
++  case UltraLight = 'ultra-light';
++  case Light = 'light';
++  case Normal = 'normal';
++  case Regular = 'regular';
++  case Book = 'book';
++  case Medium = 'medium';
++  case SemiBold = 'semi-bold';
++  case DemiBold = 'demi-bold';
++  case Bold = 'bold';
++  case ExtraBold = 'extra-bold';
++  case UltraBold = 'ultra-bold';
++  case Black = 'black';
++  case Heavy = 'heavy';
++  case ExtraBlack = 'extra-black';
++  case UltraBlack = 'ultra-black';
++
++  /**
++   * Gets value from the alias.
++   */
++  public function value(): int {
++    return match ($this) {
++      self::Thin => 100,
++      self::Hairline => 100,
++      self::ExtraLight => 200,
++      self::UltraLight => 200,
++      self::Light => 300,
++      self::Normal => 400,
++      self::Regular => 400,
++      self::Book => 400,
++      self::Medium => 500,
++      self::SemiBold => 600,
++      self::DemiBold => 600,
++      self::Bold => 700,
++      self::ExtraBold => 800,
++      self::UltraBold => 800,
++      self::Black => 900,
++      self::Heavy => 900,
++      self::ExtraBlack => 950,
++      self::UltraBlack => 950,
++    };
++  }
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/DesignToken/Group.php b/core/lib/Drupal/Core/Theme/DesignToken/Group.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..0060121128992d61161a8595994d8e5389a6590d
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/DesignToken/Group.php
+@@ -0,0 +1,107 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\DesignToken;
++
++use Drupal\Component\Assertion\Inspector;
++use Drupal\Core\StringTranslation\TranslatableMarkup;
++
++/**
++ * A group: distinguishable by not having a $value property.
++ */
++class Group implements DtcgInterface {
++
++  /**
++   * DTCG: $type.
++   *
++   * Actual data type which ensures consistency, validation, and tool
++   * compatibility across platforms.
++   */
++  public readonly ?string $type;
++
++  /**
++   * Construct a DTCG group.
++   *
++   * @param string $provider
++   *   The Drupal extension providing the group.
++   * @param string $name
++   *   The group's machine name.
++   * @param \Drupal\Core\Theme\DesignToken\DtcgInterface[] $children
++   *   The children (groups or tokens).
++   * @param ?\Drupal\Core\Theme\DesignToken\Group $parent
++   *   The parent group. Groups can be nested.
++   * @param ?\Drupal\Core\StringTranslation\TranslatableMarkup $description
++   *   A plain text description explaining the group's purpose.
++   * @param ?string $type
++   *   The group type if present.
++   */
++  public function __construct(
++    public readonly string $provider,
++    public readonly string $name,
++    protected array $children = [],
++    public readonly ?Group $parent = NULL,
++    public readonly ?TranslatableMarkup $description = NULL,
++    ?string $type = NULL,
++  ) {
++    $this->type = $type ?? $parent->type ?? NULL;
++    assert(Inspector::assertAllObjects($children, DtcgInterface::class));
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function getType(): ?string {
++    return $this->type;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function getPath(): string {
++    return $this->parent ? ($this->parent->getPath() . '.' . $this->name) : $this->name;
++  }
++
++  /**
++   * The group's children.
++   *
++   * @return array
++   *   The group's children.
++   */
++  public function getChildren(): array {
++    return $this->children;
++  }
++
++  /**
++   * Sets the group children.
++   *
++   * @param \Drupal\Core\Theme\DesignToken\DtcgInterface[] $children
++   *   The children to set.
++   *
++   * @return $this
++   *   The group object.
++   */
++  public function setChildren(array $children): static {
++    assert(Inspector::assertAllObjects($children, DtcgInterface::class));
++    $this->children = $children;
++    return $this;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function toDtcg(): array {
++    $data = [];
++    if ($this->type) {
++      $data['$type'] = $this->type;
++    }
++    if ($this->description) {
++      $data['$description'] = $this->description->render();
++    }
++    foreach ($this->children as $key => $child) {
++      $data[$key] = $child->toDtcg();
++    }
++    return $data;
++  }
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/Entity/DesignToken.php b/core/lib/Drupal/Core/Theme/Entity/DesignToken.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..00d8f7e157fae45a35053fd2a9ad05b7ce408d07
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/Entity/DesignToken.php
+@@ -0,0 +1,200 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\Entity;
++
++use Drupal\Core\Config\Entity\ConfigEntityBase;
++use Drupal\Core\Entity\Attribute\ConfigEntityType;
++use Drupal\Core\Entity\EntityStorageInterface;
++use Drupal\Core\Entity\EntityWithPluginCollectionInterface;
++use Drupal\Core\StringTranslation\TranslatableMarkup;
++use Drupal\Core\Theme\DesignToken\DesignTokenValuePluginCollection;
++use Drupal\Core\Theme\DesignToken\DesignTokenValuePluginManagerInterface;
++
++/**
++ * Configuration entity.
++ *
++ * Allow to override and scope design tokens.
++ *
++ * @internal
++ *   This API is experimental.
++ */
++#[ConfigEntityType(
++  id: 'design_token',
++  label: new TranslatableMarkup('Design token'),
++  entity_keys: [
++    'id' => 'id',
++    'label' => 'id',
++  ],
++  admin_permission: 'administer design tokens',
++  constraints: [
++    'ImmutableProperties' => [
++      'properties' => [
++        'id',
++        'path',
++        'type',
++      ],
++    ],
++  ],
++  config_export: [
++    'id',
++    'path',
++    'type',
++    'scopes',
++  ],
++)]
++class DesignToken extends ConfigEntityBase implements DesignTokenInterface, EntityWithPluginCollectionInterface {
++
++  /**
++   * The design token ID.
++   */
++  protected ?string $id;
++
++  /**
++   * The design token path.
++   */
++  protected string $path;
++
++  /**
++   * The design token type.
++   */
++  protected string $type;
++
++  /**
++   * The design token scopes.
++   */
++  protected array $scopes;
++
++  /**
++   * Holds the collection of scopes.
++   */
++  private DesignTokenValuePluginCollection $scopesCollection;
++
++  /**
++   * {@inheritdoc}
++   */
++  public function getCssVariableName(): string {
++    $name = $this->path;
++    $name = \strtr($name, [
++      '_' => '-',
++      ' ' => '-',
++      '.' => '-',
++    ]);
++    return "--{$name}";
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function getScopes(): DesignTokenValuePluginCollection {
++    if (!isset($this->scopesCollection)) {
++      /** @var \Drupal\Core\Theme\DesignToken\DesignTokenValuePluginManagerInterface $manager */
++      $manager = \Drupal::service(DesignTokenValuePluginManagerInterface::class);
++      $this->scopesCollection = new DesignTokenValuePluginCollection(
++        $manager,
++        $this->type,
++        $this->scopes,
++      );
++    }
++    return $this->scopesCollection;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function getPluginCollections() {
++    return ['scopes' => $this->getScopes()];
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function preSave(EntityStorageInterface $storage): void {
++    parent::preSave($storage);
++
++    // Ensure scope does not contain a dot.
++    foreach ($this->scopes as $scope => $value) {
++      if (\strpos($scope, '.') !== FALSE) {
++        $this->scopes[static::getConfigScopeName($scope)] = $value;
++        unset($this->scopes[$scope]);
++      }
++    }
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public static function toCss(array $tokens): string {
++    // Regroup values by scope.
++    $scopes = [];
++    foreach ($tokens as $token) {
++      foreach ($token->getScopes() as $scope => $value) {
++        $scope = static::getCssScopeName($scope);
++        if (!isset($scopes[$scope])) {
++          $scopes[$scope] = [];
++        }
++
++        $scopes[$scope][$token->getCssVariableName()] = $value;
++      }
++    }
++
++    return static::getCssVariablesInlineCss($scopes);
++  }
++
++  /**
++   * Prepares a scope for CSS usage.
++   *
++   * Transform DOT_CONVERSION_CHARACTER into dot.
++   *
++   * @param string $scope
++   *   The scope to convert.
++   *
++   * @return string
++   *   The converted scope.
++   */
++  public static function getCssScopeName(string $scope): string {
++    return \str_replace(self::DOT_CONVERSION_CHARACTER, '.', $scope);
++  }
++
++  /**
++   * Prepares a scope for config storage.
++   *
++   * Transform dot into DOT_CONVERSION_CHARACTER.
++   *
++   * @param string $scope
++   *   The scope to convert.
++   *
++   * @return string
++   *   The converted scope.
++   */
++  public static function getConfigScopeName(string $scope): string {
++    return \str_replace('.', self::DOT_CONVERSION_CHARACTER, $scope);
++  }
++
++  /**
++   * Prepares inline CSS from scope grouped CSS variables.
++   *
++   * @param array $scopes
++   *   The prepared scopes.
++   *
++   * @return string
++   *   The inline CSS.
++   */
++  protected static function getCssVariablesInlineCss(array $scopes): string {
++    $css = '';
++    foreach ($scopes as $scope => $variables) {
++      if (!\is_array($variables) || empty($variables)) {
++        continue;
++      }
++
++      $scope_variables = [];
++      foreach ($variables as $variableName => $variableValue) {
++        $scope_variables[] = "{$variableName}:{$variableValue->toCss()};";
++      }
++      $css .= "{$scope}{" . \implode('', $scope_variables) . '}';
++    }
++    return $css;
++  }
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/Entity/DesignTokenInterface.php b/core/lib/Drupal/Core/Theme/Entity/DesignTokenInterface.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..360fe2ec42089510bbe84f603f2f0c7b7ac6051c
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/Entity/DesignTokenInterface.php
+@@ -0,0 +1,53 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\Entity;
++
++use Drupal\Core\Config\Entity\ConfigEntityInterface;
++use Drupal\Core\Theme\DesignToken\DesignTokenValuePluginCollection;
++
++/**
++ * Interface for design token config entity.
++ *
++ * @internal
++ *   This API is experimental.
++ */
++interface DesignTokenInterface extends ConfigEntityInterface {
++
++  /**
++   * The character used has placeholder for the dot character.
++   *
++   * Keyed lists in config cannot accept dot. So this character is used when
++   * saving are reading the scopes in config.
++   */
++  public const string DOT_CONVERSION_CHARACTER = '%';
++
++  /**
++   * Gets CSS variable name.
++   *
++   * @return string
++   *   The CSS variable name.
++   */
++  public function getCssVariableName(): string;
++
++  /**
++   * Gets scopes with design token plugin values according to the type.
++   *
++   * @return \Drupal\Core\Theme\DesignToken\DesignTokenValuePluginCollection
++   *   The prepared scope collection.
++   */
++  public function getScopes(): DesignTokenValuePluginCollection;
++
++  /**
++   * Exports the given tokens into CSS variables.
++   *
++   * @param \Drupal\Core\Theme\Entity\DesignTokenInterface[] $tokens
++   *   The token entities.
++   *
++   * @return string
++   *   The inline CSS.
++   */
++  public static function toCss(array $tokens): string;
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/Plugin/DesignTokenValue/Dimension.php b/core/lib/Drupal/Core/Theme/Plugin/DesignTokenValue/Dimension.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..5b8508a3752b99d340e726bcda018952eaa255bb
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/Plugin/DesignTokenValue/Dimension.php
+@@ -0,0 +1,71 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\Plugin\DesignTokenValue;
++
++use Drupal\Core\StringTranslation\TranslatableMarkup;
++use Drupal\Core\Theme\DesignToken\Attribute\DesignTokenValue;
++use Drupal\Core\Theme\DesignToken\DesignTokenValuePluginBase;
++use Drupal\Core\Theme\DesignToken\Enum\DimensionUnit;
++use Drupal\Core\Theme\DesignToken\Enum\DimensionUnitInterface;
++
++/**
++ * Dimension design token value.
++ */
++#[DesignTokenValue(
++  id: 'dimension',
++  label: new TranslatableMarkup('Dimension'),
++)]
++class Dimension extends DesignTokenValuePluginBase {
++
++  /**
++   * An integer or floating-point value representing the numeric value.
++   */
++  protected int|float $value;
++
++  /**
++   * Unit of distance.
++   */
++  protected DimensionUnitInterface $unit;
++
++  /**
++   * {@inheritdoc}
++   */
++  public function defaultConfiguration(): array {
++    return [
++      'value' => 0,
++      'unit' => DimensionUnit::Px,
++    ] + parent::defaultConfiguration();
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function setConfiguration(array $configuration): static {
++    parent::setConfiguration($configuration);
++
++    $this->value = $this->configuration['value'];
++    $this->unit = $this->configuration['unit'] instanceof DimensionUnitInterface ? $this->configuration['unit'] : DimensionUnit::from($this->configuration['unit']);
++
++    return $this;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function toDtcg(): mixed {
++    return [
++      'value' => $this->value,
++      'unit' => $this->unit->value,
++    ];
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function toCss(): string {
++    return $this->value . $this->unit->value;
++  }
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/Plugin/DesignTokenValue/FontFamily.php b/core/lib/Drupal/Core/Theme/Plugin/DesignTokenValue/FontFamily.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..f010865df39b62b0599447e4eeac0182f8f4288d
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/Plugin/DesignTokenValue/FontFamily.php
+@@ -0,0 +1,65 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\Plugin\DesignTokenValue;
++
++use Drupal\Component\Utility\Html;
++use Drupal\Core\StringTranslation\TranslatableMarkup;
++use Drupal\Core\Theme\DesignToken\Attribute\DesignTokenValue;
++use Drupal\Core\Theme\DesignToken\DesignTokenValuePluginBase;
++
++/**
++ * Font family design token value.
++ */
++#[DesignTokenValue(
++  id: 'fontFamily',
++  label: new TranslatableMarkup('Font family'),
++)]
++class FontFamily extends DesignTokenValuePluginBase {
++
++  /**
++   * The array of font names (ordered from most to least preferred).
++   */
++  protected array $value;
++
++  /**
++   * {@inheritdoc}
++   */
++  public function defaultConfiguration(): array {
++    return [
++      'value' => [],
++    ] + parent::defaultConfiguration();
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function setConfiguration(array $configuration): static {
++    parent::setConfiguration($configuration);
++
++    if (is_array($this->configuration['value'])) {
++      $this->value = $this->configuration['value'];
++    }
++    elseif (is_string($this->configuration['value'])) {
++      $this->value = [$this->configuration['value']];
++    }
++
++    return $this;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function toDtcg(): mixed {
++    return $this->value;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function toCss(): string {
++    return implode(', ', array_map(Html::escape(...), $this->value));
++  }
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/Plugin/DesignTokenValue/FontWeight.php b/core/lib/Drupal/Core/Theme/Plugin/DesignTokenValue/FontWeight.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..3e95ab9cc993718ebc37891fa977fc17be4d12e9
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/Plugin/DesignTokenValue/FontWeight.php
+@@ -0,0 +1,68 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\Plugin\DesignTokenValue;
++
++use Drupal\Core\StringTranslation\TranslatableMarkup;
++use Drupal\Core\Theme\DesignToken\Attribute\DesignTokenValue;
++use Drupal\Core\Theme\DesignToken\DesignTokenValuePluginBase;
++use Drupal\Core\Theme\DesignToken\Enum\FontWeightAlias;
++
++/**
++ * Font weight design token value.
++ */
++#[DesignTokenValue(
++  id: 'fontWeight',
++  label: new TranslatableMarkup('Font weight'),
++)]
++class FontWeight extends DesignTokenValuePluginBase {
++
++  /**
++   * The font weight value.
++   */
++  protected int $value;
++
++  /**
++   * {@inheritdoc}
++   */
++  public function defaultConfiguration(): array {
++    return [
++      // 0 is not an authorized value, this forces to set an authorized value.
++      'value' => 0,
++    ] + parent::defaultConfiguration();
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function setConfiguration(array $configuration): static {
++    parent::setConfiguration($configuration);
++
++    if ($this->configuration['value'] instanceof FontWeightAlias) {
++      $this->value = $this->configuration['value']->value();
++      return $this;
++    }
++    if (is_string($this->configuration['value'])) {
++      $this->value = FontWeightAlias::from($this->configuration['value'])->value();
++      return $this;
++    }
++    $this->value = (int) $this->configuration['value'];
++    return $this;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function toDtcg(): mixed {
++    return $this->value;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function toCss(): string {
++    return (string) $this->value;
++  }
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/Plugin/DesignTokenValue/Number.php b/core/lib/Drupal/Core/Theme/Plugin/DesignTokenValue/Number.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..37c90a7404e85bd9e24f04ba2c0a08ee081c728f
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/Plugin/DesignTokenValue/Number.php
+@@ -0,0 +1,59 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\Plugin\DesignTokenValue;
++
++use Drupal\Core\StringTranslation\TranslatableMarkup;
++use Drupal\Core\Theme\DesignToken\Attribute\DesignTokenValue;
++use Drupal\Core\Theme\DesignToken\DesignTokenValuePluginBase;
++
++/**
++ * Number design token value.
++ */
++#[DesignTokenValue(
++  id: 'number',
++  label: new TranslatableMarkup('Number'),
++)]
++class Number extends DesignTokenValuePluginBase {
++
++  /**
++   * Numbers can be positive, negative and have fractions.
++   */
++  protected int|float $value;
++
++  /**
++   * {@inheritdoc}
++   */
++  public function defaultConfiguration(): array {
++    return [
++      'value' => 0,
++    ] + parent::defaultConfiguration();
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function setConfiguration(array $configuration): static {
++    parent::setConfiguration($configuration);
++
++    $this->value = $this->configuration['value'];
++
++    return $this;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function toDtcg(): mixed {
++    return $this->value;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function toCss(): string {
++    return (string) $this->value;
++  }
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/Plugin/DesignTokenValue/Typography.php b/core/lib/Drupal/Core/Theme/Plugin/DesignTokenValue/Typography.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..4f5b441676a06222487b484eac5fb85172e5fd86
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/Plugin/DesignTokenValue/Typography.php
+@@ -0,0 +1,127 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Core\Theme\Plugin\DesignTokenValue;
++
++use Drupal\Core\StringTranslation\TranslatableMarkup;
++use Drupal\Core\Theme\DesignToken\Attribute\DesignTokenValue;
++use Drupal\Core\Theme\DesignToken\DesignTokenValuePluginBase;
++use Drupal\Core\Theme\DesignToken\DesignTokenValuePluginManagerInterface;
++use Symfony\Component\DependencyInjection\Attribute\Autowire;
++
++/**
++ * Typography design token value.
++ */
++#[DesignTokenValue(
++  id: 'typography',
++  label: new TranslatableMarkup('Typography'),
++)]
++class Typography extends DesignTokenValuePluginBase {
++
++  /**
++   * The typography's properties.
++   *
++   * @var array|string[]
++   */
++  protected array $properties = [
++    'fontFamily' => 'fontFamily',
++    'fontSize' => 'dimension',
++    'fontWeight' => 'fontWeight',
++    'letterSpacing' => 'dimension',
++    'lineHeight' => 'number',
++  ];
++
++  /**
++   * The typography's font.
++   */
++  protected FontFamily $fontFamily;
++
++  /**
++   * The size of the typography.
++   */
++  protected Dimension $fontSize;
++
++  /**
++   * The weight of the typography.
++   */
++  protected FontWeight $fontWeight;
++
++  /**
++   * The horizontal spacing between characters.
++   */
++  protected Dimension $letterSpacing;
++
++  /**
++   * The vertical spacing between lines of typography.
++   */
++  protected Number $lineHeight;
++
++  public function __construct(
++    array $configuration,
++    $plugin_id,
++    $plugin_definition,
++    #[Autowire(service: 'plugin.manager.design_token_value')]
++    protected DesignTokenValuePluginManagerInterface $designTokenValuePluginManager,
++  ) {
++    parent::__construct($configuration, $plugin_id, $plugin_definition);
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function defaultConfiguration(): array {
++    return [
++      'fontFamily' => [],
++      'fontSize' => [
++        'value' => 0,
++        'unit' => 'px',
++      ],
++      'fontWeight' => '',
++      'letterSpacing' => [
++        'value' => 0,
++        'unit' => 'px',
++      ],
++      'lineHeight' => 0,
++    ] + parent::defaultConfiguration();
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function setConfiguration(array $configuration): static {
++    parent::setConfiguration($configuration);
++
++    foreach ($this->properties as $property => $type) {
++      $propertyConfig = static::prepareConfiguration($this->configuration[$property]);
++      $this->$property = $this->designTokenValuePluginManager->createInstance($type, $propertyConfig);
++    }
++
++    return $this;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function toDtcg(): mixed {
++    $data = [];
++    foreach ($this->properties as $property => $type) {
++      $data[$property] = $this->$property->toDtcg();
++    }
++
++    return $data;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function toCss(): string {
++    // letterSpacing is not allowed in the font shortcut.
++    return implode(' ', [
++      $this->fontWeight->toCss(),
++      $this->fontSize->toCss() . '/' . $this->lineHeight->toCss(),
++      $this->fontFamily->toCss(),
++    ]);
++  }
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/Plugin/Validation/Constraint/CssSelectorConstraint.php b/core/lib/Drupal/Core/Theme/Plugin/Validation/Constraint/CssSelectorConstraint.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..5fff4ae0bde350c5484f22eed266f9fb6f8c342f
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/Plugin/Validation/Constraint/CssSelectorConstraint.php
+@@ -0,0 +1,28 @@
++<?php
++
++declare(strict_types = 1);
++
++namespace Drupal\Core\Theme\Plugin\Validation\Constraint;
++
++use Drupal\Core\StringTranslation\TranslatableMarkup;
++use Drupal\Core\Validation\Attribute\Constraint;
++use Symfony\Component\Validator\Constraint as SymfonyConstraint;
++
++/**
++ * Checks if the string is a correct CSS selector.
++ */
++#[Constraint(
++  id: 'CssSelector',
++  label: new TranslatableMarkup('CSS selector', [], ['context' => 'Validation']),
++)]
++class CssSelectorConstraint extends SymfonyConstraint {
++
++  public function __construct(
++    public string $message = 'The CSS selector @scope is invalid.',
++    ?array $groups = NULL,
++    mixed $payload = NULL,
++  ) {
++    parent::__construct(groups: $groups, payload: $payload);
++  }
++
++}
+diff --git a/core/lib/Drupal/Core/Theme/Plugin/Validation/Constraint/CssSelectorConstraintValidator.php b/core/lib/Drupal/Core/Theme/Plugin/Validation/Constraint/CssSelectorConstraintValidator.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..d176d8486bcfa30c547c1d02a30c1d6b8b6012af
+--- /dev/null
++++ b/core/lib/Drupal/Core/Theme/Plugin/Validation/Constraint/CssSelectorConstraintValidator.php
+@@ -0,0 +1,38 @@
++<?php
++
++declare(strict_types = 1);
++
++namespace Drupal\Core\Theme\Plugin\Validation\Constraint;
++
++use Drupal\Core\Theme\Entity\DesignTokenInterface;
++use Symfony\Component\Validator\Constraint;
++use Symfony\Component\Validator\ConstraintValidator;
++use Symfony\Component\Validator\Exception\UnexpectedValueException;
++
++/**
++ * Validates the CssSelector constraint.
++ */
++class CssSelectorConstraintValidator extends ConstraintValidator {
++
++  /**
++   * {@inheritdoc}
++   */
++  public function validate(mixed $value, Constraint $constraint): void {
++    assert($constraint instanceof CssSelectorConstraint);
++
++    if (!is_string($value)) {
++      throw new UnexpectedValueException($value, 'string');
++    }
++
++    // In case it is a key that is tested.
++    $testedValue = str_replace(DesignTokenInterface::DOT_CONVERSION_CHARACTER, '.', $value);
++
++    // The goal of this regex is not validate the correctness of a CSS selector
++    // but to check the string can only be a CSS selector, correct or not, by
++    // prohibiting a full selector + property + value combination.
++    if (preg_match('/[{};]/', $testedValue)) {
++      $this->context->addViolation($constraint->message, ['@scope' => $value]);
++    }
++  }
++
++}

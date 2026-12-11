@@ -1,0 +1,41 @@
+{#
+/**
+ * @file
+ * Page Title: the band at the top of an inside page, with the page's h1.
+ *
+ * Props:
+ * - heading: the h1 text.
+ * - eyebrow: a short label above the heading.
+ * - eyebrow_url: makes the eyebrow a link.
+ * - eyebrow_detail: shown after the eyebrow, separated by a dot.
+ * - lead: a sentence or two under the heading.
+ * - date: an ISO date (2027-01-05), shown as "Jan 5, 2027".
+ *
+ * Always the brand surface, so it sets data-surface itself.
+ */
+#}
+<header{{ attributes.addClass('pt-10', 'pb-9').setAttribute('data-surface', 'brand').setAttribute('data-slot', 'page-title') }}>
+  <div class="page-width" data-slot="container">
+    {% if eyebrow|default('') %}
+      <p class="text-eyebrow mb-2" data-slot="eyebrow">
+        {%- if eyebrow_url|default('') -%}
+          <a href="{{ eyebrow_url }}">{{ eyebrow }}</a>
+        {%- else -%}
+          {{ eyebrow }}
+        {%- endif -%}
+        {%- if eyebrow_detail|default('') %} <span aria-hidden="true">·</span> {{ eyebrow_detail }}{% endif -%}
+      </p>
+    {% endif %}
+    <h1 class="text-h1 text-heading" data-slot="heading">{{ heading }}</h1>
+    <span class="bg-accent mt-4.5 block h-1.5 w-18" data-slot="rule"></span>
+    {% if lead|default('') %}
+      <p class="text-lead prose-width mt-4" data-slot="lead">{{ lead }}</p>
+    {% endif %}
+    {% if date|default('') %}
+      <p class="text-body mt-4" data-slot="date">
+        {# format_date translates the month name. Twig's own date filter is always English. #}
+        <time datetime="{{ date|date('Y-m-d') }}">{{ date|date('U')|format_date('custom', 'M j, Y') }}</time>
+      </p>
+    {% endif %}
+  </div>
+</header>

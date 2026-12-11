@@ -1,0 +1,40 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: News Details
+status: stable
+group: News
+description: |
+  The facts about a news item: its number, the action taken, the signed
+  document and a press contact. Rows left empty are not shown.
+props:
+  type: object
+  properties:
+    number:
+      type: string
+      title: Number
+      description: The order or bill number, for example "27-01".
+      examples:
+        - 27-01
+    action:
+      type: string
+      title: Action
+      description: For a transmittal message, what the Governor did with the bill.
+      examples:
+        - Signed
+    document:
+      $ref: json-schema-definitions://canvas.module/document
+      type: object
+      title: Document
+      description: The signed document, such as a PDF of the order.
+      # No example on purpose. The theme ships no sample document, and Canvas
+      # does not store an example for a media prop.
+    document_label:
+      type: string
+      title: Document link text
+      description: Leave empty to use the document's own title.
+      examples:
+        - Read Executive Order 27-01 (PDF)
+    contact:
+      type: string
+      title: Press contact
+      examples:
+        - Press Office, 401-222-2080

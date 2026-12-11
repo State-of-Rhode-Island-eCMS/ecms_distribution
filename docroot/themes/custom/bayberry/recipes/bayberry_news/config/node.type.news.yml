@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies: {  }
+name: News
+type: news
+description: 'A press release, executive order or legislative transmittal message.'
+help: null
+new_revision: true
+preview_mode: 1
+display_submitted: false

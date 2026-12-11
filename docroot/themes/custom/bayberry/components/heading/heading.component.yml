@@ -1,28 +1,66 @@
 $schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
 name: Heading
 status: stable
-description: 'A section heading.'
+group: Text
+description: |
+  A heading. Level sets the HTML element, so the page outline stays correct.
+  Style sets how it looks, so an h2 can look like a smaller heading. Color
+  comes from the section it sits in.
 props:
   type: object
   required:
     - text
+    - level
+    - style
   properties:
     text:
       type: string
       title: Text
       examples:
-        - 'Section heading'
+        - How can we help you?
     level:
       type: string
       title: Level
+      description: The heading's place in the page outline.
       enum:
+        - h1
         - h2
         - h3
         - h4
+        - h5
+        - h6
       meta:enum:
-        h2: 'Heading 2'
-        h3: 'Heading 3'
-        h4: 'Heading 4'
-      default: h2
+        h1: H1
+        h2: H2
+        h3: H3
+        h4: H4
+        h5: H5
+        h6: H6
       examples:
         - h2
+    style:
+      type: string
+      title: Style
+      description: How the heading looks. "Match level" follows the Level setting.
+      enum:
+        - auto
+        - display
+        - section
+        - subsection
+        - title
+        - eyebrow
+      meta:enum:
+        auto: Match level
+        display: Display (largest)
+        section: Section
+        subsection: Subsection
+        title: Title
+        eyebrow: Eyebrow (small uppercase)
+      examples:
+        - auto
+    visually_hidden:
+      type: boolean
+      title: Visually hidden
+      description: Hide the heading on screen but keep it for screen readers and the page outline.
+      examples:
+        - false

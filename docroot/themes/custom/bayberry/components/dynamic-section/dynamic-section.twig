@@ -1,0 +1,73 @@
+{#
+/**
+ * @file
+ * Dynamic Section: a full-width band with one to three columns.
+ *
+ * Props:
+ * - surface: inherit | default | subtle | brand | inverse. Sets data-surface,
+ *   which recolors everything inside. "inherit" sets nothing.
+ * - column_count: 1 | 2 | 3. Cells beyond the count are not rendered.
+ * - two_column_split: 50-50 | 45-55 | 60-40. Applies when column_count is 2.
+ * - width: default | narrow.
+ * - cell_align: top | center | stretch.
+ * - accent_rule: adds the gold rule along the top edge.
+ * - anchor_id: an id for in-page links.
+ *
+ * Slots: header, cell_1, cell_2, cell_3.
+ *
+ * Each map below pairs a prop value with whole class names. Tailwind finds
+ * classes by scanning this file as text, so never build one from parts.
+ */
+#}
+{% set columns = column_count|default(1) %}
+
+{% set width_classes = {
+  default: 'page-width',
+  narrow: 'page-width-narrow',
+} %}
+{% set columns_classes = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-1',
+  3: 'grid-cols-1 md:grid-cols-3',
+} %}
+{# The split fractions are layout geometry, the one place arbitrary values are allowed. #}
+{% set split_classes = {
+  '50-50': 'lg:grid-cols-2',
+  '45-55': 'lg:grid-cols-[1fr_1.2fr]',
+  '60-40': 'lg:grid-cols-[1.4fr_1fr]',
+} %}
+{% set align_classes = {
+  top: 'items-start',
+  center: 'items-center',
+  stretch: 'items-stretch',
+} %}
+
+{% set section_attributes = attributes.addClass('py-12').setAttribute('data-slot', 'dynamic-section') %}
+{% if accent_rule|default(false) %}
+  {% set section_attributes = section_attributes.addClass('border-t-4', 'border-accent') %}
+{% endif %}
+{% if surface|default('inherit') in ['default', 'subtle', 'brand', 'inverse'] %}
+  {% set section_attributes = section_attributes.setAttribute('data-surface', surface) %}
+{% endif %}
+{% if anchor_id|default('') %}
+  {% set section_attributes = section_attributes.setAttribute('id', anchor_id|clean_id) %}
+{% endif %}
+
+{% set header_content %}{% block header %}{% endblock %}{% endset %}
+
+<section{{ section_attributes }}>
+  <div class="{{ width_classes[width|default('default')]|default(width_classes.default) }}" data-slot="container">
+    {% if header_content|trim %}
+      <div class="mb-5" data-slot="header">{{ header_content }}</div>
+    {% endif %}
+    <div class="grid gap-4 {{ columns_classes[columns]|default(columns_classes[1]) }} {{ columns == 2 ? split_classes[two_column_split|default('50-50')]|default(split_classes['50-50']) }} {{ align_classes[cell_align|default('top')]|default(align_classes.top) }}" data-slot="cells">
+      <div class="flex min-w-0 flex-col gap-5" data-slot="cell">{% block cell_1 %}{% endblock %}</div>
+      {% if columns >= 2 %}
+        <div class="flex min-w-0 flex-col gap-5" data-slot="cell">{% block cell_2 %}{% endblock %}</div>
+      {% endif %}
+      {% if columns >= 3 %}
+        <div class="flex min-w-0 flex-col gap-5" data-slot="cell">{% block cell_3 %}{% endblock %}</div>
+      {% endif %}
+    </div>
+  </div>
+</section>

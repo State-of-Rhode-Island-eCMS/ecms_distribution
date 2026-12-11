@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {  }
+id: drupal_admin
+label: Drupal_Admin
+weight: 5
+is_admin: true
+permissions: {  }

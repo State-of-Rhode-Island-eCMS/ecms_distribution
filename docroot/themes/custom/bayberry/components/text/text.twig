@@ -1,0 +1,15 @@
+{#
+/**
+ * @file
+ * Text: formatted text from the rich text editor.
+ *
+ * Props:
+ * - text: HTML from the editor.
+ *
+ * The rich-text utility (src/css/base/elements.css) styles the elements an
+ * editor can produce.
+ */
+#}
+<div{{ attributes.addClass('rich-text').setAttribute('data-slot', 'text') }}>
+  {{ text }}
+</div>

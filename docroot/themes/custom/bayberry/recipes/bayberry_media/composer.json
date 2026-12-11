@@ -1,0 +1,9 @@
+{
+    "name": "rhodeislandecms/bayberry_media",
+    "description": "Image and document media types, and who can manage media.",
+    "type": "drupal-recipe",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "drupal/core": "^11.4"
+    }
+}
