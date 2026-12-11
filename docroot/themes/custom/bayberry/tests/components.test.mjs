@@ -27,6 +27,23 @@ const ARBITRARY_VALUE = /[a-z][\w:-]*-\[[^\]]+\]/g;
 /** Arbitrary values are allowed only for grid geometry. */
 const isGridGeometry = (utility) => /^(grid-cols|grid-rows)-\[/.test(utility.split(":").pop());
 
+/** A display utility behind a variant, such as md:block or group-open:table-cell. */
+const SHOWN_BY_VARIANT =
+  /:(block|inline|inline-block|flex|inline-flex|grid|inline-grid|contents|flow-root|list-item|table(-[\w-]+)?)$/;
+
+/**
+ * Every set of classes that lands on one element: a class attribute, a quoted
+ * string (one value of a class map), or all the arguments of one addClass().
+ */
+function classLists(source) {
+  const quoted = (text) => [...text.matchAll(/'([^']*)'/g)].map(([, classes]) => classes);
+  return [
+    ...[...source.matchAll(/class="([^"]*)"/g)].map(([, classes]) => classes),
+    ...quoted(source),
+    ...[...source.matchAll(/addClass\(([^)]*)/g)].map(([, args]) => quoted(args).join(" ")),
+  ].map((classes) => classes.split(/\s+/));
+}
+
 const iconsDir = new URL("../assets/icons/", import.meta.url);
 const iconFiles = readdirSync(iconsDir)
   .filter((name) => name.endsWith(".svg"))
@@ -106,15 +123,10 @@ describe("components", () => {
         // Drupal core ships unlayered .hidden and .invisible rules, which beat
         // every Tailwind utility. "hidden md:block" stays hidden. Write it
         // the other way around: "max-md:hidden" or "not-group-open:hidden".
-        const source = twig(name).replace(/\{#[\s\S]*?#\}/g, "");
-        const problems = [...source.matchAll(/(?:class="|')([^"']*)["']/g)]
-          .map(([, classes]) => classes.split(/\s+/))
+        const problems = classLists(twig(name).replace(/\{#[\s\S]*?#\}/g, ""))
           .filter(
             (classes) =>
-              (classes.includes("hidden") &&
-                classes.some((c) =>
-                  /:(block|inline|inline-block|flex|inline-flex|grid)$/.test(c),
-                )) ||
+              (classes.includes("hidden") && classes.some((c) => SHOWN_BY_VARIANT.test(c))) ||
               (classes.includes("invisible") && classes.some((c) => /:visible$/.test(c))),
           )
           .map((classes) => classes.join(" "));

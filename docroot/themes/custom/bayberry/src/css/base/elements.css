@@ -21,16 +21,6 @@
     color: var(--link-hover);
   }
 
-  /*
-   * Two rings, so focus is visible on every surface: the ring contrasts with
-   * the surface, the halo with the ring.
-   */
-  :focus-visible {
-    outline: 3px solid var(--focus-ring);
-    outline-offset: 2px;
-    box-shadow: 0 0 0 6px var(--focus-halo);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -42,6 +32,26 @@
   }
 }
 
+/*
+ * Two rings, so focus is visible on every surface: the ring contrasts with
+ * the surface, the halo with the ring.
+ *
+ * These rules sit outside the cascade layers on purpose. The halo is a
+ * box-shadow, and so is every ring-* and shadow-* utility. Inside the base
+ * layer the utility won, and the focused element lost its halo.
+ */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--focus-halo);
+}
+
+/* The skip link moves focus to <main>. It is not a control, so it shows no ring. */
+[data-slot="main-content"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 /* The first focusable element on every page. Visible only when focused. */
 @utility skip-link {
   position: absolute;
@@ -51,7 +61,7 @@
   padding: 0.625rem 0.875rem;
   background-color: var(--surface);
   color: var(--on-surface);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--bayberry-weight-bold);
 
   &:focus {
     left: 0.75rem;
@@ -100,7 +110,7 @@
   }
 
   & :where(strong, b) {
-    font-weight: var(--font-weight-bold);
+    font-weight: var(--bayberry-weight-bold);
   }
 
   & :where(blockquote) {
@@ -112,9 +122,17 @@
 /*
  * Accordion rows draw their own plus and minus, so hide the browser's
  * disclosure triangle. list-none covers every browser but older Safari.
+ *
+ * Each row shows the marker for its own state. The child combinators matter:
+ * a group-open variant also matches a closed row inside an open one.
  */
 @layer base {
   [data-slot="accordion-item"] > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  [data-slot="accordion-item"]:not([open]) > summary > [data-slot="marker-open"],
+  [data-slot="accordion-item"][open] > summary > [data-slot="marker-closed"] {
     display: none;
   }
 }
