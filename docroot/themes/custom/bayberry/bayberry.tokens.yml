@@ -1,0 +1,91 @@
+# Design tokens for the Bayberry theme, in the W3C Design Tokens (DTCG) format
+# read by Drupal core's Design Tokens API (core issue 3531854).
+#
+# A token's path becomes its CSS variable: bayberry.font.display is
+# --bayberry-font-display. Keys must be lowercase.
+#
+# The API has no color type yet. Colors live in src/css/brand/palette.css and
+# src/css/brand/surfaces.css until it does.
+#
+# scripts/tokens-to-css.mjs writes these values into the built stylesheet, so
+# the theme renders the same with or without the core patch. With the patch, a
+# site can override any of them through a core.design_token config entity.
+
+bayberry:
+  font:
+    $type: fontFamily
+    display:
+      $value: ["Barlow Semi Condensed", "Arial Narrow", sans-serif]
+    body:
+      $value: [Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif]
+    script:
+      $value: [Allura, "Brush Script MT", cursive]
+
+  weight:
+    $type: fontWeight
+    regular:
+      $value: 400
+    medium:
+      $value: 500
+    bold:
+      $value: 700
+    heavy:
+      $value: 800
+
+  # Layout widths. The page widths grow with the font-size setting.
+  width:
+    $type: dimension
+    page:
+      $description: "Maximum width of page content (1160px)."
+      $value: { value: 72.5, unit: rem }
+    narrow:
+      $description: "Maximum width of a narrow column, such as a form (820px)."
+      $value: { value: 51.25, unit: rem }
+    prose:
+      $description: "Maximum width of running text."
+      $value: { value: 44, unit: rem }
+    gutter:
+      $description: "Space between page content and the viewport edge."
+      $value: { value: 1.25, unit: rem }
+
+  # Type sizes. Fluid styles have a minimum and a maximum; the stylesheet scales
+  # between them with the viewport.
+  text:
+    $type: dimension
+    h1-min:
+      $value: { value: 2.4, unit: rem }
+    h1-max:
+      $value: { value: 4.25, unit: rem }
+    h2-min:
+      $value: { value: 1.7, unit: rem }
+    h2-max:
+      $value: { value: 2.4, unit: rem }
+    h3:
+      $value: { value: 1.35, unit: rem }
+    title:
+      $value: { value: 1.2, unit: rem }
+    title-sm:
+      $value: { value: 1.08, unit: rem }
+    lead:
+      $value: { value: 1.125, unit: rem }
+    body:
+      $value: { value: 1, unit: rem }
+    small:
+      $value: { value: 0.9, unit: rem }
+    label:
+      $value: { value: 0.85, unit: rem }
+    eyebrow:
+      $value: { value: 0.8, unit: rem }
+    overline:
+      $value: { value: 0.7, unit: rem }
+
+  leading:
+    $type: number
+    heading:
+      $value: 1.08
+    title:
+      $value: 1.3
+    body:
+      $value: 1.6
+    label:
+      $value: 1.2

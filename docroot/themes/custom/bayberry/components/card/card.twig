@@ -1,0 +1,14 @@
+{#
+/**
+ * @file
+ * Card: a box that holds other components.
+ *
+ * Slots:
+ * - content: the card's content.
+ *
+ * A card is a white box wherever it sits, so it sets the default surface.
+ */
+#}
+<div{{ attributes.addClass('border-border', 'border-t-accent', 'flex', 'grow', 'flex-col', 'items-start', 'gap-4', 'border-2', 'border-t-4', 'p-5.5').setAttribute('data-surface', 'default').setAttribute('data-slot', 'card') }}>
+  {% block content %}{% endblock %}
+</div>

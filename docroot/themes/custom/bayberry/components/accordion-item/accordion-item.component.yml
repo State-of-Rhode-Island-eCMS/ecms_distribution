@@ -1,0 +1,86 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Accordion Item
+status: stable
+group: Accordion
+description: |
+  One row of an Accordion: a title that opens to show its content. Place it
+  inside an Accordion.
+props:
+  type: object
+  required:
+    - title
+    - heading_level
+    - icon
+  properties:
+    title:
+      type: string
+      title: Title
+      examples:
+        - I lost my job
+    subtitle:
+      type: string
+      title: Subtitle
+      description: A short line under the title, such as the agency that helps.
+      examples:
+        - Department of Labor and Training
+    heading_level:
+      type: string
+      title: Title level
+      description: The title's place in the page outline. Under an H2 section heading, use H3.
+      enum:
+        - h2
+        - h3
+        - h4
+      meta:enum:
+        h2: H2
+        h3: H3
+        h4: H4
+      examples:
+        - h3
+    icon:
+      type: string
+      title: Icon
+      enum:
+        - none
+        - access
+        - basket
+        - briefcase
+        - calendar
+        - capitol
+        - car
+        - chat
+        - compass
+        - family
+        - heart
+        - home
+        - idea
+        - phone
+        - star
+        - store
+        - sun
+        - team
+      meta:enum:
+        none: No icon
+        access: Accessibility
+        basket: Basket (food)
+        briefcase: Briefcase (jobs)
+        calendar: Calendar
+        capitol: State House
+        car: Car
+        chat: Speech bubble
+        compass: Compass
+        family: Family
+        heart: Heart (health)
+        home: House
+        idea: Light bulb (idea)
+        phone: Phone
+        star: Star
+        store: Storefront (business)
+        sun: Sun
+        team: People (team)
+      examples:
+        - briefcase
+slots:
+  content:
+    title: Content
+    description: What the row shows when open, usually Text with a list of links.

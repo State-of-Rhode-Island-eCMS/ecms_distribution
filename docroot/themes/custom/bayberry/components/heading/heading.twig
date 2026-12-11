@@ -1,12 +1,35 @@
-{%
-  set sizes = {
-    h2: 'text-3xl',
-    h3: 'text-2xl',
-    h4: 'text-xl',
-  }
-%}
-{# The level becomes the tag name, so allow only the known levels. #}
-{% set level = level in sizes|keys ? level : 'h2' %}
-<{{ level }} class="{{ sizes[level] }} font-bold tracking-tight text-brand">
-  {{- text -}}
-</{{ level }}>
+{#
+/**
+ * @file
+ * Heading.
+ *
+ * Props:
+ * - text: the heading text.
+ * - level: h1 to h6. The HTML element.
+ * - style: auto | display | section | subsection | title | eyebrow.
+ * - visually_hidden: hide on screen, keep for assistive technology.
+ */
+#}
+{% set tag = level|default('h2') in ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] ? level|default('h2') : 'h2' %}
+
+{# What "Match level" resolves to. #}
+{% set level_styles = { h1: 'display', h2: 'section', h3: 'subsection', h4: 'title', h5: 'title', h6: 'title' } %}
+{% set style_classes = {
+  display: 'text-h1 text-heading',
+  section: 'text-h2 text-heading',
+  subsection: 'text-h3 text-heading',
+  title: 'text-title text-on-surface',
+  eyebrow: 'text-eyebrow text-on-surface',
+} %}
+
+{% set resolved_style = style|default('auto') %}
+{% if style_classes[resolved_style] is not defined %}
+  {% set resolved_style = level_styles[tag] %}
+{% endif %}
+
+{% set heading_attributes = attributes.setAttribute('data-slot', 'heading') %}
+{% set heading_attributes = visually_hidden|default(false)
+  ? heading_attributes.addClass('sr-only')
+  : heading_attributes.addClass(style_classes[resolved_style]) %}
+
+<{{ tag }}{{ heading_attributes }}>{{ text }}</{{ tag }}>

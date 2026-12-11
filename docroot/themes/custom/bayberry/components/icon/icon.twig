@@ -1,0 +1,23 @@
+{#
+/**
+ * @file
+ * Icon: a line icon on a disc. Decorative, so hidden from assistive technology.
+ *
+ * Props:
+ * - name: the file name, without ".svg", of an icon in assets/icons.
+ * - size: md | sm.
+ *
+ * The SVG is inlined so its strokes take the surface's icon color. The name
+ * is checked before it is used in a file path.
+ */
+#}
+{% set size_classes = {
+  md: 'size-13 *:size-6.5',
+  sm: 'size-10 *:size-5',
+} %}
+{% set icon_name = name|default('') %}
+{% if icon_name matches '/^[a-z][a-z-]*$/' %}
+  <span{{ attributes.addClass('bg-icon-disc', 'text-on-icon-disc', 'inline-flex', 'flex-none', 'items-center', 'justify-center', 'rounded-full', size_classes[size|default('md')]|default(size_classes.md)).setAttribute('aria-hidden', 'true').setAttribute('data-slot', 'icon') }}>
+    {{- source(componentMetadata.path ~ '/../../assets/icons/' ~ icon_name ~ '.svg', ignore_missing = true) -}}
+  </span>
+{% endif %}

@@ -1,0 +1,31 @@
+name: "Bayberry media"
+description: "Image and document media types, and who can manage media."
+type: "Bayberry"
+recipes:
+  - bayberry_roles
+  - core/recipes/image_media_type
+  - core/recipes/document_media_type
+install:
+  - media_library
+config:
+  actions:
+    user.role.content_author:
+      grantPermissions:
+        - "access media overview"
+        - "create media"
+        - "update any media"
+        - "view own unpublished media"
+    user.role.content_publisher:
+      grantPermissions:
+        - "access media overview"
+        - "create media"
+        - "update any media"
+        - "delete any media"
+        - "view own unpublished media"
+    user.role.site_admin:
+      grantPermissions:
+        - "access media overview"
+        - "create media"
+        - "update any media"
+        - "delete any media"
+        - "view own unpublished media"

@@ -1,0 +1,120 @@
+/*
+ * Element defaults: the styles a bare element gets inside any surface.
+ */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--surface);
+    color: var(--on-surface);
+  }
+
+  a {
+    color: var(--link);
+    text-decoration-line: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  a:hover {
+    color: var(--link-hover);
+  }
+
+  /*
+   * Two rings, so focus is visible on every surface: the ring contrasts with
+   * the surface, the halo with the ring.
+   */
+  :focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--focus-halo);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* The first focusable element on every page. Visible only when focused. */
+@utility skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: -9999px;
+  z-index: 100;
+  padding: 0.625rem 0.875rem;
+  background-color: var(--surface);
+  color: var(--on-surface);
+  font-weight: var(--font-weight-bold);
+
+  &:focus {
+    left: 0.75rem;
+  }
+}
+
+/*
+ * Formatted text from the rich text editor (the Text component, news bodies).
+ * Styles the elements an editor can produce; colors come from the surface.
+ */
+@utility rich-text {
+  max-width: calc(var(--bayberry-width-prose) * var(--fs));
+
+  & > * + * {
+    margin-top: 1em;
+  }
+
+  & :where(h2) {
+    @apply text-h2 text-heading;
+    margin-top: 1.5em;
+  }
+
+  & :where(h3) {
+    @apply text-h3 text-heading;
+    margin-top: 1.5em;
+  }
+
+  & :where(h4, h5, h6) {
+    @apply text-title;
+  }
+
+  & :where(ul, ol) {
+    padding-inline-start: 1.5em;
+  }
+
+  & :where(ul) {
+    list-style: disc;
+  }
+
+  & :where(ol) {
+    list-style: decimal;
+  }
+
+  & :where(li + li) {
+    margin-top: 0.35em;
+  }
+
+  & :where(strong, b) {
+    font-weight: var(--font-weight-bold);
+  }
+
+  & :where(blockquote) {
+    border-inline-start: 4px solid var(--accent);
+    padding-inline-start: 1em;
+  }
+}
+
+/*
+ * Accordion rows draw their own plus and minus, so hide the browser's
+ * disclosure triangle. list-none covers every browser but older Safari.
+ */
+@layer base {
+  [data-slot="accordion-item"] > summary::-webkit-details-marker {
+    display: none;
+  }
+}

@@ -1,24 +1,175 @@
 # Bayberry
 
-Bayberry is the eCMS front-end theme for sites built with Drupal Canvas.
-It uses single directory components (SDC) and Tailwind CSS 4.
+Bayberry is the Tailwind and Canvas theme for State of Rhode Island sites, and the successor to Quahog (the `ecms` theme). Its first site is the Office of the Governor.
 
-## Build
+It is built on these rules:
 
-The theme needs Node 24. The version is in `.nvmrc`.
+- **Pages are built in Drupal Canvas** from the single-directory components in `components/`. There are no Paragraphs and no Features modules.
+- **Styling is Tailwind CSS v4**, configured in CSS under `src/css/`.
+- **Site configuration ships as recipes** in `recipes/`.
+- **Design tokens** are declared in `bayberry.tokens.yml` for Drupal core's Design Tokens API.
 
-    nvm use
-    npm ci
-    npm run build
+## Requirements
 
-`npm run build` writes `dist/bayberry.css`. Git ignores `dist/`. CI builds
-it before the artifact is made.
+- Node 24 on your own machine (`.nvmrc`). The DDEV container stays on Node 10 for the distribution's older build, so run the commands below on the host.
+- Drupal core 11.4 with the Design Tokens patch in `patches/` (applied by Composer), and Canvas 1.12.
 
-Use `npm run watch` during development.
+## Commands
 
-## Components
+Run these in this directory.
 
-Components live in `components/`. Canvas lists each component that has a
-`*.component.yml` file with prop examples.
+| Command                | What it does                                                        |
+| ---------------------- | ------------------------------------------------------------------- |
+| `npm ci`               | Installs the build tools.                                           |
+| `npm run build`        | Builds `dist/bayberry.css`. CI runs this; `dist/` is not committed. |
+| `npm run dev`          | Rebuilds the CSS when a Twig or CSS file changes.                   |
+| `npm test`             | Checks tokens, surfaces, contrast and component conventions.        |
+| `npm run format`       | Formats CSS, JavaScript, YAML and Markdown with Prettier.           |
+| `npm run format:check` | Fails if anything is unformatted.                                   |
 
-Generated with the help of an LLM.
+`npm run dev` does not watch `bayberry.tokens.yml` or `src/css/brand/surfaces.css`. After changing either, run `npm run generate`.
+
+## The local Governor site
+
+The Governor site runs as a second site in the `ecms` DDEV project, at <https://ecms-governor.ddev.site>. Your existing ecms site is not touched.
+
+```sh
+npm ci && npm run build      # in this directory, on the host
+ddev governor-install        # anywhere in the project; also rebuilds from scratch
+ddev governor-drush uli      # drush against the Governor site
+```
+
+`ddev governor-install` drops and recreates the `governor` database, installs the `minimal` profile, applies core's `standard` recipe, then applies `recipes/bayberry_governor_site`. Set `GOVERNOR_PROFILE` to install from a different profile.
+
+## Layout
+
+```
+bayberry.tokens.yml      design tokens (fonts, weights, widths, type sizes)
+src/css/brand/           this site's identity: palette, surfaces, fonts
+src/css/base/            the shared system: Tailwind mapping, type, layout, elements
+src/css/generated/       built from the two sources above; not committed
+components/<name>/       one folder per component: .component.yml, .twig, optional .js
+templates/               Drupal template overrides
+recipes/                 bayberry_* are reusable; bayberry_governor_* are this site's
+scripts/                 the two generators
+tests/                   Node tests
+dist/                    built CSS; not committed
+```
+
+## Color: surfaces
+
+Color comes from the surface a component sits on, never from a prop.
+
+- Putting `data-surface="brand"` on an element redefines every color role for everything inside it. The surfaces are `default`, `subtle`, `brand`, `inverse` and `official`.
+- Components use role utilities such as `bg-surface`, `text-heading` and `border-border`. Tailwind's default palette is removed, so there is no `bg-blue-500`.
+- `src/css/brand/surfaces.css` defines the roles. Each value is written `light-dark(<light>, <dark>)`, so a role cannot have a light value without a dark one. The build expands these into rules that older browsers understand.
+- `npm test` fails if a surface is missing a role, or if a text, control or focus pair falls below WCAG 2.1 AA in either scheme.
+
+With no class on `<html>` the page follows the operating system's color scheme. The User Settings menu forces one with `html.light` or `html.dark`.
+
+## Type
+
+Use the type utilities in `src/css/base/typography.css` (`text-h1`, `text-title`, `text-lead`, `text-label`, and so on) for all text. Each one scales with the visitor's font-size and line-height settings. Tailwind's `text-sm`-style sizes are removed so a fixed size can't be used by accident.
+
+## Writing a component
+
+1. Create `components/<name>/<name>.component.yml` and `<name>.twig`. Add `<name>.js` only if it needs behavior; Drupal attaches it wherever the component renders.
+2. Give every prop and slot a `title`, and every required prop an `examples` entry. Canvas rejects the component otherwise.
+3. Map each enum prop to classes with a Twig hash, and look the value up:
+   ```twig
+   {% set width_classes = { default: 'page-width', narrow: 'page-width-narrow' } %}
+   <div class="{{ width_classes[width|default('default')] }}">
+   ```
+   Tailwind finds classes by scanning the Twig as text. Always write a class name whole; never build one from parts, and never put one in the YAML.
+4. Put `data-slot="<name>"` on the root and on each part. Tests, scripts and parents find parts by it.
+5. Variants describe a role (`primary`, `outline`), never a color. Only components that are a band or box of their own set `data-surface`.
+6. Read optional props with `|default()`. Canvas leaves an empty optional prop undefined.
+7. Never write `hidden md:block` or `invisible md:visible`. Drupal core has its own `.hidden` and `.invisible` rules outside any cascade layer, and they beat every Tailwind utility, so the element stays hidden. Write the opposite: `max-md:hidden`, `not-group-open:hidden`.
+
+`components/dynamic-section/` is the worked example.
+
+After adding a component or changing its props, run the check below. It fails if Canvas rejected the component or stored it in a form that later breaks a recipe.
+
+```sh
+ddev governor-drush php:script themes/custom/bayberry/scripts/check-canvas-components.php
+```
+
+Things Canvas 1.12 is particular about:
+
+- **Don't give a `format: date` prop an example.** Canvas stores it in a form its own config schema rejects, and the next recipe that touches the component fails.
+- **A required prop only binds to a required field.** In a content template, Canvas offers a field for a required prop only if the field is required too. This is why the News body field is required.
+- **For a file, use Canvas's own prop shapes**, such as `$ref: json-schema-definitions://canvas.module/document` or `.../image`. A plain URL prop will not bind to a media field.
+- **A list field binds by its label**, so "Executive Order" reaches the component, not `executive_order`.
+
+## Recipes
+
+`recipes/bayberry_governor_site` is the one to apply. It lists the others in order:
+
+| Recipe                            | What it sets up                                              |
+| --------------------------------- | ------------------------------------------------------------ |
+| `bayberry_roles`                  | The four roles, with the labels Azure AD sign-in matches on. |
+| `bayberry_theme`                  | Installs Bayberry and makes it the default theme.            |
+| `bayberry_media`                  | Image and document media types.                              |
+| `bayberry_canvas`                 | Canvas, limited to Bayberry's components.                    |
+| `bayberry_news`                   | The News content type and its Canvas template.               |
+| `bayberry_governor_page_template` | The Canvas page template (header, main content, footer).     |
+| `bayberry_governor_content`       | Starting pages, media and sample news.                       |
+
+Apply a recipe with `DRUPAL_DEV_SITE_PATH` set to the site's directory (`ddev governor-drush` sets it). Core's recipe command ignores `--uri`, and without the variable, imported files land in `sites/default/files`.
+
+### Component versions
+
+Canvas gives each component a version: a hash of its props and of how each prop is edited. What refers to that version differs by kind:
+
+- **Pages are content and carry no version.** An exported page picks up the current version when it is imported. Changing a component's props does not break exported pages, as long as the values they hold are still valid.
+- **The page template and content templates are config and pin a version.** After changing the props of a component that a template uses, export the template again (below). Otherwise a fresh install fails with "is not a version that exists on component config entity".
+
+A version can also change when the site around the component changes. A document prop is edited with the media library, so its version depends on the document media type existing. `bayberry_canvas` applies `bayberry_media` first for that reason. Keep that order.
+
+### Changing a template or the News content type
+
+Make the change on the local site, then export it into the recipe:
+
+```sh
+ddev governor-drush config:export -y      # writes to private/governor/config-sync
+```
+
+Copy the changed files into the recipe's `config/` directory and delete the `uuid:` line and any `_core:` block from each. Then run `ddev governor-install` to prove the recipes still apply from scratch.
+
+### Exporting content
+
+```sh
+ddev governor-drush content:export canvas_page <id> --with-dependencies \
+  --dir=themes/custom/bayberry/recipes/bayberry_governor_content/content
+```
+
+`--with-dependencies` brings the media and files a page uses. Use `node` in place of `canvas_page` for a news item.
+
+## Design tokens and the core patch
+
+`bayberry.tokens.yml` holds the tokens the core API can type today: font families, weights, dimensions and numbers. A token's path is its CSS variable, so `bayberry.font.display` is `--bayberry-font-display`. The API has no color type yet, which is why colors live in `src/css/brand/`.
+
+The build writes every token's default into the stylesheet, so the theme renders the same with or without the patch. With the patch, a site can override a token through a `design_token` config entity, and `src/Hook/BayberryHooks.php` attaches the overrides to the page:
+
+```yaml
+# config: core.design_token.bayberry_weight_heavy
+id: bayberry_weight_heavy
+path: bayberry.weight.heavy
+type: fontWeight
+scopes:
+  ":root": 900
+```
+
+The patch is `patches/drupal-core-3531854-design-tokens-api-mr17039.patch`. It is the 11.x merge request trimmed for 11.4: tests are left out, and so is the update hook that installs the `design_token` entity type. A site installed after the patch gets the entity type automatically. A site that already existed reports "mismatched entity definitions" on its status page until a deploy step installs it:
+
+```sh
+drush php:eval '$m = \Drupal::entityDefinitionUpdateManager(); if (!$m->getEntityType("design_token")) { $m->installEntityType(\Drupal::entityTypeManager()->getDefinition("design_token")); }'
+```
+
+Remove the patch when the distribution moves to core 11.5, which includes the API.
+
+## For CI
+
+- Build job, after the existing gulp steps: Node from this directory's `.nvmrc`, then `npm ci && npm run build` here. `dist/` must be in the deployed artifact; `node_modules/` must not.
+- Test job: `npm ci && npm test && npm run format:check` here.
+- Composer skips a patch that fails to apply without failing the build. Add a step that fails if `docroot/core/lib/Drupal/Core/Theme/Entity/DesignToken.php` is missing.

@@ -1,0 +1,10 @@
+name: "Bayberry theme"
+description: "Installs the Bayberry theme and makes it the default."
+type: "Bayberry"
+install:
+  - bayberry
+config:
+  actions:
+    system.theme:
+      simpleConfigUpdate:
+        default: bayberry

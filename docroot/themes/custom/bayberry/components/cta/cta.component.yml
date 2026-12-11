@@ -1,0 +1,54 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: CTA
+status: stable
+group: Text
+description: |
+  A call to action: a link styled as a button, an outlined button or a text
+  link with an arrow. Its colors come from the section it sits in.
+props:
+  type: object
+  required:
+    - text
+    - url
+    - variant
+    - direction
+  properties:
+    text:
+      type: string
+      title: Text
+      description: Say where the link goes, for example "Share your idea". Avoid "Click here".
+      examples:
+        - How can we help you?
+    url:
+      type: string
+      format: uri-reference
+      title: Link
+      examples:
+        - /how-can-we-help
+    variant:
+      type: string
+      title: Style
+      enum:
+        - primary
+        - outline
+        - link
+      meta:enum:
+        primary: Button
+        outline: Outlined button
+        link: Text link
+      examples:
+        - primary
+    direction:
+      type: string
+      title: Arrow
+      description: An arrow suggests moving forward to a page or back to a list.
+      enum:
+        - none
+        - forward
+        - back
+      meta:enum:
+        none: No arrow
+        forward: Forward arrow
+        back: Back arrow
+      examples:
+        - none

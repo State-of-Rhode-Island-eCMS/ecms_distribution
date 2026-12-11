@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_news_contact
+    - node.type.news
+id: node.news.field_news_contact
+field_name: field_news_contact
+entity_type: node
+bundle: news
+label: 'Press contact'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

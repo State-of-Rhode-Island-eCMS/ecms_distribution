@@ -1,0 +1,10 @@
+{
+    "name": "rhodeislandecms/bayberry_canvas",
+    "description": "Drupal Canvas as the page builder, limited to Bayberry components.",
+    "type": "drupal-recipe",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "drupal/core": "^11.4",
+        "drupal/canvas": "^1.12"
+    }
+}

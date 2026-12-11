@@ -1,0 +1,37 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Hero
+status: stable
+group: Layout
+description: |
+  The blue band at the top of the home page: the page's main (h1) heading, a
+  short description, buttons and a photo. Use it once, first on the page.
+props:
+  type: object
+  required:
+    - heading
+  properties:
+    heading:
+      type: string
+      title: Heading
+      description: The page's main heading. A page has only one.
+      examples:
+        - Let's get to work.
+    description:
+      type: string
+      title: Description
+      examples:
+        - We're here to make state government work for you. Tell us what you need, share an idea, or join us.
+    image:
+      $ref: json-schema-definitions://canvas.module/image
+      type: object
+      title: Photo
+      description: A cutout photo with a transparent background works best. It sits on the band's bottom edge.
+      examples:
+        - src: hero-example.png
+          alt: Placeholder portrait
+          width: 665
+          height: 900
+slots:
+  buttons:
+    title: Buttons
+    description: One or two CTAs. The "Outlined button" style suits this band.

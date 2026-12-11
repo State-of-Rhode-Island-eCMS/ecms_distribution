@@ -12,6 +12,7 @@
   <!-- Excluded patterns -->
   <exclude-pattern>*.css</exclude-pattern>
   <exclude-pattern>*.js</exclude-pattern>
+  <exclude-pattern>*/node_modules/*</exclude-pattern>
   <exclude-pattern>*Mock.php</exclude-pattern>
   <exclude-pattern>*Test.php</exclude-pattern>
   <exclude-pattern>*TestCase.php</exclude-pattern>

@@ -1,0 +1,106 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Dynamic Section
+status: stable
+group: Layout
+description: |
+  A full-width band that lays its content out in one to three columns. Theme
+  sets the band's color, and everything placed inside follows it.
+props:
+  type: object
+  required:
+    - surface
+    - column_count
+    - two_column_split
+    - width
+    - cell_align
+  properties:
+    surface:
+      type: string
+      title: Theme
+      description: The band's color. "Inherit" keeps the color of whatever the section sits in.
+      enum:
+        - inherit
+        - default
+        - subtle
+        - brand
+        - inverse
+      meta:enum:
+        inherit: Inherit
+        default: Default (white)
+        subtle: Subtle (lavender)
+        brand: Brand (blue)
+        inverse: Inverse (navy)
+      examples:
+        - inherit
+    column_count:
+      type: integer
+      title: Column count
+      description: Cells beyond this count are not shown.
+      enum:
+        - 1
+        - 2
+        - 3
+      meta:enum:
+        1: One
+        2: Two
+        3: Three
+      examples:
+        - 1
+    two_column_split:
+      type: string
+      title: Two-column split
+      description: How two columns share the width. Used only when Column count is Two.
+      enum:
+        - 50-50
+        - 45-55
+        - 60-40
+      meta:enum:
+        50-50: 50 / 50
+        45-55: 45 / 55
+        60-40: 60 / 40
+      examples:
+        - 50-50
+    width:
+      type: string
+      title: Width
+      description: Narrow suits forms and single columns of text.
+      enum:
+        - default
+        - narrow
+      meta:enum:
+        default: Default
+        narrow: Narrow
+      examples:
+        - default
+    cell_align:
+      type: string
+      title: Cell vertical alignment
+      enum:
+        - top
+        - center
+        - stretch
+      meta:enum:
+        top: Top
+        center: Center
+        stretch: Stretch (equal heights)
+      examples:
+        - top
+    accent_rule:
+      type: boolean
+      title: Gold top rule
+      examples:
+        - false
+    anchor_id:
+      type: string
+      title: Anchor ID
+      description: 'Lets a link jump to this section. Enter "find-help" to make links to #find-help work. Letters, numbers and hyphens.'
+slots:
+  header:
+    title: Header
+    description: A heading and intro above the columns.
+  cell_1:
+    title: Cell 1
+  cell_2:
+    title: Cell 2
+  cell_3:
+    title: Cell 3

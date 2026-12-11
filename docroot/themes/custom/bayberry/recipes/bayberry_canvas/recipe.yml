@@ -1,0 +1,51 @@
+name: "Bayberry Canvas"
+description: "Drupal Canvas as the page builder, limited to Bayberry components."
+type: "Bayberry"
+# Media comes first on purpose. Canvas records how each component prop is
+# edited, and for image and document props that depends on which media types
+# exist. Creating the media types first gives the components the same versions
+# on every install, and the templates in other recipes refer to those versions.
+recipes:
+  - bayberry_roles
+  - bayberry_theme
+  - bayberry_media
+install:
+  - canvas
+config:
+  strict: false
+  import:
+    canvas: "*"
+  actions:
+    # Editors build pages only from Bayberry's own components. Canvas creates a
+    # component entry for every single-directory component it finds, including
+    # those of other themes and modules, so turn them all off and then turn
+    # Bayberry's back on.
+    canvas.component.sdc.*.*:
+      setStatus: false
+    canvas.component.sdc.bayberry.*:
+      setStatus: true
+
+    # Code components and Brand Kit are left out on purpose: components come
+    # from the theme, and colors and fonts come from its tokens.
+    user.role.content_author:
+      grantPermissions:
+        - "create canvas_page"
+        - "edit canvas_page"
+        - "delete canvas_page"
+        - "publish auto-saves"
+    user.role.content_publisher:
+      grantPermissions:
+        - "create canvas_page"
+        - "edit canvas_page"
+        - "delete canvas_page"
+        - "publish auto-saves"
+    user.role.site_admin:
+      grantPermissions:
+        - "administer folders"
+        - "administer patterns"
+        - "administer page template"
+        - "administer content templates"
+        - "create canvas_page"
+        - "edit canvas_page"
+        - "delete canvas_page"
+        - "publish auto-saves"

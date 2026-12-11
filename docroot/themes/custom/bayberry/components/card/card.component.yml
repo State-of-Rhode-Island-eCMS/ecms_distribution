@@ -1,0 +1,10 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Card
+status: stable
+group: Cards
+description: |
+  A white box with a gold top edge that holds other components, such as a
+  heading, text and a CTA.
+slots:
+  content:
+    title: Content

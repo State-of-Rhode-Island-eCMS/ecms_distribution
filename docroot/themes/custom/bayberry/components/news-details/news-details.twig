@@ -1,0 +1,45 @@
+{#
+/**
+ * @file
+ * News Details: a short list of facts about a news item.
+ *
+ * Props (all optional; an empty one drops its row):
+ * - number: the order or bill number.
+ * - action: what the Governor did with a bill.
+ * - document: the signed document (src, title, filename, filesize, mimetype).
+ * - document_label: link text. Falls back to the document's title, then its
+ *   file name.
+ * - contact: the press contact.
+ *
+ * Renders nothing when every prop is empty.
+ */
+#}
+{% set rows = {
+  number: { label: 'Number'|t, value: number|default('') },
+  action: { label: 'Action'|t, value: action|default('') },
+  contact: { label: 'Press contact'|t, value: contact|default('') },
+} %}
+{% set document_src = document.src|default('') %}
+{% set has_document = document_src is not empty %}
+{% set has_rows = rows|filter(row => row.value is not empty)|length > 0 %}
+
+{% if has_rows or has_document %}
+  <dl{{ attributes.addClass('border', 'border-border', 'grid', 'gap-3', 'p-5').setAttribute('data-slot', 'news-details') }}>
+    {% for key, row in rows|filter(row => row.value is not empty) %}
+      <div data-slot="row">
+        <dt class="text-label text-on-surface-muted">{{ row.label }}</dt>
+        <dd class="text-body">{{ row.value }}</dd>
+      </div>
+    {% endfor %}
+    {% if has_document %}
+      <div data-slot="row">
+        <dt class="text-label text-on-surface-muted">{{ 'Document'|t }}</dt>
+        <dd class="text-body">
+          <a href="{{ document_src }}" data-slot="document">
+            {{- document_label|default(document.title|default(document.filename|default('Download the document'|t))) -}}
+          </a>
+        </dd>
+      </div>
+    {% endif %}
+  </dl>
+{% endif %}

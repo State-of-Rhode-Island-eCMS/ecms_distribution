@@ -7,7 +7,7 @@ dependencies:
     - bayberry
 id: bayberry_site_branding
 theme: bayberry
-region: header
+region: page_header
 weight: 0
 provider: null
 plugin: system_branding_block
