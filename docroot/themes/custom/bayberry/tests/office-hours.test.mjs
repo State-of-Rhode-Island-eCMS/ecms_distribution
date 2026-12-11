@@ -137,6 +137,42 @@ describe("office hours", () => {
     assert.equal(showAt("2026-12-16T23:00:00-05:00", { week }).text, "Open now until midnight");
   });
 
+  it("gives the end of back-to-back slots, not of the first", () => {
+    const week = [
+      { day: 3, open: 480, close: 720 },
+      { day: 3, open: 720, close: 1020 },
+    ];
+    assert.equal(showAt("2026-12-16T10:00:00-05:00", { week }).text, "Open now until 5pm");
+  });
+
+  it("names the day when it stays open past tomorrow's midnight", () => {
+    // Wednesday all day, then Thursday until 5pm.
+    const week = [
+      { day: 3, open: 0, close: 1440 },
+      { day: 4, open: 0, close: 1020 },
+    ];
+    assert.equal(
+      showAt("2026-12-16T10:00:00-05:00", { week }).text,
+      "Open now until tomorrow at 5pm",
+    );
+  });
+
+  it("gives no closing time when it is open all day every day", () => {
+    const week = [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, open: 0, close: 1440 }));
+    assert.deepEqual(showAt("2026-12-16T10:00:00-05:00", { week }), {
+      state: "open",
+      text: "Open now",
+    });
+  });
+
+  it("works from exception days alone", () => {
+    const exceptions = [{ date: "2026-12-16", open: 480, close: 720, comment: "" }];
+    assert.deepEqual(showAt("2026-12-16T10:00:00-05:00", { week: [], exceptions }), {
+      state: "open",
+      text: "Open now until 12pm",
+    });
+  });
+
   it("follows daylight saving time", () => {
     // Wednesday, July 15, 2026, 08:30 Eastern daylight time is 12:30 UTC.
     assert.equal(showAt("2026-07-15T12:30:00Z").state, "open");
