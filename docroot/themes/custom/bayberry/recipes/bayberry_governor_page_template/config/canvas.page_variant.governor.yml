@@ -3,10 +3,13 @@ status: true
 dependencies:
   config:
     - canvas.component.block.system_branding_block
+    - canvas.component.block.system_menu_block.footer
     - canvas.component.block.system_menu_block.main
     - canvas.component.marker.page_content
-    - canvas.component.sdc.bayberry.dynamic-section
+    - canvas.component.sdc.bayberry.heading
     - canvas.component.sdc.bayberry.main-content
+    - canvas.component.sdc.bayberry.page-footer
+    - canvas.component.sdc.bayberry.page-header
     - canvas.component.sdc.bayberry.text
     - filter.format.canvas_html_block
   module:
@@ -18,18 +21,13 @@ description: 'Header, main content and footer for every page of the Office of th
 component_tree:
   11111111-1111-4111-8111-111111111111:
     uuid: 11111111-1111-4111-8111-111111111111
-    component_id: sdc.bayberry.dynamic-section
-    component_version: 049d01c7bd5c08d0
+    component_id: sdc.bayberry.page-header
+    component_version: 19d7a6ce2c5269bf
     inputs:
-      surface: default
-      column_count: 2
-      two_column_split: 50-50
-      width: default
-      cell_align: center
-      accent_rule: false
+      menu_label: Menu
   11111111-1111-4111-8111-111111111112:
     parent_uuid: 11111111-1111-4111-8111-111111111111
-    slot: cell_1
+    slot: branding
     uuid: 11111111-1111-4111-8111-111111111112
     component_id: block.system_branding_block
     component_version: 7d528e00f56b3abf
@@ -41,15 +39,15 @@ component_tree:
       use_site_slogan: true
   11111111-1111-4111-8111-111111111113:
     parent_uuid: 11111111-1111-4111-8111-111111111111
-    slot: cell_2
+    slot: navigation
     uuid: 11111111-1111-4111-8111-111111111113
     component_id: block.system_menu_block.main
     component_version: 322535c0078cf59c
     inputs:
-      label: 'Main navigation'
+      label: Main
       label_display: '0'
       level: 1
-      depth: null
+      depth: 1
       expand_all_items: false
   22222222-2222-4222-8222-222222222221:
     uuid: 22222222-2222-4222-8222-222222222221
@@ -65,20 +63,65 @@ component_tree:
     inputs: {  }
   33333333-3333-4333-8333-333333333331:
     uuid: 33333333-3333-4333-8333-333333333331
-    component_id: sdc.bayberry.dynamic-section
-    component_version: 049d01c7bd5c08d0
-    inputs:
-      surface: inverse
-      column_count: 1
-      two_column_split: 50-50
-      width: default
-      cell_align: top
-      accent_rule: true
+    component_id: sdc.bayberry.page-footer
+    component_version: d249bcecfbd56fd4
+    inputs: {  }
   33333333-3333-4333-8333-333333333332:
     parent_uuid: 33333333-3333-4333-8333-333333333331
-    slot: cell_1
+    slot: column_1
     uuid: 33333333-3333-4333-8333-333333333332
+    component_id: block.system_branding_block
+    component_version: 7d528e00f56b3abf
+    inputs:
+      label: 'Footer logo'
+      label_display: '0'
+      use_site_logo: true
+      use_site_name: false
+      use_site_slogan: false
+  33333333-3333-4333-8333-333333333333:
+    parent_uuid: 33333333-3333-4333-8333-333333333331
+    slot: column_1
+    uuid: 33333333-3333-4333-8333-333333333333
     component_id: sdc.bayberry.text
     component_version: 2f08b28fec24380b
     inputs:
-      text: '<p>Office of the Governor, 82 Smith Street, Providence, RI 02903</p>'
+      text: '<p>Office of the Governor<br>82 Smith Street<br>Providence, RI 02903</p><p>Phone: <a href="tel:+14012222080">(401) 222-2080</a><br>Fax: (401) 222-8096</p><p><strong><a href="/how-can-we-help">How can we help you?</a></strong></p>'
+  33333333-3333-4333-8333-333333333334:
+    parent_uuid: 33333333-3333-4333-8333-333333333331
+    slot: column_2
+    uuid: 33333333-3333-4333-8333-333333333334
+    component_id: block.system_menu_block.footer
+    component_version: 075503dbc228a45c
+    inputs:
+      label: 'Related sites'
+      label_display: visible
+      level: 1
+      depth: 1
+      expand_all_items: false
+  33333333-3333-4333-8333-333333333335:
+    parent_uuid: 33333333-3333-4333-8333-333333333331
+    slot: column_4
+    uuid: 33333333-3333-4333-8333-333333333335
+    component_id: sdc.bayberry.heading
+    component_version: 96aa6623e8ac1d44
+    inputs:
+      text: 'Get updates from Governor Foulkes'
+      level: h2
+      style: subsection
+      visually_hidden: false
+  33333333-3333-4333-8333-333333333336:
+    parent_uuid: 33333333-3333-4333-8333-333333333331
+    slot: column_4
+    uuid: 33333333-3333-4333-8333-333333333336
+    component_id: sdc.bayberry.text
+    component_version: 2f08b28fec24380b
+    inputs:
+      text: '<p>News and ways to get involved.</p>'
+  33333333-3333-4333-8333-333333333337:
+    parent_uuid: 33333333-3333-4333-8333-333333333331
+    slot: legal
+    uuid: 33333333-3333-4333-8333-333333333337
+    component_id: sdc.bayberry.text
+    component_version: 2f08b28fec24380b
+    inputs:
+      text: '<p><a href="https://www.ri.gov/policies/">Accessibility, data, and privacy policies</a></p>'

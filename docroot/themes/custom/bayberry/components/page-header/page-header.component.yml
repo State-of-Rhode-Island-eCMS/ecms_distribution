@@ -1,0 +1,31 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Page Header
+status: stable
+group: Layout
+description: |
+  The blue band at the top of every page: site branding, the main navigation
+  and tools such as the language switcher. Below the xl breakpoint the
+  navigation folds into a Menu button. Place it once, in the page template.
+props:
+  type: object
+  properties:
+    menu_label:
+      type: string
+      title: Menu button label
+      description: The text of the button that opens the navigation on small screens.
+      examples:
+        - Menu
+slots:
+  branding:
+    title: Branding
+    description: Put the Site branding block here.
+  navigation:
+    title: Navigation
+    description: Put the Main navigation block here. It folds into the Menu button on small screens.
+  tools:
+    title: Tools
+    description: Controls at the end of the row, such as the language switcher.
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once

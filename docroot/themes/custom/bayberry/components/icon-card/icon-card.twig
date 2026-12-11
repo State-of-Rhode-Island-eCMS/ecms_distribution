@@ -4,7 +4,7 @@
  * Icon Card: an icon, a title, a description and an optional link.
  *
  * Props:
- * - icon: an icon name from assets/icons.
+ * - icon: an icon from the "bayberry" pack, as "bayberry:phone" or "phone".
  * - title: the card's title.
  * - heading_level: h2 | h3 | h4, the title's element.
  * - description: a sentence or two.
@@ -25,7 +25,7 @@
 {% endif %}
 
 <{{ is_link ? 'a' : 'div' }}{{ card_attributes }}>
-  {{ include('bayberry:icon', { name: icon, size: 'md' }, with_context = false) }}
+  {{ include('bayberry:icon', { name: icon|split(':')|last, size: 'md' }, with_context = false) }}
   <{{ tag }} class="text-h3 text-heading mt-3.5" data-slot="title">{{ title }}</{{ tag }}>
   {% if description|default('') %}
     <p class="text-body text-on-surface mt-2" data-slot="description">{{ description }}</p>

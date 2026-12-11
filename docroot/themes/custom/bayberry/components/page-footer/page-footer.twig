@@ -1,0 +1,26 @@
+{#
+/**
+ * @file
+ * Page Footer: the site's bottom band.
+ *
+ * Slots: column_1, column_2, column_3, column_4, legal.
+ *
+ * Every column is printed, even an empty one, so each keeps its place in the
+ * grid. The legal line is printed only when it has content.
+ */
+#}
+{% set legal_content %}{% block legal %}{% endblock %}{% endset %}
+{# The column fractions are layout geometry, the one place arbitrary values are allowed. #}
+<footer{{ attributes.addClass('pt-11', 'pb-5').setAttribute('data-surface', 'inverse').setAttribute('data-slot', 'page-footer') }}>
+  <div class="page-width grid gap-7 md:grid-cols-2 xl:grid-cols-[1.2fr_0.9fr_0.8fr_1.4fr]" data-slot="columns">
+    <div class="flex min-w-0 flex-col gap-4" data-slot="column">{% block column_1 %}{% endblock %}</div>
+    <div class="flex min-w-0 flex-col gap-4" data-slot="column">{% block column_2 %}{% endblock %}</div>
+    <div class="flex min-w-0 flex-col gap-4" data-slot="column">{% block column_3 %}{% endblock %}</div>
+    <div class="flex min-w-0 flex-col gap-4" data-slot="column">{% block column_4 %}{% endblock %}</div>
+  </div>
+  {% if legal_content|trim %}
+    <div class="page-width" data-slot="legal-container">
+      <div class="text-small border-border mt-6 border-t pt-4" data-slot="legal">{{ legal_content }}</div>
+    </div>
+  {% endif %}
+</footer>

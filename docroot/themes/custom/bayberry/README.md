@@ -12,20 +12,21 @@ It is built on these rules:
 ## Requirements
 
 - Node 24 on your own machine (`.nvmrc`). The DDEV container stays on Node 10 for the distribution's older build, so run the commands below on the host.
-- Drupal core 11.4 with the Design Tokens patch in `patches/` (applied by Composer), and Canvas 1.12.
+- Drupal core 11.4 with the Design Tokens patch in `patches/` (applied by Composer), and Canvas 1.14.
 
 ## Commands
 
 Run these in this directory.
 
-| Command                | What it does                                                        |
-| ---------------------- | ------------------------------------------------------------------- |
-| `npm ci`               | Installs the build tools.                                           |
-| `npm run build`        | Builds `dist/bayberry.css`. CI runs this; `dist/` is not committed. |
-| `npm run dev`          | Rebuilds the CSS when a Twig or CSS file changes.                   |
-| `npm test`             | Checks tokens, surfaces, contrast and component conventions.        |
-| `npm run format`       | Formats CSS, JavaScript, YAML and Markdown with Prettier.           |
-| `npm run format:check` | Fails if anything is unformatted.                                   |
+| Command                | What it does                                                               |
+| ---------------------- | -------------------------------------------------------------------------- |
+| `npm ci`               | Installs the build tools.                                                  |
+| `npm run build`        | Builds `dist/bayberry.css`. CI runs this; `dist/` is not committed.        |
+| `npm run dev`          | Rebuilds the CSS when a Twig or CSS file changes.                          |
+| `npm test`             | Checks tokens, surfaces, contrast and component conventions.               |
+| `npm run icons`        | Copies the Lucide icons listed in `scripts/icons.mjs` into `assets/icons`. |
+| `npm run format`       | Formats CSS, JavaScript, YAML and Markdown with Prettier.                  |
+| `npm run format:check` | Fails if anything is unformatted.                                          |
 
 `npm run dev` does not watch `bayberry.tokens.yml` or `src/css/brand/surfaces.css`. After changing either, run `npm run generate`.
 
@@ -45,13 +46,16 @@ ddev governor-drush uli      # drush against the Governor site
 
 ```
 bayberry.tokens.yml      design tokens (fonts, weights, widths, type sizes)
+logo.svg                 the logo, drawn in surface roles (see "The logo" below)
+bayberry.icons.yml       the "bayberry" icon pack for core's Icon API (see "Icons" below)
+assets/icons/            the pack's icons, copied from Lucide by `npm run icons`
 src/css/brand/           this site's identity: palette, surfaces, fonts
 src/css/base/            the shared system: Tailwind mapping, type, layout, elements
 src/css/generated/       built from the two sources above; not committed
 components/<name>/       one folder per component: .component.yml, .twig, optional .js
-templates/               Drupal template overrides
+templates/               Drupal template overrides; block and menu templates hand off to components
 recipes/                 bayberry_* are reusable; bayberry_governor_* are this site's
-scripts/                 the two generators
+scripts/                 the generators and the icon copier
 tests/                   Node tests
 dist/                    built CSS; not committed
 ```
@@ -88,32 +92,62 @@ Use the type utilities in `src/css/base/typography.css` (`text-h1`, `text-title`
 
 `components/dynamic-section/` is the worked example.
 
+### Blocks in the page template
+
+The page template places Drupal's own blocks for the site branding and the menus. Their templates hand off to components that are hidden from editors (`noUi`):
+
+| Block           | Template                                                 | Renders with                         |
+| --------------- | -------------------------------------------------------- | ------------------------------------ |
+| Site branding   | `templates/block/block--system-branding-block.html.twig` | `site-branding`                      |
+| Any menu        | `templates/block/block--system-menu-block.html.twig`     | a `<nav>` named by the block's label |
+| Main navigation | `templates/navigation/menu--main.html.twig`              | `main-navigation`                    |
+| Footer          | `templates/navigation/menu--footer.html.twig`            | a plain list of links                |
+
+A menu block with "Display title" on shows its label as a heading that names the `<nav>`, as "Related sites" does in the footer. With it off, the label names the `<nav>` through `aria-label`, so name the main menu block "Main".
+
+The Page Header's Menu button opens the navigation below the xl breakpoint. `page-header.js` toggles the button's `aria-expanded`, and `src/css/base/elements.css` shows or hides the navigation from it. Without JavaScript the button is hidden and the navigation is always shown.
+
+### The logo
+
+`logo.svg` is the Rhode Island anchor and stars with the HOPE banner. Each fill is a surface role with a fallback, such as `var(--accent, #a87a00)`. Site Branding inlines the file, so the logo takes the colors of the band it sits on, in light and dark mode. Loaded as an image, as Drupal's logo setting does, it falls back to the colors for a white background.
+
+### Icons
+
+The icons are [Lucide](https://lucide.dev) line icons, served as the `bayberry` pack of Drupal core's Icon API. `bayberry.icons.yml` defines the pack and `assets/icons` holds the files. Render one in Twig with `{{ icon('bayberry', 'phone') }}`, or through the `icon` component.
+
+Each icon has a Bayberry name, such as `capitol`, mapped to a Lucide icon, such as `landmark`, in `scripts/icons.mjs`. To add or swap an icon, change the map and run `npm run icons`. The script copies the files from the `lucide-static` package and removes any icon no longer in the map. `npm test` fails if a file and the map differ. Lucide is ISC licensed, and `assets/icons/LICENSE` carries its notice.
+
+Editors pick icons with [Canvas Icon Picker](https://www.drupal.org/project/canvas_icon_picker). A prop marked `x-canvas-icon: [bayberry]` gets the picker in place of a dropdown, offering the icons in the pack. `bayberry_canvas` installs the module and limits it to the `bayberry` pack. The picker saves `bayberry:phone`, so components take the part after the colon. A bare `phone` works too.
+
+An icon prop with the picker has no `enum`, because Canvas Icon Picker 1.0.3 cannot use one. The pack limits the choice instead.
+
 After adding a component or changing its props, run the check below. It fails if Canvas rejected the component or stored it in a form that later breaks a recipe.
 
 ```sh
 ddev governor-drush php:script themes/custom/bayberry/scripts/check-canvas-components.php
 ```
 
-Things Canvas 1.12 is particular about:
+Things Canvas is particular about. These were found on 1.12, and the templates and recipes still work unchanged on 1.14:
 
 - **Don't give a `format: date` prop an example.** Canvas stores it in a form its own config schema rejects, and the next recipe that touches the component fails.
 - **A required prop only binds to a required field.** In a content template, Canvas offers a field for a required prop only if the field is required too. This is why the News body field is required.
 - **For a file, use Canvas's own prop shapes**, such as `$ref: json-schema-definitions://canvas.module/document` or `.../image`. A plain URL prop will not bind to a media field.
 - **A list field binds by its label**, so "Executive Order" reaches the component, not `executive_order`.
+- **Changing how a prop is stored strands saved instances.** Each instance keeps the component version it was saved with. If a new version stores the prop in a different field type, such as an `enum` dropdown becoming the icon picker, Canvas cannot move the instance forward, and its settings form fails. The page still renders. Pages exported into recipes are fine, because they take the current version on import. Pages saved on a site need moving by hand.
 
 ## Recipes
 
 `recipes/bayberry_governor_site` is the one to apply. It lists the others in order:
 
-| Recipe                            | What it sets up                                              |
-| --------------------------------- | ------------------------------------------------------------ |
-| `bayberry_roles`                  | The four roles, with the labels Azure AD sign-in matches on. |
-| `bayberry_theme`                  | Installs Bayberry and makes it the default theme.            |
-| `bayberry_media`                  | Image and document media types.                              |
-| `bayberry_canvas`                 | Canvas, limited to Bayberry's components.                    |
-| `bayberry_news`                   | The News content type and its Canvas template.               |
-| `bayberry_governor_page_template` | The Canvas page template (header, main content, footer).     |
-| `bayberry_governor_content`       | Starting pages, media and sample news.                       |
+| Recipe                            | What it sets up                                                                                          |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `bayberry_roles`                  | The four roles, with the labels Azure AD sign-in matches on.                                             |
+| `bayberry_theme`                  | Installs Bayberry and makes it the default theme.                                                        |
+| `bayberry_media`                  | Image and document media types.                                                                          |
+| `bayberry_canvas`                 | Canvas, limited to Bayberry's components, and the icon picker limited to the `bayberry` pack.            |
+| `bayberry_news`                   | The News content type and its Canvas template.                                                           |
+| `bayberry_governor_page_template` | The Canvas page template (header, main content, footer), the main and footer menu links, and the slogan. |
+| `bayberry_governor_content`       | Starting pages, media and sample news.                                                                   |
 
 Apply a recipe with `DRUPAL_DEV_SITE_PATH` set to the site's directory (`ddev governor-drush` sets it). Core's recipe command ignores `--uri`, and without the variable, imported files land in `sites/default/files`.
 
@@ -143,7 +177,7 @@ ddev governor-drush content:export canvas_page <id> --with-dependencies \
   --dir=themes/custom/bayberry/recipes/bayberry_governor_content/content
 ```
 
-`--with-dependencies` brings the media and files a page uses. Use `node` in place of `canvas_page` for a news item.
+`--with-dependencies` brings the media and files a page uses. Use `node` in place of `canvas_page` for a news item, and `menu_link_content` for a menu link (menu links go in `bayberry_governor_page_template/content`).
 
 ## Design tokens and the core patch
 

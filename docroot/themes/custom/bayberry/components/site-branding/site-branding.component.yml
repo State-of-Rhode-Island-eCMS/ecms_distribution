@@ -1,0 +1,33 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Site Branding
+status: stable
+group: Internal
+description: |
+  The site's logo, with its name and slogan beside it. With a name it links to
+  the home page; without one it is a decorative logo, as in the page footer.
+# Rendered by templates/block/block--system-branding-block.html.twig. Editors
+# place the Site branding block in the page template instead.
+noUi: true
+props:
+  type: object
+  properties:
+    url:
+      type: string
+      title: Home page link
+      examples:
+        - /
+    name:
+      type: string
+      title: Site name
+      examples:
+        - Governor Helena Foulkes
+    slogan:
+      type: string
+      title: Slogan
+      examples:
+        - State of Rhode Island
+    show_logo:
+      type: boolean
+      title: Show the logo
+      examples:
+        - true

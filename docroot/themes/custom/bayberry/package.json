@@ -9,6 +9,7 @@
   },
   "scripts": {
     "generate": "node scripts/tokens-to-css.mjs && node scripts/surfaces-to-css.mjs",
+    "icons": "node scripts/icons.mjs",
     "prebuild": "npm run generate",
     "build": "tailwindcss -i src/css/bayberry.css -o dist/bayberry.css --minify",
     "predev": "npm run generate",
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
+    "lucide-static": "^1.90.0",
     "prettier": "^3.10.2",
     "tailwindcss": "^4.3.5",
     "yaml": "^2.9.1"

@@ -1,10 +1,10 @@
 {
     "name": "rhodeislandecms/bayberry_governor_page_template",
-    "description": "The Canvas page template that wraps every page of the Office of the Governor site.",
+    "description": "The Canvas page template that wraps every page of the Office of the Governor site, with its main and footer menu links.",
     "type": "drupal-recipe",
     "license": "GPL-2.0-or-later",
     "require": {
         "drupal/core": "^11.4",
-        "drupal/canvas": "^1.12"
+        "drupal/canvas": "^1.14.1"
     }
 }

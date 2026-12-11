@@ -1,0 +1,39 @@
+{#
+/**
+ * @file
+ * Site Branding: the logo, with the site name and slogan beside it.
+ *
+ * Props:
+ * - url: the home page link. Defaults to "/".
+ * - name: the site name. Without it, the logo is decorative and not a link.
+ * - slogan: a line under the name.
+ * - show_logo: whether to show the logo. Defaults to true.
+ *
+ * The logo is the theme's logo.svg, inlined so its fills follow the surface
+ * roles. It is decorative: the site name is the link's accessible name.
+ */
+#}
+{% set has_name = name|default('') is not empty %}
+{% set logo_classes = has_name ? 'w-8.5 xl:w-13' : 'w-15' %}
+{% set logo %}
+  {% if show_logo ?? true %}
+    <span class="{{ logo_classes }} block flex-none *:h-auto *:w-full" data-slot="logo">
+      {{- source(componentMetadata.path ~ '/../../logo.svg', ignore_missing = true) -}}
+    </span>
+  {% endif %}
+{% endset %}
+{% if has_name %}
+  <a{{ attributes.addClass('text-on-surface', 'hover:text-on-surface', 'flex', 'min-w-0', 'items-center', 'gap-2.5', 'no-underline').setAttribute('href', url|default('/')).setAttribute('rel', 'home').setAttribute('data-slot', 'site-branding') }}>
+    {{ logo }}
+    <span class="flex min-w-0 flex-col" data-slot="text">
+      <span class="text-site-name" data-slot="name">{{ name }}</span>
+      {% if slogan|default('') is not empty %}
+        <span class="text-site-slogan" data-slot="slogan">{{ slogan }}</span>
+      {% endif %}
+    </span>
+  </a>
+{% else %}
+  <div{{ attributes.setAttribute('data-slot', 'site-branding') }}>
+    {{ logo }}
+  </div>
+{% endif %}

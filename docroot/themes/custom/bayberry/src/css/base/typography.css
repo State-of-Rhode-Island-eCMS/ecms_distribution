@@ -120,3 +120,25 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+
+/* The site name and slogan in the page header (the Site Branding component). */
+@utility text-site-name {
+  font-family: var(--bayberry-font-display);
+  font-weight: var(--bayberry-weight-heavy);
+  font-size: calc(var(--bayberry-text-site-name-min) * var(--fs));
+  line-height: calc(var(--bayberry-leading-heading) * var(--lh));
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+
+  @variant xl {
+    font-size: calc(var(--bayberry-text-site-name-max) * var(--fs));
+  }
+}
+
+@utility text-site-slogan {
+  font-weight: var(--bayberry-weight-bold);
+  font-size: calc(var(--bayberry-text-site-slogan) * var(--fs));
+  line-height: calc(var(--bayberry-leading-heading) * var(--lh));
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}

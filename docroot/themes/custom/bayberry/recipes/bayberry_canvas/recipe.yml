@@ -11,6 +11,8 @@ recipes:
   - bayberry_media
 install:
   - canvas
+  # An icon picker on component props marked x-canvas-icon.
+  - canvas_icon_picker
 config:
   strict: false
   import:
@@ -24,6 +26,12 @@ config:
       setStatus: false
     canvas.component.sdc.bayberry.*:
       setStatus: true
+
+    # The icon picker offers only Bayberry's icon pack (bayberry.icons.yml).
+    canvas_icon_picker.settings:
+      simpleConfigUpdate:
+        allowed_packs:
+          - bayberry
 
     # Code components and Brand Kit are left out on purpose: components come
     # from the theme, and colors and fonts come from its tokens.
