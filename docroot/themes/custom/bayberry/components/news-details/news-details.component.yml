@@ -25,11 +25,8 @@ props:
       type: object
       title: Document
       description: The signed document, such as a PDF of the order.
-      examples:
-        - src: /themes/custom/bayberry/assets/images/example-document.pdf
-          title: Executive Order 27-01
-          filename: executive-order-27-01.pdf
-          filesize: 120000
+      # No example on purpose. The theme ships no sample document, and Canvas
+      # does not store an example for a media prop.
     document_label:
       type: string
       title: Document link text

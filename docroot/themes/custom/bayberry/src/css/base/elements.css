@@ -38,7 +38,8 @@
  *
  * These rules sit outside the cascade layers on purpose. The halo is a
  * box-shadow, and so is every ring-* and shadow-* utility. Inside the base
- * layer the utility won, and the focused element lost its halo.
+ * layer the utility won, and the focused element lost its halo. Out here the
+ * halo wins: while an element is focused, its own ring or shadow is replaced.
  */
 :focus-visible {
   outline: 3px solid var(--focus-ring);
