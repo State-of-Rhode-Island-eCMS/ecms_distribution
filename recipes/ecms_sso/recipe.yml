@@ -10,6 +10,8 @@ config:
   strict: false
   # The config/ directory holds the Azure AD client and its key. The client
   # secret comes from the ECMS_WINDOWS_AAD_CLIENT_SECRET environment variable.
+  # It also holds the drupal_admin role from ecms_base. ecms_authentication
+  # grants and removes that role for members of the Drupal_Admin AAD group.
   actions:
     # openid_connect installs its own settings, so update them in place.
     openid_connect.settings:

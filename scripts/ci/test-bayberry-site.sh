@@ -117,6 +117,9 @@ assert_eq "applied" "$(activate ecms_sso)" "ecms_sso applied"
 assert_eq "1" \
   "$("${drush[@]}" php:eval 'echo (int) (bool) \Drupal::entityTypeManager()->getStorage("openid_connect_client")->load("windows_aad");')" \
   "the windows_aad OpenID Connect client exists"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval '$role = \Drupal\user\Entity\Role::load("drupal_admin"); echo (int) ($role && $role->isAdmin());')" \
+  "the drupal_admin role exists and is an admin role"
 assert_eq "replace" "$("${drush[@]}" config:get openid_connect.settings user_login_display --format=string)" "SSO replaces the login form"
 assert_eq "modules/custom/ecms_authentication" \
   "$("${drush[@]}" php:eval 'echo \Drupal::service("extension.list.module")->getPath("ecms_authentication");')" \
