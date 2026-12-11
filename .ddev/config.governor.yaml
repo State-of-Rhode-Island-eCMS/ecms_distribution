@@ -1,0 +1,4 @@
+# Second local site for the Governor build (Bayberry theme).
+# Served at https://ecms-governor.ddev.site. Install it with `ddev governor-install`.
+additional_hostnames:
+  - ecms-governor
