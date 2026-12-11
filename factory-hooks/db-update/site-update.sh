@@ -35,26 +35,26 @@ require_profile
 # Bayberry sites have no eCMS profile or features, and the custom arguments
 # below are for eCMS sites. Run the database updates, rebuild caches and stop.
 if is_bayberry_site; then
-  $DRUSH_CMD updatedb --yes >> $HOOK_LOG_DIR/drush-update-${domain}-$(date +"%Y-%m-%d").log
-  $DRUSH_CMD cache-rebuild >> $HOOK_LOG_DIR/drush-cache.log
+  $DRUSH_CMD updatedb --yes >> "$HOOK_LOG_DIR/drush-update-${domain}-$(date +"%Y-%m-%d").log"
+  $DRUSH_CMD cache-rebuild >> "$HOOK_LOG_DIR/drush-cache.log"
   exit 0
 fi
 
 # Run profile conversion script if custom argument is "drupal11upgrade".
 if [ "$custom_argument" = "drupal11upgrade" ]; then
-  $DRUSH_CMD scr $docroot/profiles/contrib/ecms_profile/scripts/drush_profile_convert.php --yes >> $HOOK_LOG_DIR/drush-profile-convert-${domain}-$(date +"%Y-%m-%d").log
+  $DRUSH_CMD scr $docroot/profiles/contrib/ecms_profile/scripts/drush_profile_convert.php --yes >> "$HOOK_LOG_DIR/drush-profile-convert-${domain}-$(date +"%Y-%m-%d").log"
 fi
 
 # Install the asset_injector module if the argument is release301.
 # Required as the ecms_profile update hook 11208 is throwing a php error
 # during the module installation that prevents recipes from applying.
 if [ "$custom_argument" = "release301" ]; then
-  $DRUSH_CMD cache-rebuild >> $HOOK_LOG_DIR/drush-cache.log
-  $DRUSH_CMD pm:install asset_injector --yes >> $HOOK_LOG_DIR/asset-injector-install-${domain}-$(date +"%Y-%m-%d").log
+  $DRUSH_CMD cache-rebuild >> "$HOOK_LOG_DIR/drush-cache.log"
+  $DRUSH_CMD pm:install asset_injector --yes >> "$HOOK_LOG_DIR/asset-injector-install-${domain}-$(date +"%Y-%m-%d").log"
 fi
 
 # Run `drush updatedb`.
-$DRUSH_CMD updatedb --yes >> $HOOK_LOG_DIR/drush-update-${domain}-$(date +"%Y-%m-%d").log
+$DRUSH_CMD updatedb --yes >> "$HOOK_LOG_DIR/drush-update-${domain}-$(date +"%Y-%m-%d").log"
 
 # Run features import. Run on individual features so we can identify issues easily.
 # Several features are optional and only enabled on the sites that need them
@@ -105,4 +105,4 @@ import_feature ecms_database_search
 $DRUSH_CMD features-list --bundle=ecms | mail -s "Features deploy status for ${domain}" bhamelin@oomphinc.com
 
 # Rebuild caches after features import.
-$DRUSH_CMD cache-rebuild >> $HOOK_LOG_DIR/drush-cache.log
+$DRUSH_CMD cache-rebuild >> "$HOOK_LOG_DIR/drush-cache.log"
