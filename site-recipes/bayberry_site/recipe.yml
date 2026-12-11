@@ -1,0 +1,26 @@
+name: 'Bayberry site'
+description: 'Sets up a new eCMS site with the Bayberry theme. Applied by the Site Factory post-site-install hook after the core standard recipe.'
+type: 'Site'
+install:
+  - package_manager
+  - project_browser
+  - ecms_project_browser
+  - bayberry
+config:
+  strict: false
+  # Recipes skip optional theme config unless it is imported. This places
+  # Bayberry's blocks.
+  import:
+    bayberry: '*'
+  actions:
+    system.theme:
+      simpleConfigUpdate:
+        default: bayberry
+    # Show only the eCMS recipe catalog. Site admins apply Canvas and SSO
+    # from there.
+    project_browser.admin_settings:
+      simpleConfigUpdate:
+        enabled_sources:
+          ecms_recipes: {  }
+        default_source: ecms_recipes
+        allow_ui_install: true

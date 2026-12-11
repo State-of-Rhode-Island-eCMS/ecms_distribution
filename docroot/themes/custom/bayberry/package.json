@@ -1,0 +1,17 @@
+{
+  "name": "bayberry",
+  "private": true,
+  "description": "Bayberry theme assets for the Rhode Island eCMS.",
+  "license": "GPL-2.0-or-later",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tailwindcss -i src/bayberry.css -o dist/bayberry.css --minify",
+    "watch": "tailwindcss -i src/bayberry.css -o dist/bayberry.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

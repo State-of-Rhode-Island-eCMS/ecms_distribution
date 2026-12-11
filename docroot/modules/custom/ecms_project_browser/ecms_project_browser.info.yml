@@ -1,0 +1,7 @@
+name: 'eCMS Project Browser'
+type: module
+description: 'Adds a Project Browser source that lists only eCMS recipes.'
+package: eCMS
+core_version_requirement: ^11
+dependencies:
+  - project_browser:project_browser

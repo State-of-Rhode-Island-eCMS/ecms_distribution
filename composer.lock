@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "25a109e500f96833d84871bf926168fb",
+    "content-hash": "c891460a92efd1ae42fae0c108b40008",
     "packages": [
         {
             "name": "acquia/http-hmac-php",
@@ -9981,6 +9981,94 @@
             "published-time": "2026-11-17T18:12:30+00:00"
         },
         {
+            "name": "drupal/project_browser",
+            "version": "2.1.6",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/project_browser.git",
+                "reference": "2.1.6"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/project_browser-2.1.6.zip",
+                "reference": "2.1.6",
+                "shasum": "9a1abc07e1719d91c2198521a307927c26370055"
+            },
+            "require": {
+                "composer-runtime-api": "^2",
+                "drupal/core": "^11.2 || ^12",
+                "ext-simplexml": "*"
+            },
+            "conflict": {
+                "drupal/automatic_updates": "<4",
+                "drupal/gin": "<4.0.6"
+            },
+            "require-dev": {
+                "drush/drush": ">=12.5"
+            },
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "2.1.6",
+                    "datestamp": "1793992437",
+                    "security-coverage": {
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
+                    }
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "scripts": {
+                "cs": [
+                    "phpcs -n --standard=PSR2 src --exclude=Generic.Files.LineLength"
+                ],
+                "cbf": [
+                    "phpcbf -n --standard=PSR2 src --exclude=Generic.Files.LineLength"
+                ],
+                "unit": [
+                    "phpunit"
+                ],
+                "lint": [
+                    "find src -name '*.php' -print0 | xargs -0 -n1 php -l"
+                ],
+                "test": [
+                    "@lint",
+                    "@cs"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "chrisfromredfin",
+                    "homepage": "https://www.drupal.org/user/74392"
+                },
+                {
+                    "name": "fjgarlin",
+                    "homepage": "https://www.drupal.org/user/2495842"
+                },
+                {
+                    "name": "grasmash",
+                    "homepage": "https://www.drupal.org/user/455714"
+                },
+                {
+                    "name": "narendrar",
+                    "homepage": "https://www.drupal.org/user/1730192"
+                },
+                {
+                    "name": "tim.plunkett",
+                    "homepage": "https://www.drupal.org/user/241634"
+                }
+            ],
+            "description": "A project browser embedded in the Drupal UI.",
+            "homepage": "https://www.drupal.org/project/project_browser",
+            "support": {
+                "source": "https://git.drupalcode.org/project/project_browser"
+            },
+            "published-time": "2026-11-06T19:13:36+00:00"
+        },
+        {
             "name": "drupal/publishcontent",
             "version": "1.9.0",
             "source": {
@@ -17783,6 +17871,27 @@
             "published-time": "2026-05-16T18:04:08+00:00"
         },
         {
+            "name": "rhodeislandecms/ecms_canvas_editing",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_canvas_editing",
+                "reference": "e02e7e158394b361938a5c6cc8dfe61f91004b83"
+            },
+            "require": {
+                "drupal/canvas": "^1.12",
+                "drupal/core": "^11.2"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "Drupal Canvas page building for eCMS sites.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "rhodeislandecms/ecms_profile",
             "version": "dev-rc/2.0.15",
             "source": {
@@ -17989,6 +18098,29 @@
             ],
             "description": "Drupal installation profile for the State of Rhode Island's eCMS system",
             "time": "2026-12-10T14:45:10+00:00"
+        },
+        {
+            "name": "rhodeislandecms/ecms_sso",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_sso",
+                "reference": "c737cae5c21889804048de1176ffa642060ee6b3"
+            },
+            "require": {
+                "drupal/core": "^11.2",
+                "drupal/key": "^1.22",
+                "drupal/openid_connect": "^3.0",
+                "drupal/openid_connect_windows_aad": "^2.0@beta"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "Azure AD single sign-on for eCMS sites.",
+            "transport-options": {
+                "relative": true
+            }
         },
         {
             "name": "sabberworm/php-css-parser",

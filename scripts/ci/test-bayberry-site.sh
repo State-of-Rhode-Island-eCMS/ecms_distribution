@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+#
+# Smoke test for a new Bayberry site. It follows the site admin workflow:
+#
+#   1. Install the site and run the Site Factory hook.
+#   2. Check that Project Browser lists only the eCMS recipes.
+#   3. Apply ecms_canvas_editing and ecms_sso through Project Browser.
+#
+# Run it from the project root. It reinstalls the site and drops all its
+# tables. Outside CI, pass --yes to confirm:
+#
+#   scripts/ci/test-bayberry-site.sh --yes
+#
+# DRUSH sets the drush command (default: vendor/bin/drush).
+#
+# Recipe paths are relative to the docroot, the same as in the hook.
+
+set -euo pipefail
+
+if [ -z "${CI:-}" ] && [ "${1:-}" != "--yes" ]; then
+  echo "This test reinstalls the site and drops its database tables." >&2
+  echo "Run it again with --yes to confirm." >&2
+  exit 2
+fi
+
+read -r -a drush <<< "${DRUSH:-vendor/bin/drush}"
+
+pass() { echo "ok - $*"; }
+fail() { echo "not ok - $*" >&2; exit 1; }
+
+assert_eq() {
+  local expected="$1" actual="$2" message="$3"
+  [ "$expected" = "$actual" ] || fail "$message: expected '$expected', got '$actual'"
+  pass "$message"
+}
+
+# Prints "1" for each listed module that is enabled, "0" for the others.
+module_enabled() {
+  "${drush[@]}" php:eval "echo (int) \Drupal::moduleHandler()->moduleExists('$1');"
+}
+
+# Prints the machine names that the eCMS recipes source lists.
+catalog() {
+  "${drush[@]}" php:eval '
+    $page = \Drupal::service(\Drupal\project_browser\QueryManager::class)->getProjects("ecms_recipes");
+    $names = array_map(fn ($p) => $p->machineName, $page->list);
+    sort($names);
+    echo implode(",", $names);
+  '
+}
+
+# Applies a catalog recipe with the activator that Project Browser uses.
+activate() {
+  "${drush[@]}" php:eval '
+    $page = \Drupal::service(\Drupal\project_browser\QueryManager::class)->getProjects("ecms_recipes");
+    foreach ($page->list as $project) {
+      if ($project->machineName === "'"$1"'") {
+        \Drupal::service(\Drupal\project_browser\ActivationManager::class)->activate($project);
+        echo "applied";
+        return;
+      }
+    }
+    echo "missing";
+  '
+}
+
+install_site() {
+  "${drush[@]}" site:install minimal --yes --account-name=admin
+  # Site Factory creates the site owner before the post-install hook runs.
+  "${drush[@]}" user:create site_owner --mail=site_owner@example.com
+  # Run the real hook. Its recipe paths are relative to the docroot.
+  local log_dir
+  log_dir="$(mktemp -d)"
+  DRUSH_CMD="${drush[*]}" HOOK_LOG_DIR="$log_dir" \
+    factory-hooks/post-site-install/apply-bayberry.sh local 01dev db localhost \
+    || { cat "$log_dir"/*.log; fail "apply-bayberry.sh failed"; }
+  cat "$log_dir"/*.log
+}
+
+echo "# Install the site as Site Factory does"
+install_site
+
+assert_eq "bayberry" "$("${drush[@]}" config:get system.theme default --format=string)" "bayberry is the default theme"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval 'echo (int) user_load_by_name("site_owner")->hasRole("administrator");')" \
+  "the site owner has the administrator role"
+for module in acsf project_browser package_manager ecms_project_browser; do
+  assert_eq "1" "$(module_enabled "$module")" "$module is enabled"
+done
+for module in canvas openid_connect ecms_authentication; do
+  assert_eq "0" "$(module_enabled "$module")" "$module is not enabled yet"
+done
+assert_eq "ecms_recipes" \
+  "$("${drush[@]}" php:eval 'echo implode(",", array_keys(\Drupal::config("project_browser.admin_settings")->get("enabled_sources")));')" \
+  "ecms_recipes is the only Project Browser source"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval 'echo (int) \Drupal::service("plugin.manager.sdc")->hasDefinition("bayberry:heading");')" \
+  "the bayberry:heading component exists"
+assert_eq "bayberry_content,bayberry_messages,bayberry_page_title,bayberry_primary_admin_actions,bayberry_primary_local_tasks,bayberry_site_branding" \
+  "$("${drush[@]}" php:eval '$ids = array_keys(\Drupal::entityTypeManager()->getStorage("block")->loadByProperties(["theme" => "bayberry"])); sort($ids); echo implode(",", $ids);')" \
+  "Bayberry has only its own blocks"
+# Render the template directly. Component prop validation would reject the
+# value before the template sees it.
+assert_eq "h2" \
+  "$("${drush[@]}" php:eval 'echo preg_match("/^\s*<(\w+)/", (string) \Drupal::service("twig")->load("themes/custom/bayberry/components/heading/heading.twig")->render(["text" => "x", "level" => "div onclick=alert(1)"]), $m) ? $m[1] : "none";')" \
+  "the heading falls back to h2 for an unknown level"
+
+echo "# Project Browser catalog"
+assert_eq "ecms_canvas_editing,ecms_sso" "$(catalog)" "Project Browser lists only the eCMS recipes"
+
+echo "# Apply Canvas from Project Browser"
+assert_eq "applied" "$(activate ecms_canvas_editing)" "ecms_canvas_editing applied"
+assert_eq "1" "$(module_enabled canvas)" "canvas is enabled"
+assert_eq "0" "$(module_enabled openid_connect)" "openid_connect is still not enabled"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval 'echo (int) (bool) \Drupal::entityTypeManager()->getStorage("component")->load("sdc.bayberry.heading");')" \
+  "Canvas has the sdc.bayberry.heading component"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval 'echo (int) \Drupal\user\Entity\Role::load("content_editor")->hasPermission("edit canvas_page");')" \
+  "content editors can edit Canvas pages"
+assert_eq '["image"]' \
+  "$("${drush[@]}" php:eval 'echo json_encode(\Drupal::service("entity_field.manager")->getBaseFieldDefinitions("canvas_page")["image"]->getSetting("handler_settings")["target_bundles"]);')" \
+  "the Canvas page image field allows the image media type"
+
+echo "# Apply SSO from Project Browser"
+assert_eq "applied" "$(activate ecms_sso)" "ecms_sso applied"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval 'echo (int) (bool) \Drupal::entityTypeManager()->getStorage("openid_connect_client")->load("windows_aad");')" \
+  "the windows_aad OpenID Connect client exists"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval '$role = \Drupal\user\Entity\Role::load("drupal_admin"); echo (int) ($role && $role->isAdmin());')" \
+  "the drupal_admin role exists and is an admin role"
+assert_eq "replace" "$("${drush[@]}" config:get openid_connect.settings user_login_display --format=string)" "SSO replaces the login form"
+assert_eq "modules/custom/ecms_authentication" \
+  "$("${drush[@]}" php:eval 'echo \Drupal::service("extension.list.module")->getPath("ecms_authentication");')" \
+  "the root copy of ecms_authentication is active"
+for hook in openid_connect_pre_authorize openid_connect_userinfo_save; do
+  assert_eq "1" \
+    "$("${drush[@]}" php:eval "echo (int) \\Drupal::moduleHandler()->hasImplementations('$hook', 'ecms_authentication');")" \
+    "ecms_authentication implements $hook"
+done
+
+echo "# Recipes apply again without errors"
+"${drush[@]}" recipe ../site-recipes/bayberry_site
+pass "bayberry_site applies again"
+
+echo "# Reinstall and apply SSO before Canvas"
+install_site
+assert_eq "applied" "$(activate ecms_sso)" "ecms_sso applied first"
+assert_eq "applied" "$(activate ecms_canvas_editing)" "ecms_canvas_editing applied second"
+assert_eq "1" "$(module_enabled canvas)" "canvas is enabled"
+assert_eq "1" "$(module_enabled openid_connect)" "openid_connect is enabled"
+
+echo "All Bayberry site checks passed."

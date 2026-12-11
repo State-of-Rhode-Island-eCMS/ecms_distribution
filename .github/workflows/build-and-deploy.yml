@@ -12,23 +12,18 @@ env:
   PHP_VERSION: '8.3'
   PHP_EXTENSIONS: 'gd, curl, mbstring, mysqli, opcache, xml, zip, apcu'
   PHP_TOOLS: 'composer'
+  # Node 10 builds the legacy gulp assets. The Bayberry theme uses the Node
+  # version in its .nvmrc.
   NODE_VERSION: '10.x'
-  DRUPAL_ARCHIVE_CONTENTS: 'config vendor docroot composer.json composer.lock hooks factory-hooks'
+  BAYBERRY_PATH: 'docroot/themes/custom/bayberry'
+  # recipes/ holds the targets of the docroot/recipes symlinks. site-recipes/
+  # holds the recipes that the Site Factory hooks apply.
+  DRUPAL_ARCHIVE_CONTENTS: 'config vendor docroot composer.json composer.lock hooks factory-hooks recipes site-recipes'
 
 jobs:
   test:
     name: Test Drupal
     runs-on: ubuntu-latest
-    services:
-      database:
-        image: mysql:5.7
-        env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: drupal
-          MYSQL_USER: drupal
-          MYSQL_PASSWORD: drupal
-        ports:
-          - 3306:3306
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -67,12 +62,29 @@ jobs:
       - name: Run PHPCS tests
         run: composer validate:php
 
-      - name: Install the ecms base profile.
-        run: ./vendor/bin/drush site:install ecms_base --yes --verbose
+      - name: Check the shell scripts
+        run: shellcheck --severity=warning --external-sources factory-hooks/lib/profile.sh factory-hooks/post-site-install/apply-*.sh factory-hooks/db-update/site-update.sh scripts/ci/*.sh
+
+      - name: Install Bats
+        run: sudo apt-get update && sudo apt-get install --yes bats
+
+      - name: Test the shell scripts
+        run: bats tests/bats
 
       # PHPStan was not active in Ansible-based CI; commenting out for now
       # - name: Run PHPStan tests
       #   run: php vendor/bin/phpstan analyze
+
+  # Site install tests. Each one runs in its own workflow, once per PHP version.
+  test-ecms-base-install:
+    name: Test ecms_base install
+    uses: ./.github/workflows/test-ecms-base-install.yml
+    secrets: inherit
+
+  test-bayberry-install:
+    name: Test Bayberry install
+    uses: ./.github/workflows/test-bayberry-install.yml
+    secrets: inherit
 
   build:
     name: Build Drupal
@@ -125,6 +137,19 @@ jobs:
         run: gulp build
         working-directory: 'docroot/profiles/contrib/ecms_profile'
 
+      - name: Setup Node for the Bayberry theme
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ env.BAYBERRY_PATH }}/.nvmrc
+          cache: npm
+          cache-dependency-path: ${{ env.BAYBERRY_PATH }}/package-lock.json
+
+      - name: Build the Bayberry theme
+        run: npm ci --no-fund --no-progress && npm run build
+        working-directory: ${{ env.BAYBERRY_PATH }}
+
+      # acsf-init must run after all asset builds and right before the
+      # archive, so the artifact has the ACSF settings and sites.php.
       - name: Prepare distribution for deployment to Site Factory
         run: |
           vendor/bin/drush acsf-init --include="docroot/modules/contrib/acsf/acsf_init" --root="docroot" -y
@@ -135,6 +160,7 @@ jobs:
           tar -cz \
           --exclude=docroot/profiles/contrib/ecms_profile/node_modules \
           --exclude=docroot/profiles/contrib/ecms_profile/ecms_base/themes/custom/ecms/node_modules \
+          --exclude=${{ env.BAYBERRY_PATH }}/node_modules \
           -f drupal.tar.gz ${{ env.DRUPAL_ARCHIVE_CONTENTS }}
 
       - name: Upload Drupal archive
@@ -145,7 +171,7 @@ jobs:
 
   deploy:
     name: Deploy to Acquia
-    needs: [test, build]
+    needs: [test, test-ecms-base-install, test-bayberry-install, build]
     runs-on: ubuntu-latest
     steps:
       - name: Ensure SSH directory exists

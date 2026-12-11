@@ -1,0 +1,12 @@
+name: Bayberry
+type: theme
+description: 'eCMS front-end theme for Drupal Canvas. Built with single directory components and Tailwind CSS.'
+package: eCMS
+core_version_requirement: ^11
+base theme: false
+libraries:
+  - bayberry/global
+regions:
+  header: Header
+  content: Content
+  footer: Footer
