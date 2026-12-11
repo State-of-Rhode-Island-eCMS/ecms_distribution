@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9e2b4a6ff8fe778ddfa804aa3f986c28",
+    "content-hash": "5c72dd0ce39d1c81608fa66326a0b40d",
     "packages": [
         {
             "name": "acquia/http-hmac-php",
@@ -3147,20 +3147,20 @@
         },
         {
             "name": "drupal/canvas",
-            "version": "1.12.0",
+            "version": "1.14.1",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/canvas.git",
-                "reference": "1.12.0"
+                "reference": "1.14.1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/canvas-1.12.0.zip",
-                "reference": "1.12.0",
-                "shasum": "7b42c6c17329c90612aa15e5187941ff1371bc9e"
+                "url": "https://ftp.drupal.org/files/projects/canvas-1.14.1.zip",
+                "reference": "1.14.1",
+                "shasum": "3a9820e6518a130f0de6ae2f9485d33d2564be62"
             },
             "require": {
-                "drupal/core": "^11.3",
+                "drupal/core": "^11.4.8 || ^12",
                 "justinrainbow/json-schema": "^6.8.0"
             },
             "require-dev": {
@@ -3169,29 +3169,30 @@
                 "drupal/ai_agents": "^1.3.3",
                 "drupal/ai_agents_test": "^1.0@alpha",
                 "drupal/canvas_ai": "*",
-                "drupal/coder": "^8",
+                "drupal/coder": "^8||^9",
                 "drupal/consumers": "*",
-                "drupal/custom_elements": "^3.4",
+                "drupal/custom_elements": "^3.5.0",
                 "drupal/jsonapi_menu_items": "^1.2.8",
                 "drupal/metatag": "^2.1",
                 "drupal/pathauto": "^1.13",
                 "drupal/search_api": "^1",
                 "drupal/simple_oauth": "^6.1.0",
                 "drupal/tmgmt": "^1.18",
-                "drush/drush": "^13",
                 "jangregor/phpstan-prophecy": "2.3.0",
                 "league/openapi-psr7-validator": "^0.22.0",
-                "mglaman/phpstan-drupal": "2.0.15",
-                "phpat/phpat": "0.12.4",
-                "phpstan/phpstan": "2.2.3",
-                "phpstan/phpstan-strict-rules": "2.0.11",
-                "shipmonk/dead-code-detector": "1.2.0"
+                "mglaman/composer-drupal-lenient": "^2.0",
+                "mglaman/phpstan-drupal": "2.5.0",
+                "phpat/phpat": "0.12.5",
+                "phpstan/phpstan": "2.3.7",
+                "phpstan/phpstan-phpunit": "2.1.6",
+                "phpstan/phpstan-strict-rules": "2.1.2",
+                "shipmonk/dead-code-detector": "1.4.2"
             },
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.12.0",
-                    "datestamp": "1790579327",
+                    "version": "1.14.1",
+                    "datestamp": "1796837161",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -3207,16 +3208,16 @@
                     "PACKAGES=$(cat composer.json | jq -r '.[\"require-dev\"] // {} | to_entries[] | \"\\(.key):\\(.value)\"' | tr '\\n' ' ') && ROOT=$(composer run composer-root) && CORE_VERSION=$(grep \"const VERSION\" \"${ROOT}/core/lib/Drupal.php\" 2>/dev/null | sed \"s/.*'\\(.*\\)'.*/\\1/\" || echo \"0.0.0\") && COMPOSER_ROOT_VERSION=${CORE_VERSION:-0.0.0} composer --working-dir=${ROOT} require ${PACKAGES} --dev -W"
                 ],
                 "phpcs": [
-                    "mkdir -p test-results && mkdir -p .cache/phpcs && composer --working-dir=$(composer run composer-root) exec phpcs -- --standard=$(pwd)/phpcs.xml --report-width=auto --colors -s --report-junit=$(pwd)/test-results/phpcs.xml --report-full --report-summary $(pwd)"
+                    "mkdir -p test-results && mkdir -p .cache/phpcs && composer --working-dir=$(composer run composer-root) exec phpcs -- -d memory_limit=512M --standard=$(pwd)/phpcs.xml --report-width=auto --colors -s --report-junit=$(pwd)/test-results/phpcs.xml --report-full --report-summary $(pwd)"
                 ],
                 "phpcbf": [
                     " mkdir -p .cache/phpc && composer --working-dir=$(composer run composer-root) exec phpcbf -- --standard=$(pwd)/phpcs.xml --colors $(pwd)"
                 ],
                 "phpstan": [
-                    "composer --working-dir=$(composer run composer-root) exec phpstan -- --configuration=$(pwd)/phpstan.neon --autoload-file=$(pwd)/phpstan_rules/autoload.php analyze $(pwd)"
+                    "composer --working-dir=$(composer run composer-root) exec phpstan -- --memory-limit=1G --configuration=$(pwd)/phpstan.neon --autoload-file=$(pwd)/phpstan_rules/autoload.php analyze $(pwd)"
                 ],
                 "phpstan-regenerate-ignores-for-non-min-core-version-features": [
-                    "rm $(pwd)/phpstan-ignores-non-min-core-version.neon && touch $(pwd)/phpstan-ignores-non-min-core-version.neon && composer --working-dir=$(composer run composer-root) exec phpstan -- --configuration=$(pwd)/phpstan.neon --autoload-file=$(pwd)/phpstan_rules/autoload.php --generate-baseline=$(pwd)/phpstan-ignores-non-min-core-version.neon --allow-empty-baseline analyze $(pwd)"
+                    "rm $(pwd)/phpstan-ignores-non-min-core-version.neon && touch $(pwd)/phpstan-ignores-non-min-core-version.neon && composer --working-dir=$(composer run composer-root) exec phpstan -- --memory-limit=1G --configuration=$(pwd)/phpstan.neon --autoload-file=$(pwd)/phpstan_rules/autoload.php --generate-baseline=$(pwd)/phpstan-ignores-non-min-core-version.neon --allow-empty-baseline analyze $(pwd)"
                 ],
                 "phpunit": [
                     "./tests/scripts/phpunit.sh"
@@ -3273,6 +3274,10 @@
                 {
                     "name": "f.mazeikis",
                     "homepage": "https://www.drupal.org/user/3513671"
+                },
+                {
+                    "name": "gábor hojtsy",
+                    "homepage": "https://www.drupal.org/user/4166"
                 },
                 {
                     "name": "harjot.singh@acquia.com",
@@ -3365,10 +3370,69 @@
             ],
             "description": "Canvas",
             "homepage": "https://www.drupal.org/project/canvas",
+            "keywords": [
+                "Actively maintained",
+                "Site structure"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/canvas"
             },
-            "published-time": "2026-09-25T21:20:20+00:00"
+            "published-time": "2026-12-09T17:25:41+00:00"
+        },
+        {
+            "name": "drupal/canvas_icon_picker",
+            "version": "1.0.3",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/canvas_icon_picker.git",
+                "reference": "1.0.3"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/canvas_icon_picker-1.0.3.zip",
+                "reference": "1.0.3",
+                "shasum": "97781d7f4dc8ea67a3e31a70699d5c2f097f108e"
+            },
+            "require": {
+                "drupal/canvas": "^1.0",
+                "drupal/core": "^11.1 || ^12"
+            },
+            "require-dev": {
+                "drupal/custom_elements": "^3.4",
+                "drupal/simple_oauth": "^6.1.0"
+            },
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "1.0.3",
+                    "datestamp": "1787835166",
+                    "security-coverage": {
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
+                    }
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "aaronchristian",
+                    "homepage": "https://www.drupal.org/user/445890"
+                }
+            ],
+            "description": "Visual icon picker for Drupal Canvas string props, backed by core's Icon API.",
+            "homepage": "https://www.drupal.org/project/canvas_icon_picker",
+            "keywords": [
+                "Actively maintained",
+                "Content editing experience"
+            ],
+            "support": {
+                "source": "https://git.drupalcode.org/project/canvas_icon_picker",
+                "issues": "https://www.drupal.org/project/issues/canvas_icon_picker"
+            },
+            "published-time": "2026-08-27T12:49:48+00:00"
         },
         {
             "name": "drupal/captcha",
