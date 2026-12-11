@@ -4,7 +4,8 @@
  *
  * The hours come from the component's data-hours attribute: weekly slots and
  * dated exceptions, with times in minutes after midnight in data-timezone.
- * An exception replaces that date's weekly hours; one without times means
+ * A slot that runs past midnight closes after 1440 and carries into the next
+ * day. An exception replaces that date's weekly hours; one without times means
  * closed all day. The message is rebuilt every minute.
  *
  * Messages go in with textContent, so their placeholders use "!" (passed
@@ -91,6 +92,25 @@
   }
 
   /**
+   * The slot open now: one of today's, or the rest of one of yesterday's that
+   * ran past midnight.
+   *
+   * @param {{week: Array, exceptions: Array}} hours
+   * @param {{date: string, day: number, minutes: number}} now
+   * @param {Array<{open: number, close: number}>} todaySlots
+   * @return {{open: number, close: number}|undefined}
+   */
+  function currentSlot(hours, now, todaySlots) {
+    const yesterday = addDays(now.date, -1);
+    const carried = slotsFor(hours, yesterday.date, yesterday.day)
+      .slots.filter((slot) => slot.close > 1440)
+      .map((slot) => ({ open: 0, close: slot.close - 1440 }));
+    return [...carried, ...todaySlots].find(
+      (slot) => slot.open <= now.minutes && now.minutes < slot.close,
+    );
+  }
+
+  /**
    * Whether the office is open, and the sentence that says so.
    *
    * @param {{week: Array, exceptions: Array}} hours
@@ -100,14 +120,12 @@
    */
   function status(hours, now, locale) {
     const today = slotsFor(hours, now.date, now.day);
-    const current = today.slots.find(
-      (slot) => slot.open <= now.minutes && now.minutes < slot.close,
-    );
+    const current = currentSlot(hours, now, today.slots);
     if (current) {
       return {
         open: true,
         message:
-          current.close >= 1440
+          current.close === 1440
             ? Drupal.t("Open now until midnight")
             : Drupal.t("Open now until !time", { "!time": formatTime(current.close) }),
       };

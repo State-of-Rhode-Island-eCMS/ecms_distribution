@@ -13,6 +13,6 @@ props:
     number:
       type: string
       title: Phone number
-      description: Write it as people should read it, for example (401) 222-2080. A 10-digit number is dialed with the US code.
+      description: Write it as people should read it, for example (401) 222-2080. A 10-digit number is dialed with the US code; write other countries' numbers with a "+", and an extension after "ext."
       examples:
         - (401) 222-2080
