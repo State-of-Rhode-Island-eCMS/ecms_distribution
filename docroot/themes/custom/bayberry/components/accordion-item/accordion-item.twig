@@ -1,0 +1,37 @@
+{#
+/**
+ * @file
+ * Accordion Item: one row of an Accordion, built on <details>.
+ *
+ * Props:
+ * - title: the row's title.
+ * - subtitle: a short line under the title.
+ * - heading_level: h2 | h3 | h4, the title's element.
+ * - icon: an icon name from assets/icons, or "none".
+ *
+ * Slots:
+ * - content: shown when the row is open.
+ */
+#}
+{% set tag = heading_level|default('h3') in ['h2', 'h3', 'h4'] ? heading_level|default('h3') : 'h3' %}
+{% set has_icon = icon|default('none') != 'none' %}
+
+<details{{ attributes.addClass('border-border', 'border-b-2').setAttribute('data-slot', 'accordion-item') }}>
+  <summary class="flex cursor-pointer list-none items-center gap-3.5 py-4" data-slot="summary">
+    {% if has_icon %}
+      {{ include('bayberry:icon', { name: icon, size: 'sm' }, with_context = false) }}
+    {% endif %}
+    <span class="flex grow flex-col" data-slot="text">
+      <{{ tag }} class="text-title-sm text-on-surface" data-slot="title">{{ title }}</{{ tag }}>
+      {% if subtitle|default('') %}
+        <span class="text-small text-on-surface-muted font-medium" data-slot="subtitle">{{ subtitle }}</span>
+      {% endif %}
+    </span>
+    {# src/css/base/elements.css shows one marker, by the row's own open state. #}
+    <span class="text-h3 text-heading px-1.5" aria-hidden="true" data-slot="marker-closed">+</span>
+    <span class="text-h3 text-heading px-1.5" aria-hidden="true" data-slot="marker-open">&minus;</span>
+  </summary>
+  <div class="{{ has_icon ? 'pl-13.5' : '' }} pb-4" data-slot="content">
+    {% block content %}{% endblock %}
+  </div>
+</details>

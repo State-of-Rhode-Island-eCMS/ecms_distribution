@@ -1,0 +1,8 @@
+name: "Bayberry roles"
+description: "The four State of Rhode Island editorial roles."
+type: "Bayberry"
+# The labels must stay exactly as they are. State staff sign in through Azure AD
+# (Entra), and a person gets a role when one of their AD group names matches a
+# role label exactly. Other recipes grant these roles their permissions.
+config:
+  strict: false

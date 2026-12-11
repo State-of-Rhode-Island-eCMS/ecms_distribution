@@ -1,0 +1,10 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Accordion
+status: stable
+group: Accordion
+description: |
+  A list of rows that open to show more. Add one Accordion Item for each row.
+slots:
+  items:
+    title: Items
+    description: Accordion Items only.

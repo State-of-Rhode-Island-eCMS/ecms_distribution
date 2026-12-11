@@ -144,8 +144,20 @@ jobs:
           cache: npm
           cache-dependency-path: ${{ env.BAYBERRY_PATH }}/package-lock.json
 
+      - name: Install Node dependencies for the Bayberry theme
+        run: npm ci --no-fund --no-progress
+        working-directory: ${{ env.BAYBERRY_PATH }}
+
+      - name: Test the Bayberry theme
+        run: npm test
+        working-directory: ${{ env.BAYBERRY_PATH }}
+
+      - name: Check the Bayberry theme formatting
+        run: npm run format:check
+        working-directory: ${{ env.BAYBERRY_PATH }}
+
       - name: Build the Bayberry theme
-        run: npm ci --no-fund --no-progress && npm run build
+        run: npm run build
         working-directory: ${{ env.BAYBERRY_PATH }}
 
       # acsf-init must run after all asset builds and right before the

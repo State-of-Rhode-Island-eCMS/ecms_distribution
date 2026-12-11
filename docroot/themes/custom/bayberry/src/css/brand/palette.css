@@ -1,0 +1,42 @@
+/*
+ * Primitive colors for the Governor's site.
+ *
+ * Only surfaces.css may use these. Components use the semantic roles
+ * (bg-surface, text-heading, ...), never a --bb-* variable or a hex value.
+ * tests/components.test.mjs enforces that.
+ *
+ * The light values come from the transition team's mockup. The mockup has no
+ * dark mode, so the 300, 600, 800 and 950 steps were added for it.
+ */
+@layer theme {
+  :root {
+    --bb-white: #ffffff;
+
+    --bb-blue: #2253a5;
+    --bb-blue-dark: #1b4485;
+    --bb-blue-400: #6f8fc5;
+    --bb-blue-300: #a9c1f5;
+
+    --bb-navy: #040d40;
+    --bb-navy-950: #02061f;
+    --bb-navy-800: #0c1856;
+    --bb-navy-600: #434a70;
+
+    --bb-lavender: #d6d9eb;
+    --bb-lavender-soft: #eef0f7;
+    --bb-lavender-400: #b4bad9;
+    --bb-slate: #4a5278;
+    --bb-line: #c4c9de;
+
+    --bb-gold: #f2c230;
+    --bb-gold-light: #f7d56a;
+
+    --bb-green: #26b34c;
+    --bb-green-light: #9fe3b1;
+    --bb-green-dark: #1e7f38;
+    --bb-mint: #daebd6;
+
+    --bb-red: #b3261e;
+    --bb-red-300: #ffbdb8;
+  }
+}

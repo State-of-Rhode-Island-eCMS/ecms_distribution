@@ -1,0 +1,9 @@
+{
+    "name": "rhodeislandecms/bayberry_theme",
+    "description": "Installs the Bayberry theme and makes it the default.",
+    "type": "drupal-recipe",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "drupal/core": "^11.4"
+    }
+}

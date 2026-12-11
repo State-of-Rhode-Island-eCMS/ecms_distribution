@@ -1,0 +1,25 @@
+/*
+ * Bayberry theme stylesheet entry.
+ *
+ * brand/      is specific to one site's identity (today: the Governor's site).
+ * base/       is the shared system every Bayberry site uses.
+ * generated/  is written by `npm run generate` from bayberry.tokens.yml and
+ *             brand/surfaces.css. It is not committed.
+ */
+@import "tailwindcss" source(none);
+
+@import "./generated/tokens.css";
+@import "./brand/fonts.css";
+@import "./brand/palette.css";
+@import "./generated/surfaces.css";
+@import "./base/theme.css";
+@import "./base/typography.css";
+@import "./base/layout.css";
+@import "./base/elements.css";
+
+/*
+ * Class names are found by scanning these folders as plain text, so a class
+ * must always appear as a whole literal string in a Twig file.
+ */
+@source "../../components";
+@source "../../templates";

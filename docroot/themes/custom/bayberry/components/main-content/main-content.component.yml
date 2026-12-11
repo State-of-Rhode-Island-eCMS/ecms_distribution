@@ -1,0 +1,11 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Main Content
+status: stable
+group: Layout
+description: |
+  The page's main landmark and the target of the "Skip to main content" link.
+  Place it once in a page template, around the "Page content" marker.
+slots:
+  content:
+    title: Content
+    description: The page content. In a page template, put the "Page content" marker here.
