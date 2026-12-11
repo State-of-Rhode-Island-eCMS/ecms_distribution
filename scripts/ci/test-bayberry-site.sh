@@ -89,6 +89,14 @@ assert_eq "ecms_recipes" \
 assert_eq "1" \
   "$("${drush[@]}" php:eval 'echo (int) \Drupal::service("plugin.manager.sdc")->hasDefinition("bayberry:heading");')" \
   "the bayberry:heading component exists"
+assert_eq "bayberry_content,bayberry_messages,bayberry_page_title,bayberry_primary_admin_actions,bayberry_primary_local_tasks,bayberry_site_branding" \
+  "$("${drush[@]}" php:eval '$ids = array_keys(\Drupal::entityTypeManager()->getStorage("block")->loadByProperties(["theme" => "bayberry"])); sort($ids); echo implode(",", $ids);')" \
+  "Bayberry has only its own blocks"
+# Render the template directly. Component prop validation would reject the
+# value before the template sees it.
+assert_eq "h2" \
+  "$("${drush[@]}" php:eval 'echo preg_match("/^\s*<(\w+)/", (string) \Drupal::service("twig")->load("themes/custom/bayberry/components/heading/heading.twig")->render(["text" => "x", "level" => "div onclick=alert(1)"]), $m) ? $m[1] : "none";')" \
+  "the heading falls back to h2 for an unknown level"
 
 echo "# Project Browser catalog"
 assert_eq "ecms_canvas_editing,ecms_sso" "$(catalog)" "Project Browser lists only the eCMS recipes"

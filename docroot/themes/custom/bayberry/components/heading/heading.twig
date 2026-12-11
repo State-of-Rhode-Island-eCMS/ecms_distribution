@@ -5,7 +5,8 @@
     h4: 'text-xl',
   }
 %}
-{% set level = level|default('h2') %}
+{# The level becomes the tag name, so allow only the known levels. #}
+{% set level = level in sizes|keys ? level : 'h2' %}
 <{{ level }} class="{{ sizes[level] }} font-bold tracking-tight text-brand">
   {{- text -}}
 </{{ level }}>

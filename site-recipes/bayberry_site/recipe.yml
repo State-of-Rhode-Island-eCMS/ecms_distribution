@@ -8,6 +8,10 @@ install:
   - bayberry
 config:
   strict: false
+  # Recipes skip optional theme config unless it is imported. This places
+  # Bayberry's blocks.
+  import:
+    bayberry: '*'
   actions:
     system.theme:
       simpleConfigUpdate:
