@@ -1,0 +1,14 @@
+name: "Governor site"
+description: "Everything the Office of the Governor site needs, applied after core's standard recipe."
+type: "Site"
+# Apply with DRUPAL_DEV_SITE_PATH set to the site's directory (for example
+# sites/governor). Core's recipe command ignores --uri, and without the
+# variable imported files land in sites/default/files.
+recipes:
+  - bayberry_roles
+  - bayberry_theme
+  - bayberry_media
+  - bayberry_canvas
+  - bayberry_news
+  - bayberry_governor_page_template
+  - bayberry_governor_content

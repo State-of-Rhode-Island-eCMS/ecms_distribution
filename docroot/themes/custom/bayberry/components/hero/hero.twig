@@ -1,0 +1,39 @@
+{#
+/**
+ * @file
+ * Hero: the home page's opening band, with the page's h1.
+ *
+ * Props:
+ * - heading: the h1 text.
+ * - description: a sentence or two.
+ * - image: a photo (src, alt, width, height).
+ *
+ * Slots:
+ * - buttons: CTAs.
+ *
+ * Always the brand surface, so it sets data-surface itself.
+ */
+#}
+{% set buttons_content %}{% block buttons %}{% endblock %}{% endset %}
+
+<section{{ attributes.addClass('overflow-hidden', 'pt-9', 'lg:pt-14').setAttribute('data-surface', 'brand').setAttribute('data-slot', 'hero') }}>
+  <div class="page-width grid gap-7 lg:grid-cols-[1.2fr_0.8fr] lg:items-end" data-slot="container">
+    <div class="pb-2 lg:pb-16" data-slot="copy">
+      <h1 class="text-h1 text-heading" data-slot="heading">{{ heading }}</h1>
+      <span class="bg-accent mt-4.5 block h-1.5 w-18" data-slot="rule"></span>
+      {% if description|default('') %}
+        <p class="text-lead mt-5 max-w-136" data-slot="description">{{ description }}</p>
+      {% endif %}
+      {% if buttons_content|trim %}
+        <div class="mt-5.5 flex flex-wrap gap-3" data-slot="buttons">{{ buttons_content }}</div>
+      {% endif %}
+    </div>
+    {% if image.src|default('') %}
+      <figure class="max-w-75 justify-self-center lg:max-w-105" data-slot="photo">
+        <img class="block h-auto w-full" src="{{ image.src }}" alt="{{ image.alt|default('') }}"
+          {%- if image.width|default(0) %} width="{{ image.width }}"{% endif %}
+          {%- if image.height|default(0) %} height="{{ image.height }}"{% endif %} fetchpriority="high">
+      </figure>
+    {% endif %}
+  </div>
+</section>

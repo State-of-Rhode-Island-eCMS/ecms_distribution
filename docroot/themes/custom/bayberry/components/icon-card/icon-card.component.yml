@@ -1,0 +1,91 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Icon Card
+status: stable
+group: Cards
+description: |
+  A card with an icon, a title and a short description. With a link, the
+  whole card is clickable. Use three in a row inside a Dynamic Section.
+props:
+  type: object
+  required:
+    - icon
+    - title
+    - heading_level
+  properties:
+    icon:
+      type: string
+      title: Icon
+      enum:
+        - access
+        - basket
+        - briefcase
+        - calendar
+        - capitol
+        - car
+        - chat
+        - compass
+        - family
+        - heart
+        - home
+        - idea
+        - phone
+        - star
+        - store
+        - sun
+        - team
+      meta:enum:
+        access: Accessibility
+        basket: Basket (food)
+        briefcase: Briefcase (jobs)
+        calendar: Calendar
+        capitol: State House
+        car: Car
+        chat: Speech bubble
+        compass: Compass
+        family: Family
+        heart: Heart (health)
+        home: House
+        idea: Light bulb (idea)
+        phone: Phone
+        star: Star
+        store: Storefront (business)
+        sun: Sun
+        team: People (team)
+      examples:
+        - chat
+    title:
+      type: string
+      title: Title
+      examples:
+        - I have a problem
+    heading_level:
+      type: string
+      title: Title level
+      description: The title's place in the page outline. Under an H2 section heading, use H3.
+      enum:
+        - h2
+        - h3
+        - h4
+      meta:enum:
+        h2: H2
+        h3: H3
+        h4: H4
+      examples:
+        - h3
+    description:
+      type: string
+      title: Description
+      examples:
+        - Call or let us know what's going on and we'll get back to you.
+    link_url:
+      type: string
+      format: uri-reference
+      title: Link
+      examples:
+        - /how-can-we-help
+    link_label:
+      type: string
+      title: Link text
+      description: Shown at the bottom of the card, for example "Get help".
+      examples:
+        - Get help

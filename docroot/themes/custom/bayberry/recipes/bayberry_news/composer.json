@@ -1,0 +1,10 @@
+{
+    "name": "rhodeislandecms/bayberry_news",
+    "description": "The News content type: press releases, executive orders and legislative transmittal messages.",
+    "type": "drupal-recipe",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "drupal/core": "^11.4",
+        "drupal/canvas": "^1.12"
+    }
+}

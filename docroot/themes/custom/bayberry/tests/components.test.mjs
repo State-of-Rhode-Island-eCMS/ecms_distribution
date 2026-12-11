@@ -1,0 +1,137 @@
+/**
+ * Guards the component conventions described in the theme README.
+ *
+ * The Tailwind lint plugins have no Twig parser, so these checks stand in for
+ * them. Run with `npm test`.
+ */
+import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+import { parse } from "yaml";
+
+const componentsDir = new URL("../components/", import.meta.url);
+const names = readdirSync(componentsDir, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+
+const file = (name, extension) => new URL(`${name}/${name}.${extension}`, componentsDir);
+const twig = (name) => readFileSync(file(name, "twig"), "utf8");
+const definition = (name) => parse(readFileSync(file(name, "component.yml"), "utf8"));
+
+/** Props that would let an editor set a color directly, bypassing surfaces. */
+const COLOR_PROP_NAMES = ["color", "theme", "dark", "background", "bg"];
+
+/** A utility with an arbitrary value, such as lg:grid-cols-[1fr_1.2fr], with any variants. */
+const ARBITRARY_VALUE = /[a-z][\w:-]*-\[[^\]]+\]/g;
+
+/** Arbitrary values are allowed only for grid geometry. */
+const isGridGeometry = (utility) => /^(grid-cols|grid-rows)-\[/.test(utility.split(":").pop());
+
+const iconsDir = new URL("../assets/icons/", import.meta.url);
+const iconFiles = readdirSync(iconsDir)
+  .filter((name) => name.endsWith(".svg"))
+  .map((name) => name.replace(/\.svg$/, ""))
+  .sort();
+
+describe("icons", () => {
+  it("are offered by every component with an icon prop, and nothing else is", () => {
+    const problems = [];
+    for (const name of names) {
+      const properties = definition(name).props?.properties ?? {};
+      for (const key of ["icon", "name"]) {
+        const prop = properties[key];
+        if (!prop?.enum || (key === "name" && name !== "icon")) continue;
+        const offered = prop.enum.filter((value) => value !== "none").sort();
+        if (JSON.stringify(offered) !== JSON.stringify(iconFiles)) {
+          problems.push(`${name}.${key} does not list exactly the files in assets/icons`);
+        }
+        const unlabeled = prop.enum.filter((value) => !prop["meta:enum"]?.[value]);
+        if (unlabeled.length) problems.push(`${name}.${key} has no label for: ${unlabeled}`);
+      }
+    }
+    assert.deepEqual(problems, []);
+  });
+
+  it("are stroked with currentColor so they follow the surface", () => {
+    const fixed = iconFiles.filter((name) => {
+      const svg = readFileSync(new URL(`${name}.svg`, iconsDir), "utf8");
+      return !svg.includes('stroke="currentColor"') || /#[0-9a-f]{3,8}\b/i.test(svg);
+    });
+    assert.deepEqual(fixed, []);
+  });
+});
+
+describe("components", () => {
+  it("exist", () => {
+    assert.ok(names.length > 0);
+  });
+
+  for (const name of names) {
+    describe(name, () => {
+      it("has a definition and a template named after its folder", () => {
+        assert.ok(existsSync(file(name, "component.yml")), `${name}.component.yml is missing`);
+        assert.ok(existsSync(file(name, "twig")), `${name}.twig is missing`);
+      });
+
+      it("meets Canvas's rules: titles on every prop and slot, examples on required props", () => {
+        const { props = {}, slots = {} } = definition(name);
+        const properties = props.properties ?? {};
+        const problems = [
+          ...Object.entries(properties)
+            .filter(([, prop]) => !prop.title)
+            .map(([key]) => `prop "${key}" has no title`),
+          ...Object.entries(slots)
+            .filter(([, slot]) => !slot.title)
+            .map(([key]) => `slot "${key}" has no title`),
+          ...(props.required ?? [])
+            .filter((key) => !properties[key]?.examples?.length)
+            .map((key) => `required prop "${key}" has no example`),
+        ];
+        assert.deepEqual(problems, []);
+      });
+
+      it("takes its colors from the surface, not from a prop", () => {
+        const properties = Object.keys(definition(name).props?.properties ?? {});
+        assert.deepEqual(
+          properties.filter((key) => COLOR_PROP_NAMES.includes(key)),
+          [],
+        );
+      });
+
+      it("marks its root with data-slot", () => {
+        assert.match(twig(name), /data-slot/);
+      });
+
+      it("does not pair hidden or invisible with a variant that shows the element", () => {
+        // Drupal core ships unlayered .hidden and .invisible rules, which beat
+        // every Tailwind utility. "hidden md:block" stays hidden. Write it
+        // the other way around: "max-md:hidden" or "not-group-open:hidden".
+        const source = twig(name).replace(/\{#[\s\S]*?#\}/g, "");
+        const problems = [...source.matchAll(/(?:class="|')([^"']*)["']/g)]
+          .map(([, classes]) => classes.split(/\s+/))
+          .filter(
+            (classes) =>
+              (classes.includes("hidden") &&
+                classes.some((c) =>
+                  /:(block|inline|inline-block|flex|inline-flex|grid)$/.test(c),
+                )) ||
+              (classes.includes("invisible") && classes.some((c) => /:visible$/.test(c))),
+          )
+          .map((classes) => classes.join(" "));
+        assert.deepEqual(problems, []);
+      });
+
+      it("uses role utilities, never raw colors or arbitrary values", () => {
+        const source = twig(name).replace(/\{#[\s\S]*?#\}/g, "");
+        const problems = [
+          ...(source.match(/#[0-9a-f]{3,8}\b/gi) ?? []).map((value) => `hex color ${value}`),
+          ...(source.match(/--bb-[\w-]+/g) ?? []).map((value) => `palette variable ${value}`),
+          ...(source.match(ARBITRARY_VALUE) ?? [])
+            .filter((value) => !isGridGeometry(value))
+            .map((value) => `arbitrary value ${value}`),
+        ];
+        assert.deepEqual(problems, []);
+      });
+    });
+  }
+});

@@ -1,0 +1,10 @@
+{
+    "name": "rhodeislandecms/bayberry_governor_content",
+    "description": "The starting pages, media and sample news for the Office of the Governor site.",
+    "type": "drupal-recipe",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "drupal/core": "^11.4",
+        "drupal/canvas": "^1.12"
+    }
+}

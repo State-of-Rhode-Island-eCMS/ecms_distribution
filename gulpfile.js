@@ -13,6 +13,7 @@ const fileArgs = require('yargs').argv;
 const scssFilePaths = [
   "docroot/modules/custom/**/*.scss",
   "docroot/themes/custom/**/*.scss",
+  "!docroot/themes/custom/**/node_modules/**",
   // "docroot/profiles/contrib/ecms_profile/*/modules/custom/**/*.scss",
   // "docroot/profiles/contrib/ecms_profile/*/themes/custom/**/*.scss",
   // "!docroot/profiles/contrib/ecms_profile/*/themes/custom/**/ecms_patternlab/**/*",
@@ -23,6 +24,7 @@ const scssFilePaths = [
 const javascriptFilePaths = [
   "docroot/modules/custom/**/*.es6.js",
   "docroot/themes/custom/**/*.es6.js",
+  "!docroot/themes/custom/**/node_modules/**",
   // "docroot/profiles/contrib/ecms_profile/*/modules/custom/**/*.es6.js",
   // "docroot/profiles/contrib/ecms_profile/*/themes/custom/**/*.es6.js",
   // "!docroot/profiles/contrib/ecms_profile/*/themes/custom/**/ecms_patternlab/**/*",

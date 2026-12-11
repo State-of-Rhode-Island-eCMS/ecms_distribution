@@ -1,0 +1,27 @@
+/*
+ * Page widths and grids.
+ *
+ * Widths multiply the font-size setting (--fs), so a visitor who enlarges the
+ * text gets a proportionally wider column and the same line length.
+ */
+
+/* Centered page content with a gutter on each side. */
+@utility page-width {
+  width: 100%;
+  max-width: calc(var(--bayberry-width-page) * var(--fs) + 2 * var(--bayberry-width-gutter));
+  margin-inline: auto;
+  padding-inline: var(--bayberry-width-gutter);
+}
+
+/* A narrower column for forms and single-column content. */
+@utility page-width-narrow {
+  width: 100%;
+  max-width: calc(var(--bayberry-width-narrow) * var(--fs) + 2 * var(--bayberry-width-gutter));
+  margin-inline: auto;
+  padding-inline: var(--bayberry-width-gutter);
+}
+
+/* A comfortable line length for running text. */
+@utility prose-width {
+  max-width: calc(var(--bayberry-width-prose) * var(--fs));
+}

@@ -1,0 +1,11 @@
+name: "Governor page template"
+description: "The Canvas page template that wraps every page of the Office of the Governor site."
+type: "Bayberry"
+recipes:
+  - bayberry_canvas
+config:
+  strict: false
+  actions:
+    canvas.settings:
+      simpleConfigUpdate:
+        default_page_variant: governor

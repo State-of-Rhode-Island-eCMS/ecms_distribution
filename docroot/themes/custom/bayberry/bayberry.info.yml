@@ -1,12 +1,21 @@
 name: Bayberry
 type: theme
-description: 'eCMS front-end theme for Drupal Canvas. Built with single directory components and Tailwind CSS.'
+description: "Tailwind and Canvas theme for State of Rhode Island sites. Successor to Quahog (ecms)."
 package: eCMS
-core_version_requirement: ^11
-base theme: false
+core_version_requirement: ^11.4
+base theme: stable9
+
 libraries:
   - bayberry/global
+
+# "disabled" comes first on purpose. When a theme is installed, Drupal copies
+# the previous default theme's blocks into it and drops any block whose region
+# does not exist here into the first region. page.html.twig never prints it.
 regions:
-  header: Header
+  disabled: "Disabled (never printed)"
+  global_header: "Global header (top bar)"
+  page_header: "Page header"
+  highlighted: Highlighted
   content: Content
-  footer: Footer
+  need_help: "Need help band"
+  page_footer: "Page footer"

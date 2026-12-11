@@ -1,0 +1,121 @@
+/*
+ * Type styles.
+ *
+ * Every style multiplies the three User Settings modifiers, which the settings
+ * menu stores in cookies shared across .ri.gov and sets on <html>:
+ *
+ *   --fontSizeModifier    multiplier, 1 (original) and up
+ *   --lineHeightModifier  multiplier, 1 (original) and up
+ *   --wordSpaceModifier   added word spacing in em, 0 (original) and up
+ *
+ * The names and meanings match the ecms (Quahog) theme, so a visitor's
+ * settings carry between state sites. Use these utilities for all text.
+ * Tailwind's own text-sm, text-lg and so on are removed in theme.css, so a
+ * size that ignores the settings can't be used by accident.
+ * tests/tokens.test.mjs checks that every style here uses --fs and --lh.
+ */
+:root {
+  --fs: var(--fontSizeModifier, 1);
+  --lh: var(--lineHeightModifier, 1);
+  --ws: var(--wordSpaceModifier, 0);
+}
+
+@layer base {
+  body {
+    font-family: var(--font-body);
+    font-size: calc(var(--bayberry-text-body) * var(--fs));
+    line-height: calc(var(--bayberry-leading-body) * var(--lh));
+    word-spacing: calc(var(--ws) * 1em);
+  }
+}
+
+/* Display headings: Barlow Semi Condensed, heavy. h1 and h2 are uppercase. */
+@utility text-h1 {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-heavy);
+  font-size: clamp(
+    calc(var(--bayberry-text-h1-min) * var(--fs)),
+    calc(7vw * var(--fs)),
+    calc(var(--bayberry-text-h1-max) * var(--fs))
+  );
+  line-height: calc(var(--bayberry-leading-heading) * var(--lh));
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+@utility text-h2 {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-heavy);
+  font-size: clamp(
+    calc(var(--bayberry-text-h2-min) * var(--fs)),
+    calc(4vw * var(--fs)),
+    calc(var(--bayberry-text-h2-max) * var(--fs))
+  );
+  line-height: calc(var(--bayberry-leading-heading) * var(--lh));
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+@utility text-h3 {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-heavy);
+  font-size: calc(var(--bayberry-text-h3) * var(--fs));
+  line-height: calc(var(--bayberry-leading-heading) * var(--lh));
+  text-wrap: balance;
+}
+
+/* Titles in the body font: news items, accordion rows. */
+@utility text-title {
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-heavy);
+  font-size: calc(var(--bayberry-text-title) * var(--fs));
+  line-height: calc(var(--bayberry-leading-title) * var(--lh));
+}
+
+@utility text-title-sm {
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-heavy);
+  font-size: calc(var(--bayberry-text-title-sm) * var(--fs));
+  line-height: calc(var(--bayberry-leading-title) * var(--lh));
+}
+
+/* Running text. */
+@utility text-lead {
+  font-size: calc(var(--bayberry-text-lead) * var(--fs));
+  line-height: calc(var(--bayberry-leading-body) * var(--lh));
+}
+
+@utility text-body {
+  font-size: calc(var(--bayberry-text-body) * var(--fs));
+  line-height: calc(var(--bayberry-leading-body) * var(--lh));
+}
+
+@utility text-small {
+  font-size: calc(var(--bayberry-text-small) * var(--fs));
+  line-height: calc(var(--bayberry-leading-body) * var(--lh));
+}
+
+/* Uppercase labels. */
+@utility text-eyebrow {
+  font-weight: var(--font-weight-heavy);
+  font-size: calc(var(--bayberry-text-eyebrow) * var(--fs));
+  line-height: calc(var(--bayberry-leading-label) * var(--lh));
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+@utility text-label {
+  font-weight: var(--font-weight-heavy);
+  font-size: calc(var(--bayberry-text-label) * var(--fs));
+  line-height: calc(var(--bayberry-leading-label) * var(--lh));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@utility text-overline {
+  font-weight: var(--font-weight-heavy);
+  font-size: calc(var(--bayberry-text-overline) * var(--fs));
+  line-height: calc(var(--bayberry-leading-label) * var(--lh));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}

@@ -1,0 +1,47 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Section Title
+status: stable
+group: Text
+description: |
+  A section heading with an optional intro and an optional "see all" link.
+  Use it in the Header slot of a Dynamic Section.
+props:
+  type: object
+  required:
+    - heading
+    - level
+  properties:
+    heading:
+      type: string
+      title: Heading
+      examples:
+        - How can we help you?
+    level:
+      type: string
+      title: Level
+      description: The heading's place in the page outline. Most sections are H2.
+      enum:
+        - h2
+        - h3
+      meta:enum:
+        h2: H2
+        h3: H3
+      examples:
+        - h2
+    intro:
+      type: string
+      title: Intro
+      description: One or two sentences under the heading.
+      examples:
+        - Have a problem, or want the Governor at your event? Start here.
+    cta_text:
+      type: string
+      title: Link text
+      examples:
+        - All news
+    cta_url:
+      type: string
+      format: uri-reference
+      title: Link
+      examples:
+        - /news

@@ -1,0 +1,65 @@
+{#
+/**
+ * @file
+ * The document shell for every page.
+ *
+ * Available variables are listed in core's html.html.twig.
+ *
+ * The inline script runs before the first paint so a visitor's User Settings
+ * apply without a flash. It reads the cookies the settings menu writes. The
+ * cookie names and meanings match the ecms (Quahog) theme, and the cookies are
+ * shared across .ri.gov, so settings carry between state sites:
+ *   lightMode           "dark" or "light" forces a color scheme. Anything else
+ *                       follows the operating system.
+ *   fontSizeModifier    font-size multiplier, 1 and up
+ *   lineHeightModifier  line-height multiplier, 1 and up
+ *   wordSpaceModifier   added word spacing in em, 0 and up
+ * Values outside the expected range are ignored.
+ */
+#}
+<!DOCTYPE html>
+<html{{ html_attributes.addClass('no-js') }}>
+  <head>
+    <head-placeholder token="{{ placeholder_token }}">
+    <title>{{ head_title|safe_join(' | ') }}</title>
+    <meta name="color-scheme" content="light dark">
+    {# The two font files every page uses. The rest load when their text appears. #}
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ file_url(directory ~ '/assets/fonts/montserrat-latin-wght-normal.woff2') }}">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ file_url(directory ~ '/assets/fonts/barlow-semi-condensed-latin-800-normal.woff2') }}">
+    <script>
+      (function (root) {
+        root.classList.replace('no-js', 'js');
+        var ranges = {
+          fontSizeModifier: [1, 3],
+          lineHeightModifier: [1, 3],
+          wordSpaceModifier: [0, 2]
+        };
+        document.cookie.split(';').forEach(function (pair) {
+          var parts = pair.trim().split('=');
+          var name = parts[0];
+          var value = parts[1];
+          if (name === 'lightMode' && (value === 'dark' || value === 'light')) {
+            root.classList.add(value);
+          }
+          else if (ranges[name]) {
+            var number = parseFloat(value);
+            if (number >= ranges[name][0] && number <= ranges[name][1]) {
+              root.style.setProperty('--' + name, number);
+            }
+          }
+        });
+      })(document.documentElement);
+    </script>
+    <css-placeholder token="{{ placeholder_token }}">
+    <js-placeholder token="{{ placeholder_token }}">
+  </head>
+  <body{{ attributes }}>
+    <a href="#main-content" class="skip-link">
+      {{ 'Skip to main content'|t }}
+    </a>
+    {{ page_top }}
+    {{ page }}
+    {{ page_bottom }}
+    <js-bottom-placeholder token="{{ placeholder_token }}">
+  </body>
+</html>

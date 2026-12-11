@@ -1,0 +1,36 @@
+{#
+/**
+ * @file
+ * Icon Card: an icon, a title, a description and an optional link.
+ *
+ * Props:
+ * - icon: an icon name from assets/icons.
+ * - title: the card's title.
+ * - heading_level: h2 | h3 | h4, the title's element.
+ * - description: a sentence or two.
+ * - link_url: makes the whole card a link.
+ * - link_label: the call to action shown at the bottom.
+ *
+ * A card is a white box wherever it sits, so it sets the default surface.
+ */
+#}
+{% set tag = heading_level|default('h3') in ['h2', 'h3', 'h4'] ? heading_level|default('h3') : 'h3' %}
+{% set is_link = link_url|default('') is not empty %}
+{% set card_attributes = attributes
+  .addClass('border-border', 'border-t-accent', 'flex', 'grow', 'flex-col', 'items-start', 'border-2', 'border-t-4', 'p-5.5', 'no-underline')
+  .setAttribute('data-surface', 'default')
+  .setAttribute('data-slot', 'icon-card') %}
+{% if is_link %}
+  {% set card_attributes = card_attributes.addClass('hover:border-action', 'hover:border-t-accent').setAttribute('href', link_url) %}
+{% endif %}
+
+<{{ is_link ? 'a' : 'div' }}{{ card_attributes }}>
+  {{ include('bayberry:icon', { name: icon, size: 'md' }, with_context = false) }}
+  <{{ tag }} class="text-h3 text-heading mt-3.5" data-slot="title">{{ title }}</{{ tag }}>
+  {% if description|default('') %}
+    <p class="text-body text-on-surface mt-2" data-slot="description">{{ description }}</p>
+  {% endif %}
+  {% if link_label|default('') %}
+    <span class="text-label text-link mt-auto pt-4" data-slot="link-label">{{ link_label }} <span aria-hidden="true">&rarr;</span></span>
+  {% endif %}
+</{{ is_link ? 'a' : 'div' }}>

@@ -1,0 +1,29 @@
+{#
+/**
+ * @file
+ * CTA: a link styled as a button or as a text link.
+ *
+ * Props:
+ * - text: the link text.
+ * - url: where it goes.
+ * - variant: primary | outline | link.
+ * - direction: none | forward | back. Adds a decorative arrow.
+ *
+ * Variants name a role, not a color. The same "outline" is white on the blue
+ * hero and navy on a white band, because it uses the surface's roles.
+ */
+#}
+{# self-start keeps a button its own width when its parent stacks items in a column. #}
+{% set button = 'text-label inline-flex min-h-12 items-center justify-center gap-2 self-start px-6 py-3.5 text-center no-underline' %}
+{% set variant_classes = {
+  primary: button ~ ' bg-action text-on-action hover:bg-action-hover hover:text-on-action-hover',
+  outline: button ~ ' text-on-surface ring-on-surface hover:bg-on-surface hover:text-surface focus-visible:bg-on-surface focus-visible:text-surface ring-2 ring-inset',
+  link: 'text-label text-link hover:text-link-hover inline-flex items-center gap-1.5 self-start',
+} %}
+{% set arrow = direction|default('none') %}
+
+<a{{ attributes.addClass(variant_classes[variant|default('primary')]|default(variant_classes.primary)).setAttribute('href', url).setAttribute('data-slot', 'cta') }}>
+  {%- if arrow == 'back' %}<span aria-hidden="true">&larr;</span>{% endif -%}
+  <span data-slot="text">{{ text }}</span>
+  {%- if arrow == 'forward' %}<span aria-hidden="true">&rarr;</span>{% endif -%}
+</a>

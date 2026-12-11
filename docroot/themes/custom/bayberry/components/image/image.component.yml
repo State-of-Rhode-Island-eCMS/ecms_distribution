@@ -1,0 +1,59 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Image
+status: stable
+group: Media
+description: |
+  A photo or illustration, with an optional caption.
+props:
+  type: object
+  required:
+    - image
+    - aspect_ratio
+    - size
+  properties:
+    image:
+      $ref: json-schema-definitions://canvas.module/image
+      type: object
+      title: Image
+      description: Write alternative text that says what the image shows. Leave it empty only if the image is decoration.
+      examples:
+        - src: image-example.png
+          alt: Placeholder landscape with hills and a sun
+          width: 1000
+          height: 620
+    aspect_ratio:
+      type: string
+      title: Shape
+      description: Any shape but "Original" crops the image to fit.
+      enum:
+        - original
+        - square
+        - landscape
+        - wide
+        - portrait
+      meta:enum:
+        original: Original
+        square: Square
+        landscape: Landscape (4:3)
+        wide: Wide (16:9)
+        portrait: Portrait (3:4)
+      examples:
+        - original
+    size:
+      type: string
+      title: Size
+      enum:
+        - full
+        - medium
+        - small
+      meta:enum:
+        full: Fill the column
+        medium: Medium
+        small: Small
+      examples:
+        - full
+    caption:
+      type: string
+      title: Caption
+      examples:
+        - A short caption for the image.
