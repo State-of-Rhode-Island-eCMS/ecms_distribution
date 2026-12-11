@@ -45,11 +45,12 @@ ddev governor-drush uli      # drush against the Governor site
 
 ```
 bayberry.tokens.yml      design tokens (fonts, weights, widths, type sizes)
+logo.svg                 the logo, drawn in surface roles (see "The logo" below)
 src/css/brand/           this site's identity: palette, surfaces, fonts
 src/css/base/            the shared system: Tailwind mapping, type, layout, elements
 src/css/generated/       built from the two sources above; not committed
 components/<name>/       one folder per component: .component.yml, .twig, optional .js
-templates/               Drupal template overrides
+templates/               Drupal template overrides; block and menu templates hand off to components
 recipes/                 bayberry_* are reusable; bayberry_governor_* are this site's
 scripts/                 the two generators
 tests/                   Node tests
@@ -88,6 +89,25 @@ Use the type utilities in `src/css/base/typography.css` (`text-h1`, `text-title`
 
 `components/dynamic-section/` is the worked example.
 
+### Blocks in the page template
+
+The page template places Drupal's own blocks for the site branding and the menus. Their templates hand off to components that are hidden from editors (`noUi`):
+
+| Block           | Template                                                 | Renders with                         |
+| --------------- | -------------------------------------------------------- | ------------------------------------ |
+| Site branding   | `templates/block/block--system-branding-block.html.twig` | `site-branding`                      |
+| Any menu        | `templates/block/block--system-menu-block.html.twig`     | a `<nav>` named by the block's label |
+| Main navigation | `templates/navigation/menu--main.html.twig`              | `main-navigation`                    |
+| Footer          | `templates/navigation/menu--footer.html.twig`            | a plain list of links                |
+
+A menu block with "Display title" on shows its label as a heading that names the `<nav>`, as "Related sites" does in the footer. With it off, the label names the `<nav>` through `aria-label`, so name the main menu block "Main".
+
+The Page Header's Menu button opens the navigation below the xl breakpoint. `page-header.js` toggles the button's `aria-expanded`, and `src/css/base/elements.css` shows or hides the navigation from it. Without JavaScript the button is hidden and the navigation is always shown.
+
+### The logo
+
+`logo.svg` is the Rhode Island anchor and stars with the HOPE banner. Each fill is a surface role with a fallback, such as `var(--accent, #a87a00)`. Site Branding inlines the file, so the logo takes the colors of the band it sits on, in light and dark mode. Loaded as an image, as Drupal's logo setting does, it falls back to the colors for a white background.
+
 After adding a component or changing its props, run the check below. It fails if Canvas rejected the component or stored it in a form that later breaks a recipe.
 
 ```sh
@@ -105,15 +125,15 @@ Things Canvas 1.12 is particular about:
 
 `recipes/bayberry_governor_site` is the one to apply. It lists the others in order:
 
-| Recipe                            | What it sets up                                              |
-| --------------------------------- | ------------------------------------------------------------ |
-| `bayberry_roles`                  | The four roles, with the labels Azure AD sign-in matches on. |
-| `bayberry_theme`                  | Installs Bayberry and makes it the default theme.            |
-| `bayberry_media`                  | Image and document media types.                              |
-| `bayberry_canvas`                 | Canvas, limited to Bayberry's components.                    |
-| `bayberry_news`                   | The News content type and its Canvas template.               |
-| `bayberry_governor_page_template` | The Canvas page template (header, main content, footer).     |
-| `bayberry_governor_content`       | Starting pages, media and sample news.                       |
+| Recipe                            | What it sets up                                                                                          |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `bayberry_roles`                  | The four roles, with the labels Azure AD sign-in matches on.                                             |
+| `bayberry_theme`                  | Installs Bayberry and makes it the default theme.                                                        |
+| `bayberry_media`                  | Image and document media types.                                                                          |
+| `bayberry_canvas`                 | Canvas, limited to Bayberry's components.                                                                |
+| `bayberry_news`                   | The News content type and its Canvas template.                                                           |
+| `bayberry_governor_page_template` | The Canvas page template (header, main content, footer), the main and footer menu links, and the slogan. |
+| `bayberry_governor_content`       | Starting pages, media and sample news.                                                                   |
 
 Apply a recipe with `DRUPAL_DEV_SITE_PATH` set to the site's directory (`ddev governor-drush` sets it). Core's recipe command ignores `--uri`, and without the variable, imported files land in `sites/default/files`.
 
@@ -143,7 +163,7 @@ ddev governor-drush content:export canvas_page <id> --with-dependencies \
   --dir=themes/custom/bayberry/recipes/bayberry_governor_content/content
 ```
 
-`--with-dependencies` brings the media and files a page uses. Use `node` in place of `canvas_page` for a news item.
+`--with-dependencies` brings the media and files a page uses. Use `node` in place of `canvas_page` for a news item, and `menu_link_content` for a menu link (menu links go in `bayberry_governor_page_template/content`).
 
 ## Design tokens and the core patch
 

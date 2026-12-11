@@ -78,6 +78,15 @@ bayberry:
       $value: { value: 0.8, unit: rem }
     overline:
       $value: { value: 0.7, unit: rem }
+    site-name-min:
+      $description: "The site name in the page header, below the xl breakpoint."
+      $value: { value: 0.98, unit: rem }
+    site-name-max:
+      $description: "The site name in the page header, from the xl breakpoint."
+      $value: { value: 1.4, unit: rem }
+    site-slogan:
+      $description: "The slogan under the site name."
+      $value: { value: 0.62, unit: rem }
 
   leading:
     $type: number

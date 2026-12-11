@@ -137,3 +137,52 @@
     display: none;
   }
 }
+
+/*
+ * Page Header: the mobile menu.
+ *
+ * Below the xl breakpoint the navigation is a panel under the header row,
+ * shown while the Menu button's aria-expanded is "true" (page-header.js sets
+ * it). Without JavaScript (html.no-js) the button is hidden and the navigation
+ * is always shown, on a row of its own.
+ *
+ * These sit in the components layer so utilities can still override them.
+ */
+@layer components {
+  [data-slot="page-header"] [data-slot="navigation"] {
+    @variant max-xl {
+      flex-basis: 100%;
+      padding-bottom: 1rem;
+    }
+  }
+
+  :root.js [data-slot="page-header"] [data-slot="navigation"] {
+    @variant max-xl {
+      position: absolute;
+      inset-inline: 0;
+      top: 100%;
+      padding: 0.25rem var(--bayberry-width-gutter) 1rem;
+      border-top: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+  }
+
+  :root.js
+    [data-slot="page-header"]:not(:has([data-slot="menu-button"][aria-expanded="true"]))
+    [data-slot="navigation"] {
+    @variant max-xl {
+      display: none;
+    }
+  }
+
+  :root.no-js [data-slot="page-header"] [data-slot="menu-button"] {
+    display: none;
+  }
+
+  /* The current page's link. Drupal adds aria-current="page" to it. */
+  [data-slot="main-navigation"] a[aria-current="page"] {
+    text-decoration-line: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.3em;
+  }
+}
