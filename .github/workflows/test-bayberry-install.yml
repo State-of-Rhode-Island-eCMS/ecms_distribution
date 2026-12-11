@@ -11,12 +11,19 @@ env:
 
 jobs:
   install:
-    name: PHP ${{ matrix.php }}
+    name: PHP ${{ matrix.php }}${{ matrix.optional && ' (optional)' || '' }}
     runs-on: ubuntu-latest
+    # Optional PHP versions may fail without failing the workflow. PHP 8.4
+    # waits on ecms_profile, which pins gravitypdf/querypath to ^3.2.
+    continue-on-error: ${{ matrix.optional }}
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.3', '8.4']
+        php: ['8.3']
+        optional: [false]
+        include:
+          - php: '8.4'
+            optional: true
     services:
       database:
         image: mysql:5.7
