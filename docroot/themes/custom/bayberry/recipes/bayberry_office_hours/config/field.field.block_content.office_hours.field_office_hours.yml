@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - block_content.type.office_hours
+    - field.storage.block_content.field_office_hours
+  module:
+    - office_hours
+id: block_content.office_hours.field_office_hours
+field_name: field_office_hours
+entity_type: block_content
+bundle: office_hours
+label: Hours
+description: 'Times are Eastern. Add holidays and other closures under Exception days, with a short reason such as "Christmas Day".'
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: office_hours

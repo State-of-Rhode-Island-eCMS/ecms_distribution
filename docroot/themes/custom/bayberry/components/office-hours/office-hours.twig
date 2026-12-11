@@ -1,0 +1,20 @@
+{#
+/**
+ * @file
+ * Office Hours: open or closed now, from the weekly hours and exception days.
+ *
+ * Props:
+ * - summary: the weekly hours as a sentence. It is the text until
+ *   office-hours.js replaces it, and stays when JavaScript is off.
+ * - week: the weekly time slots, each { day, open, close }.
+ * - exceptions: dated changes, each { date, open, close, comment }.
+ * - timezone: the time zone the hours are in.
+ *
+ * office-hours.js sets data-state to "open" or "closed", which colors the dot
+ * (src/css/base/elements.css).
+ */
+#}
+<p{{ attributes.addClass('text-body', 'inline-flex', 'items-center', 'gap-2', 'font-bold').setAttribute('data-slot', 'office-hours').setAttribute('data-hours', {week: week|default([]), exceptions: exceptions|default([])}|json_encode).setAttribute('data-timezone', timezone|default('America/New_York')) }}>
+  <span class="size-3 flex-none rounded-full" data-slot="dot" aria-hidden="true"></span>
+  <span data-slot="status">{{ summary }}</span>
+</p>

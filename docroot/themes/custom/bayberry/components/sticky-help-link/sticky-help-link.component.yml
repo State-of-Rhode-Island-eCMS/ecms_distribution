@@ -1,0 +1,26 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Sticky Help Link
+status: stable
+group: Layout
+description: |
+  A button fixed to the bottom corner of small screens, linking to help. It
+  is hidden from the lg breakpoint, where the help band is easy to reach.
+  Place it once, in the page template.
+props:
+  type: object
+  required:
+    - text
+    - url
+  properties:
+    text:
+      type: string
+      title: Text
+      examples:
+        - Need help?
+    url:
+      type: string
+      format: uri-reference
+      title: Link
+      description: Usually the help band on the same page, such as "#need-help".
+      examples:
+        - "#need-help"

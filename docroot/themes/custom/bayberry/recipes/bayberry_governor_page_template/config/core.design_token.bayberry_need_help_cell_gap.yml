@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies: {  }
+id: bayberry_need_help_cell_gap
+path: bayberry.space.cell-gap
+type: dimension
+scopes:
+  '#need-help':
+    value: 0.5
+    unit: rem

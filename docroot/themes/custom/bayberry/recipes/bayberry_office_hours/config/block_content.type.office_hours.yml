@@ -1,0 +1,7 @@
+langcode: en
+status: true
+dependencies: {  }
+id: office_hours
+label: 'Office hours'
+revision: true
+description: 'Opening hours for a phone line or office. The site shows whether it is open now.'

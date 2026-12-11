@@ -1,0 +1,26 @@
+{#
+/**
+ * @file
+ * Phone Link: a large phone number that starts a call.
+ *
+ * Props:
+ * - number: the number as people read it, such as "(401) 222-2080".
+ *
+ * The link dials the digits of the number. Ten digits get the US code (+1),
+ * eleven starting with 1 get a "+".
+ */
+#}
+{% set digits = number|default('')|split('')|filter(character => character matches '/^\\d$/')|join %}
+{% if digits|length == 10 %}
+  {% set dial = '+1' ~ digits %}
+{% elseif digits|length == 11 and digits starts with '1' %}
+  {% set dial = '+' ~ digits %}
+{% else %}
+  {% set dial = digits %}
+{% endif %}
+{% if digits %}
+  <p{{ attributes.addClass('flex', 'items-center', 'gap-2.5').setAttribute('data-slot', 'phone-link') }}>
+    {% include 'bayberry:icon' with { name: 'phone', size: 'sm' } only %}
+    <a href="tel:{{ dial }}" class="text-h3 text-heading hover:text-heading no-underline hover:underline" data-slot="number">{{ number }}</a>
+  </p>
+{% endif %}

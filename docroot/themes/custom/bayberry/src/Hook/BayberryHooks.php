@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace Drupal\bayberry\Hook;
 
 use Drupal\Core\Cache\Cache;
+use Drupal\Core\Datetime\DateHelper;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Render\Markup;
+use Drupal\Core\StringTranslation\StringTranslationTrait;
 
 /**
  * Hook implementations for the Bayberry theme.
  */
 class BayberryHooks {
+
+  use StringTranslationTrait;
 
   /**
    * Implements hook_page_attachments_alter().
@@ -64,6 +68,149 @@ class BayberryHooks {
       ],
       'bayberry_design_tokens',
     ];
+  }
+
+  /**
+   * Implements hook_preprocess_HOOK() for field templates.
+   *
+   * Hands an Office Hours field to the office-hours component as data: the
+   * weekly hours, the exception days, the time zone, and a sentence of the
+   * weekly hours that shows when JavaScript is off.
+   *
+   * @see templates/field/field--office-hours.html.twig
+   * @see components/office-hours
+   */
+  #[Hook('preprocess_field')]
+  public function preprocessField(array &$variables): void {
+    if (($variables['field_type'] ?? '') !== 'office_hours') {
+      return;
+    }
+
+    $week = [];
+    $exceptions = [];
+    // Exception days before yesterday are left out. A cached copy keeps a few
+    // past days, which does no harm: the browser matches exceptions by date.
+    $yesterday = strtotime('yesterday midnight');
+    foreach ($variables['element']['#items'] as $item) {
+      $day = (int) $item->day;
+      $slot = $this->officeHoursSlot($item->starthours, $item->endhours, (bool) $item->all_day);
+      if ($day >= 0 && $day <= 6) {
+        if ($slot) {
+          $week[] = ['day' => $day] + $slot;
+        }
+      }
+      elseif ($item->isExceptionDay() && $day >= $yesterday) {
+        // The module stores an exception day as midnight in the site's time
+        // zone, which is PHP's default time zone here.
+        $exceptions[] = [
+          'date' => date('Y-m-d', $day),
+          'comment' => (string) $item->comment,
+        ] + ($slot ?? ['open' => NULL, 'close' => NULL]);
+      }
+    }
+
+    $variables['office_hours'] = [
+      'week' => $week,
+      'exceptions' => $exceptions,
+      'timezone' => \Drupal::config('system.date')->get('timezone.default') ?: date_default_timezone_get(),
+      'summary' => $this->officeHoursSummary($week),
+    ];
+  }
+
+  /**
+   * Converts a stored Office Hours time slot to minutes after midnight.
+   *
+   * @param int|string|null $start
+   *   The start as stored, such as 800 for 8:00, or empty.
+   * @param int|string|null $end
+   *   The end as stored, such as 1730 for 17:30, or empty.
+   * @param bool $all_day
+   *   Whether the slot is the whole day.
+   *
+   * @return array{open: int, close: int}|null
+   *   The slot, or NULL when it has no times (a closed exception day).
+   */
+  private function officeHoursSlot(int|string|null $start, int|string|null $end, bool $all_day): ?array {
+    if ($all_day) {
+      return ['open' => 0, 'close' => 1440];
+    }
+    if ($start === NULL || $start === '' || $end === NULL || $end === '') {
+      return NULL;
+    }
+    $open = intdiv((int) $start, 100) * 60 + (int) $start % 100;
+    $close = intdiv((int) $end, 100) * 60 + (int) $end % 100;
+    // An end at midnight is stored as 0 or 2400.
+    if ($close <= $open) {
+      $close = 1440;
+    }
+    return ['open' => $open, 'close' => $close];
+  }
+
+  /**
+   * Writes the weekly hours as a sentence.
+   *
+   * Consecutive days with the same hours are grouped, Monday first, as in
+   * "Open Monday to Friday, 8am to 5pm".
+   *
+   * @param list<array{day: int, open: int, close: int}> $week
+   *   The weekly slots, as built by preprocessField().
+   *
+   * @return string
+   *   The sentence, or an empty string when there are no hours.
+   */
+  private function officeHoursSummary(array $week): string {
+    $hours_by_day = [];
+    foreach ($week as $slot) {
+      $hours_by_day[$slot['day']][] = $slot['open'] === 0 && $slot['close'] === 1440
+        ? (string) $this->t('24 hours')
+        : (string) $this->t('@open to @close', [
+          '@open' => $this->officeHoursTime($slot['open']),
+          '@close' => $this->officeHoursTime($slot['close']),
+        ]);
+    }
+
+    // Runs of days with the same hours, Monday to Sunday. A closed day ends a
+    // run.
+    $groups = [];
+    $previous = NULL;
+    foreach ([1, 2, 3, 4, 5, 6, 0] as $day) {
+      $hours = isset($hours_by_day[$day]) ? implode(' ' . $this->t('and') . ' ', $hours_by_day[$day]) : NULL;
+      if ($hours !== NULL && $hours === $previous) {
+        $groups[array_key_last($groups)]['days'][] = $day;
+      }
+      elseif ($hours !== NULL) {
+        $groups[] = ['days' => [$day], 'hours' => $hours];
+      }
+      $previous = $hours;
+    }
+
+    $names = DateHelper::weekDays(TRUE);
+    $parts = [];
+    foreach ($groups as $group) {
+      $first = (string) $names[reset($group['days'])];
+      $last = (string) $names[end($group['days'])];
+      $days = match (count($group['days'])) {
+        1 => $first,
+        2 => (string) $this->t('@first and @last', ['@first' => $first, '@last' => $last]),
+        default => (string) $this->t('@first to @last', ['@first' => $first, '@last' => $last]),
+      };
+      $parts[] = $days . ', ' . $group['hours'];
+    }
+
+    return $parts ? (string) $this->t('Open @hours', ['@hours' => implode('; ', $parts)]) : '';
+  }
+
+  /**
+   * Formats minutes after midnight as a time such as "8am" or "5:30pm".
+   *
+   * The component's office-hours.js formats times the same way.
+   */
+  private function officeHoursTime(int $minutes): string {
+    $hour = intdiv($minutes, 60) % 24;
+    $minute = $minutes % 60;
+    $suffix = $hour < 12 ? 'am' : 'pm';
+    $hour12 = $hour % 12 ?: 12;
+    return $minute ? sprintf('%d:%02d%s', $hour12, $minute, $suffix) : $hour12 . $suffix;
   }
 
 }

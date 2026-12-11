@@ -1,0 +1,50 @@
+_meta:
+  version: '1.0'
+  entity_type: block_content
+  uuid: b7477e2a-b8a8-4673-b3b3-581450849e23
+  bundle: office_hours
+  default_langcode: en
+default:
+  status:
+    -
+      value: true
+  info:
+    -
+      value: 'Office hours'
+  reusable:
+    -
+      value: true
+  revision_translation_affected:
+    -
+      value: true
+  field_office_hours:
+    -
+      day: 1
+      all_day: false
+      starthours: 800
+      endhours: 1700
+      comment: ''
+    -
+      day: 2
+      all_day: false
+      starthours: 800
+      endhours: 1700
+      comment: ''
+    -
+      day: 3
+      all_day: false
+      starthours: 800
+      endhours: 1700
+      comment: ''
+    -
+      day: 4
+      all_day: false
+      starthours: 800
+      endhours: 1700
+      comment: ''
+    -
+      day: 5
+      all_day: false
+      starthours: 800
+      endhours: 1700
+      comment: ''
