@@ -20,6 +20,7 @@ domain="$4"
 
 # shellcheck source=factory-hooks/lib/profile.sh
 . "$(dirname "$0")/../lib/profile.sh"
+require_profile
 
 if is_bayberry_site; then
   exit 0

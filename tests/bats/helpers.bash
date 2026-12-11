@@ -1,8 +1,8 @@
 # Shared setup for the shell script tests.
 #
 # Each test gets a stub drush and mail on PATH. The stubs log every call to
-# $STUB_CALLS. The drush stub prints $STUB_PROFILE for core:status and one
-# enabled feature for pm:list.
+# $STUB_CALLS. The drush stub prints $STUB_NOISE and then $STUB_PROFILE for
+# core:status, and one enabled feature for pm:list.
 
 PROJECT_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
 
@@ -13,7 +13,7 @@ setup_stubs() {
 #!/bin/sh
 echo "$*" >> "$STUB_CALLS"
 case "$*" in
-  *core:status*) echo "$STUB_PROFILE" ;;
+  *core:status*) [ -n "$STUB_NOISE" ] && printf '%s\n' "$STUB_NOISE"; echo "$STUB_PROFILE" ;;
   *pm:list*) echo "ecms_basic_page" ;;
 esac
 exit "${STUB_DRUSH_EXIT:-0}"

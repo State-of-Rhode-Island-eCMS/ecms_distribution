@@ -30,6 +30,15 @@ custom_argument="$5"
 
 # shellcheck source=factory-hooks/lib/profile.sh
 . "$(dirname "$0")/../lib/profile.sh"
+require_profile
+
+# Bayberry sites have no eCMS profile or features, and the custom arguments
+# below are for eCMS sites. Run the database updates, rebuild caches and stop.
+if is_bayberry_site; then
+  $DRUSH_CMD updatedb --yes >> $HOOK_LOG_DIR/drush-update-${domain}-$(date +"%Y-%m-%d").log
+  $DRUSH_CMD cache-rebuild >> $HOOK_LOG_DIR/drush-cache.log
+  exit 0
+fi
 
 # Run profile conversion script if custom argument is "drupal11upgrade".
 if [ "$custom_argument" = "drupal11upgrade" ]; then
@@ -46,12 +55,6 @@ fi
 
 # Run `drush updatedb`.
 $DRUSH_CMD updatedb --yes >> $HOOK_LOG_DIR/drush-update-${domain}-$(date +"%Y-%m-%d").log
-
-# Bayberry sites have no eCMS features. Rebuild caches and stop here.
-if is_bayberry_site; then
-  $DRUSH_CMD cache-rebuild >> $HOOK_LOG_DIR/drush-cache.log
-  exit 0
-fi
 
 # Run features import. Run on individual features so we can identify issues easily.
 # Several features are optional and only enabled on the sites that need them

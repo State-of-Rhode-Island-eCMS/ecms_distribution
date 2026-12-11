@@ -19,6 +19,27 @@ setup() {
   assert_called "core:status --field=install-profile"
 }
 
+@test "profile ignores PHP notices and spaces around the value" {
+  export STUB_NOISE=$'Deprecated: a notice\n\nWarning: another notice'
+  export STUB_PROFILE="  minimal  "
+  . "$PROJECT_ROOT/factory-hooks/lib/profile.sh"
+  [ "$profile" = "minimal" ]
+}
+
+@test "require_profile passes when the profile is known" {
+  export STUB_PROFILE=ecms_base
+  . "$PROJECT_ROOT/factory-hooks/lib/profile.sh"
+  require_profile
+}
+
+@test "require_profile stops the hook when the profile is unknown" {
+  export STUB_PROFILE=""
+  . "$PROJECT_ROOT/factory-hooks/lib/profile.sh"
+  run require_profile
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"Could not read the install profile of example.ri.gov"* ]]
+}
+
 @test "is_bayberry_site is true for the minimal profile" {
   export STUB_PROFILE=minimal
   . "$PROJECT_ROOT/factory-hooks/lib/profile.sh"

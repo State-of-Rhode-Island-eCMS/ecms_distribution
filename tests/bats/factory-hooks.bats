@@ -43,10 +43,17 @@ setup() {
   done
 }
 
-@test "apply-bayberry.sh skips sites with an unknown profile" {
+@test "apply-bayberry.sh stops when the profile is unknown" {
   run_hook post-site-install/apply-bayberry.sh ""
-  assert_success
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"Could not read the install profile of example.ri.gov"* ]]
   refute_called "recipe"
+}
+
+@test "apply-bayberry.sh finds minimal after PHP notices" {
+  STUB_NOISE="Deprecated: something in /var/www/x.php" run_hook post-site-install/apply-bayberry.sh minimal
+  assert_success
+  assert_called "recipe ../site-recipes/bayberry_site"
 }
 
 # post-site-install/apply-recipes.sh
@@ -63,10 +70,16 @@ setup() {
   done
 }
 
-@test "apply-recipes.sh keeps the old behavior when the profile is unknown" {
+@test "apply-recipes.sh stops when the profile is unknown" {
   run_hook post-site-install/apply-recipes.sh ""
+  [ "$status" -eq 1 ]
+  refute_called "ecms_api"
+}
+
+@test "apply-recipes.sh skips minimal sites after PHP notices" {
+  STUB_NOISE="Deprecated: something in /var/www/x.php" run_hook post-site-install/apply-recipes.sh minimal
   assert_success
-  assert_called "pm:install ecms_api_publisher"
+  refute_called "ecms_api"
 }
 
 @test "apply-recipes.sh skips minimal sites" {
@@ -78,7 +91,7 @@ setup() {
 # db-update/site-update.sh
 
 @test "site-update.sh imports features on eCMS profile sites" {
-  for profile in ecms_base ecms_acquia ""; do
+  for profile in ecms_base ecms_acquia; do
     : > "$STUB_CALLS"
     run_hook db-update/site-update.sh "$profile"
     assert_success
@@ -96,6 +109,24 @@ setup() {
   assert_called "cache-rebuild"
   refute_called "features"
   refute_called "^mail "
+}
+
+@test "site-update.sh ignores the eCMS custom arguments on minimal sites" {
+  for argument in drupal11upgrade release301; do
+    : > "$STUB_CALLS"
+    run_hook db-update/site-update.sh minimal "$argument"
+    assert_success
+    assert_called "updatedb --yes"
+    refute_called "drush_profile_convert.php"
+    refute_called "asset_injector"
+    refute_called "features"
+  done
+}
+
+@test "site-update.sh stops when the profile is unknown" {
+  run_hook db-update/site-update.sh ""
+  [ "$status" -eq 1 ]
+  refute_called "updatedb"
 }
 
 @test "site-update.sh runs the profile conversion for drupal11upgrade" {

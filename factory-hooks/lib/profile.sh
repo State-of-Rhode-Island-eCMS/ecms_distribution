@@ -5,7 +5,8 @@
 #
 #   . "$(dirname "$0")/../lib/profile.sh"
 #
-# It sets DRUSH_CMD, HOOK_LOG_DIR and profile, and defines is_bayberry_site.
+# It sets DRUSH_CMD, HOOK_LOG_DIR and profile, and defines require_profile and
+# is_bayberry_site.
 # Tests can set DRUSH_CMD and HOOK_LOG_DIR before they source this file.
 
 # The websites' document root can be derived from the site/env. Hooks use it.
@@ -20,12 +21,23 @@ DRUSH_CMD="${DRUSH_CMD:-/var/www/html/$site.$env/vendor/bin/drush --verbose --ro
 
 HOOK_LOG_DIR="${HOOK_LOG_DIR:-/var/log/sites/${AH_SITE_NAME}/logs/$(hostname -s)}"
 
-# The install profile of the site. It is empty if drush cannot read it.
+# The install profile of the site. PHP notices can print before the value, so
+# keep only the last non-empty line, without surrounding spaces. It is empty
+# if drush cannot read the profile.
 # shellcheck disable=SC2086
-profile=$($DRUSH_CMD core:status --field=install-profile 2>/dev/null || true)
+profile=$($DRUSH_CMD core:status --field=install-profile 2>/dev/null \
+  | awk 'NF { line = $0 } END { gsub(/^[[:space:]]+|[[:space:]]+$/, "", line); print line }')
 
-# Bayberry sites are installed with the core minimal profile. Every other
-# profile, and an unknown profile, keeps the eCMS profile behavior.
+# Stops the hook when the profile is unknown. Running eCMS steps on a
+# Bayberry site, or Bayberry steps on an eCMS site, would damage it.
+require_profile() {
+  if [ -z "$profile" ]; then
+    echo "Could not read the install profile of ${domain:-$site}. Stopping the hook." >&2
+    exit 1
+  fi
+}
+
+# Bayberry sites are installed with the core minimal profile.
 is_bayberry_site() {
   [ "$profile" = "minimal" ]
 }
