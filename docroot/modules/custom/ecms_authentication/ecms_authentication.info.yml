@@ -1,0 +1,5 @@
+name: eCMS Authentication
+description: 'Provides helper functions for managing user authentication with Active Directory'
+type: module
+core_version_requirement: ^11.1
+package: eCMS
