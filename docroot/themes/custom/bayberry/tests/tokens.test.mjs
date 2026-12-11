@@ -186,12 +186,31 @@ describe("type styles", () => {
 
 describe("design tokens", () => {
   const defined = new Set(readTokens().map(([name]) => name));
+  const cssDir = new URL("../src/css/", import.meta.url);
+  const files = readdirSync(cssDir, { recursive: true }).filter(
+    (file) => file.endsWith(".css") && !file.startsWith("generated"),
+  );
+
+  it("are read directly, not through a Tailwind theme name", () => {
+    // Tailwind writes --font-display, --color-surface and the rest once at
+    // :root, so var(--font-display) ignores a token override or a surface
+    // scoped to part of the page.
+    const aliases = [...themeCss.matchAll(/^\s*(--[\w-]+):\s*var\(/gm)].map(([, name]) => name);
+    assert.ok(aliases.length > 0);
+    const indirect = files.flatMap((file) =>
+      [
+        ...readFileSync(new URL(file, cssDir), "utf8")
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .matchAll(/var\((--[\w-]+)/g),
+      ]
+        .map(([, name]) => name)
+        .filter((name) => aliases.includes(name))
+        .map((name) => `${file}: ${name}`),
+    );
+    assert.deepEqual(indirect, []);
+  });
 
   it("defines every --bayberry-* variable the stylesheets use", () => {
-    const cssDir = new URL("../src/css/", import.meta.url);
-    const files = readdirSync(cssDir, { recursive: true }).filter(
-      (file) => file.endsWith(".css") && !file.startsWith("generated"),
-    );
     const missing = files.flatMap((file) =>
       [...readFileSync(new URL(file, cssDir), "utf8").matchAll(/var\((--bayberry-[\w-]+)/g)]
         .map(([, name]) => name)

@@ -33,7 +33,8 @@
     {% endif %}
     {% if date|default('') %}
       <p class="text-body mt-4" data-slot="date">
-        <time datetime="{{ date|date('Y-m-d') }}">{{ date|date('M j, Y') }}</time>
+        {# format_date translates the month name. Twig's own date filter is always English. #}
+        <time datetime="{{ date|date('Y-m-d') }}">{{ date|date('U')|format_date('custom', 'M j, Y') }}</time>
       </p>
     {% endif %}
   </div>

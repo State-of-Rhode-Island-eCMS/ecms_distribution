@@ -16,7 +16,7 @@
 {% set tag = heading_level|default('h3') in ['h2', 'h3', 'h4'] ? heading_level|default('h3') : 'h3' %}
 {% set has_icon = icon|default('none') != 'none' %}
 
-<details{{ attributes.addClass('group', 'border-border', 'border-b-2').setAttribute('data-slot', 'accordion-item') }}>
+<details{{ attributes.addClass('border-border', 'border-b-2').setAttribute('data-slot', 'accordion-item') }}>
   <summary class="flex cursor-pointer list-none items-center gap-3.5 py-4" data-slot="summary">
     {% if has_icon %}
       {{ include('bayberry:icon', { name: icon, size: 'sm' }, with_context = false) }}
@@ -27,9 +27,9 @@
         <span class="text-small text-on-surface-muted font-medium" data-slot="subtitle">{{ subtitle }}</span>
       {% endif %}
     </span>
-    <span class="text-h3 text-heading px-1.5 group-open:hidden" aria-hidden="true" data-slot="marker">+</span>
-    {# Not "hidden group-open:inline": Drupal core's own .hidden class is unlayered and would win. #}
-    <span class="text-h3 text-heading px-1.5 not-group-open:hidden" aria-hidden="true" data-slot="marker">&minus;</span>
+    {# src/css/base/elements.css shows one marker, by the row's own open state. #}
+    <span class="text-h3 text-heading px-1.5" aria-hidden="true" data-slot="marker-closed">+</span>
+    <span class="text-h3 text-heading px-1.5" aria-hidden="true" data-slot="marker-open">&minus;</span>
   </summary>
   <div class="{{ has_icon ? 'pl-13.5' : '' }} pb-4" data-slot="content">
     {% block content %}{% endblock %}

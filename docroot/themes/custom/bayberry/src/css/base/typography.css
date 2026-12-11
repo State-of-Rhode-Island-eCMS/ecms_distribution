@@ -22,7 +22,7 @@
 
 @layer base {
   body {
-    font-family: var(--font-body);
+    font-family: var(--bayberry-font-body);
     font-size: calc(var(--bayberry-text-body) * var(--fs));
     line-height: calc(var(--bayberry-leading-body) * var(--lh));
     word-spacing: calc(var(--ws) * 1em);
@@ -31,8 +31,8 @@
 
 /* Display headings: Barlow Semi Condensed, heavy. h1 and h2 are uppercase. */
 @utility text-h1 {
-  font-family: var(--font-display);
-  font-weight: var(--font-weight-heavy);
+  font-family: var(--bayberry-font-display);
+  font-weight: var(--bayberry-weight-heavy);
   font-size: clamp(
     calc(var(--bayberry-text-h1-min) * var(--fs)),
     calc(7vw * var(--fs)),
@@ -44,8 +44,8 @@
 }
 
 @utility text-h2 {
-  font-family: var(--font-display);
-  font-weight: var(--font-weight-heavy);
+  font-family: var(--bayberry-font-display);
+  font-weight: var(--bayberry-weight-heavy);
   font-size: clamp(
     calc(var(--bayberry-text-h2-min) * var(--fs)),
     calc(4vw * var(--fs)),
@@ -57,8 +57,8 @@
 }
 
 @utility text-h3 {
-  font-family: var(--font-display);
-  font-weight: var(--font-weight-heavy);
+  font-family: var(--bayberry-font-display);
+  font-weight: var(--bayberry-weight-heavy);
   font-size: calc(var(--bayberry-text-h3) * var(--fs));
   line-height: calc(var(--bayberry-leading-heading) * var(--lh));
   text-wrap: balance;
@@ -66,15 +66,15 @@
 
 /* Titles in the body font: news items, accordion rows. */
 @utility text-title {
-  font-family: var(--font-body);
-  font-weight: var(--font-weight-heavy);
+  font-family: var(--bayberry-font-body);
+  font-weight: var(--bayberry-weight-heavy);
   font-size: calc(var(--bayberry-text-title) * var(--fs));
   line-height: calc(var(--bayberry-leading-title) * var(--lh));
 }
 
 @utility text-title-sm {
-  font-family: var(--font-body);
-  font-weight: var(--font-weight-heavy);
+  font-family: var(--bayberry-font-body);
+  font-weight: var(--bayberry-weight-heavy);
   font-size: calc(var(--bayberry-text-title-sm) * var(--fs));
   line-height: calc(var(--bayberry-leading-title) * var(--lh));
 }
@@ -97,7 +97,7 @@
 
 /* Uppercase labels. */
 @utility text-eyebrow {
-  font-weight: var(--font-weight-heavy);
+  font-weight: var(--bayberry-weight-heavy);
   font-size: calc(var(--bayberry-text-eyebrow) * var(--fs));
   line-height: calc(var(--bayberry-leading-label) * var(--lh));
   letter-spacing: 0.16em;
@@ -105,7 +105,7 @@
 }
 
 @utility text-label {
-  font-weight: var(--font-weight-heavy);
+  font-weight: var(--bayberry-weight-heavy);
   font-size: calc(var(--bayberry-text-label) * var(--fs));
   line-height: calc(var(--bayberry-leading-label) * var(--lh));
   letter-spacing: 0.04em;
@@ -113,7 +113,7 @@
 }
 
 @utility text-overline {
-  font-weight: var(--font-weight-heavy);
+  font-weight: var(--bayberry-weight-heavy);
   font-size: calc(var(--bayberry-text-overline) * var(--fs));
   line-height: calc(var(--bayberry-leading-label) * var(--lh));
   letter-spacing: 0.14em;

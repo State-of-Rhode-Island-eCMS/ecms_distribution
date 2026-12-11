@@ -26,6 +26,12 @@
  * "inline" makes each utility reference the variable where it is used, not at
  * :root. That is what lets a nested data-surface, or a scoped design token
  * override, change what the utility resolves to.
+ *
+ * It only covers Tailwind's own utilities, such as font-medium. Tailwind also
+ * writes each name below once at :root, where var(--font-display) is fixed for
+ * the whole page. Hand-written CSS must use the variable on the right
+ * (--bayberry-font-display, --surface), never the Tailwind name on the left.
+ * tests/tokens.test.mjs checks that.
  */
 @theme inline {
   /* Semantic color roles, defined per surface in brand/surfaces.css. */
