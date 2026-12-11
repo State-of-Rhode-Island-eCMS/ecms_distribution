@@ -1,0 +1,13 @@
+{
+    "name": "rhodeislandecms/ecms_sso",
+    "description": "Azure AD single sign-on for eCMS sites.",
+    "type": "drupal-recipe",
+    "license": "GPL-2.0-or-later",
+    "version": "1.0.0",
+    "require": {
+        "drupal/core": "^11.2",
+        "drupal/key": "^1.22",
+        "drupal/openid_connect": "^3.0",
+        "drupal/openid_connect_windows_aad": "^2.0@beta"
+    }
+}

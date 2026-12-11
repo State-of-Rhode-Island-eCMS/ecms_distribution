@@ -1,0 +1,36 @@
+name: 'eCMS Canvas editing'
+description: 'Installs Drupal Canvas and grants page building permissions to content editors.'
+type: 'Content'
+# Canvas pages have an Image field that allows the site's image media types.
+# Apply this first, so the field has a media type when Canvas is installed.
+recipes:
+  - core/recipes/image_media_type
+install:
+  - canvas
+  - image
+  - views
+config:
+  strict: false
+  import:
+    canvas:
+      - canvas.asset_library.global
+      - canvas.brand_kit.global
+      - editor.editor.canvas_html_block
+      - editor.editor.canvas_html_inline
+      - filter.format.canvas_html_block
+      - filter.format.canvas_html_inline
+      - image.style.canvas_avatar
+      - image.style.canvas_parametrized_width
+      # Canvas ships this view in config/optional. Recipes import only the
+      # module config they list.
+      - views.view.canvas_pages
+  actions:
+    user.role.content_editor:
+      createIfNotExists:
+        label: 'Content editor'
+      grantPermissions:
+        - 'create canvas_page'
+        - 'edit canvas_page'
+        - 'delete canvas_page'
+        - 'publish auto-saves'
+        - 'create image media'

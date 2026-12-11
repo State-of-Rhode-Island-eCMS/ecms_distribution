@@ -1,0 +1,11 @@
+{
+    "name": "rhodeislandecms/ecms_canvas_editing",
+    "description": "Drupal Canvas page building for eCMS sites.",
+    "type": "drupal-recipe",
+    "license": "GPL-2.0-or-later",
+    "version": "1.0.0",
+    "require": {
+        "drupal/core": "^11.2",
+        "drupal/canvas": "^1.12"
+    }
+}

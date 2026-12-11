@@ -1,0 +1,3 @@
+project_browser.source.ecms_recipes:
+  type: project_browser.source_with_order
+  label: 'eCMS recipes source settings'
