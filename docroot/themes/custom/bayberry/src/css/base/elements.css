@@ -186,3 +186,35 @@
     text-underline-offset: 0.3em;
   }
 }
+
+/*
+ * Office Hours: the dot shows the state office-hours.js sets. Until then, and
+ * without JavaScript, it stays the muted color. All three colors are set here,
+ * not with a bg-* utility, which would win over the state rules.
+ */
+@layer components {
+  [data-slot="office-hours"] [data-slot="dot"] {
+    background-color: var(--on-surface-muted);
+  }
+
+  [data-slot="office-hours"][data-state="open"] [data-slot="dot"] {
+    background-color: var(--status-open);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--status-open) 18%, transparent);
+  }
+
+  [data-slot="office-hours"][data-state="closed"] [data-slot="dot"] {
+    background-color: var(--status-closed);
+  }
+}
+
+/*
+ * Sticky Help Link: below the lg breakpoint it is fixed over the bottom of the
+ * page, so leave room for it there.
+ */
+@layer base {
+  body:has([data-slot="sticky-help-link"]) {
+    @variant max-lg {
+      padding-bottom: 5rem;
+    }
+  }
+}
