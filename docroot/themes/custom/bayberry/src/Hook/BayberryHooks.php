@@ -100,10 +100,12 @@ class BayberryHooks {
         }
       }
       elseif ($item->isExceptionDay() && $day >= $yesterday) {
-        // The module stores an exception day as midnight in the site's time
-        // zone, which is PHP's default time zone here.
+        // The module stores an exception day as midnight in PHP's time zone
+        // when it was saved, which is the editor's own time zone. For any zone
+        // from UTC-11 to UTC+12, rounding that instant to the nearest UTC
+        // midnight gives back the date the editor picked, whoever renders it.
         $exceptions[] = [
-          'date' => date('Y-m-d', $day),
+          'date' => gmdate('Y-m-d', $day + 43200),
           'comment' => (string) $item->comment,
         ] + ($slot ?? ['open' => NULL, 'close' => NULL]);
       }
@@ -128,7 +130,9 @@ class BayberryHooks {
    *   Whether the slot is the whole day.
    *
    * @return array{open: int, close: int}|null
-   *   The slot, or NULL when it has no times (a closed exception day).
+   *   The slot, or NULL when it has no times (a closed exception day). A slot
+   *   that runs past midnight closes after 1440, the minutes into the next
+   *   day plus 1440, as office-hours.js expects.
    */
   private function officeHoursSlot(int|string|null $start, int|string|null $end, bool $all_day): ?array {
     if ($all_day) {
@@ -139,9 +143,11 @@ class BayberryHooks {
     }
     $open = intdiv((int) $start, 100) * 60 + (int) $start % 100;
     $close = intdiv((int) $end, 100) * 60 + (int) $end % 100;
-    // An end at midnight is stored as 0 or 2400.
+    // An end no later than the start is on the next day, as the module reads
+    // it: an end at midnight is stored as 0 (or 2400, which is 1440 already),
+    // an equal start and end means 24 hours.
     if ($close <= $open) {
-      $close = 1440;
+      $close += 1440;
     }
     return ['open' => $open, 'close' => $close];
   }

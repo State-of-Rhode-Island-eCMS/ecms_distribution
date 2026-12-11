@@ -115,6 +115,28 @@ describe("office hours", () => {
     );
   });
 
+  it("stays open past midnight on a slot that runs into the next day", () => {
+    // Friday, 10pm to 2am.
+    const week = [{ day: 5, open: 1320, close: 1560 }];
+    assert.deepEqual(showAt("2026-12-18T23:00:00-05:00", { week }), {
+      state: "open",
+      text: "Open now until 2am",
+    });
+    assert.deepEqual(showAt("2026-12-19T01:00:00-05:00", { week }), {
+      state: "open",
+      text: "Open now until 2am",
+    });
+    assert.deepEqual(showAt("2026-12-19T02:00:00-05:00", { week }), {
+      state: "closed",
+      text: "Closed now. We open Friday at 10pm",
+    });
+  });
+
+  it("says midnight when a slot ends at midnight", () => {
+    const week = [{ day: 3, open: 1080, close: 1440 }];
+    assert.equal(showAt("2026-12-16T23:00:00-05:00", { week }).text, "Open now until midnight");
+  });
+
   it("follows daylight saving time", () => {
     // Wednesday, July 15, 2026, 08:30 Eastern daylight time is 12:30 UTC.
     assert.equal(showAt("2026-07-15T12:30:00Z").state, "open");

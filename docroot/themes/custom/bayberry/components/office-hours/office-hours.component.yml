@@ -44,3 +44,7 @@ props:
       description: The time zone the hours are in.
       examples:
         - America/New_York
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
