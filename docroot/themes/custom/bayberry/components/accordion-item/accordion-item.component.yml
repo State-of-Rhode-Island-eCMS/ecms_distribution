@@ -10,7 +10,6 @@ props:
   required:
     - title
     - heading_level
-    - icon
   properties:
     title:
       type: string
@@ -40,46 +39,13 @@ props:
     icon:
       type: string
       title: Icon
-      enum:
-        - none
-        - access
-        - basket
-        - briefcase
-        - calendar
-        - capitol
-        - car
-        - chat
-        - compass
-        - family
-        - heart
-        - home
-        - idea
-        - phone
-        - star
-        - store
-        - sun
-        - team
-      meta:enum:
-        none: No icon
-        access: Accessibility
-        basket: Basket (food)
-        briefcase: Briefcase (jobs)
-        calendar: Calendar
-        capitol: State House
-        car: Car
-        chat: Speech bubble
-        compass: Compass
-        family: Family
-        heart: Heart (health)
-        home: House
-        idea: Light bulb (idea)
-        phone: Phone
-        star: Star
-        store: Storefront (business)
-        sun: Sun
-        team: People (team)
+      description: Pick from the Bayberry icons.
+      # Canvas Icon Picker offers the "bayberry" icon pack, which is exactly
+      # the icons in assets/icons, and saves "bayberry:<name>". There is no
+      # enum: canvas_icon_picker 1.0.3 does not support one (issue 3619510).
+      x-canvas-icon: [bayberry]
       examples:
-        - briefcase
+        - bayberry:briefcase
 slots:
   content:
     title: Content
