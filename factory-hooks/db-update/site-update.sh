@@ -14,15 +14,12 @@
 site="$1"
 
 # For sites without Drupal installed we can skip.
-if [[ "$site" == "external.test-riecms.acsitefactory.com" ]]
+if [ "$site" = "external.test-riecms.acsitefactory.com" ]
 then
   exit
 fi
 
 env="$2"
-
-# database role. (Not expected to be needed in most hook scripts.)
-db_role="$3"
 
 # The public domain name of the website.
 domain="$4"
@@ -31,37 +28,37 @@ domain="$4"
 # Custom argument.
 custom_argument="$5"
 
-# The websites' document root can be derived from the site/env:
-docroot="/var/www/html/$site.$env/docroot"
-
-# Acquia recommends the following two practices:
-# 1. Hardcode the drush version.
-# 2. When running drush, provide the application + url, rather than relying
-#    on aliases. This can prevent some hard to trace problems.
-DRUSH_CMD="/var/www/html/$site.$env/vendor/bin/drush --verbose --root=$docroot --uri=https://$domain"
+# shellcheck source=factory-hooks/lib/profile.sh
+. "$(dirname "$0")/../lib/profile.sh"
 
 # Run profile conversion script if custom argument is "drupal11upgrade".
 if [ "$custom_argument" = "drupal11upgrade" ]; then
-  $DRUSH_CMD scr $docroot/profiles/contrib/ecms_profile/scripts/drush_profile_convert.php --yes >> /var/log/sites/${AH_SITE_NAME}/logs/$(hostname -s)/drush-profile-convert-${domain}-$(date +"%Y-%m-%d").log
+  $DRUSH_CMD scr $docroot/profiles/contrib/ecms_profile/scripts/drush_profile_convert.php --yes >> $HOOK_LOG_DIR/drush-profile-convert-${domain}-$(date +"%Y-%m-%d").log
 fi
 
 # Install the asset_injector module if the argument is release301.
 # Required as the ecms_profile update hook 11208 is throwing a php error
 # during the module installation that prevents recipes from applying.
 if [ "$custom_argument" = "release301" ]; then
-  $DRUSH_CMD cache-rebuild >> /var/log/sites/${AH_SITE_NAME}/logs/$(hostname -s)/drush-cache.log
-  $DRUSH_CMD pm:install asset_injector --yes >> /var/log/sites/${AH_SITE_NAME}/logs/$(hostname -s)/asset-injector-install-${domain}-$(date +"%Y-%m-%d").log
+  $DRUSH_CMD cache-rebuild >> $HOOK_LOG_DIR/drush-cache.log
+  $DRUSH_CMD pm:install asset_injector --yes >> $HOOK_LOG_DIR/asset-injector-install-${domain}-$(date +"%Y-%m-%d").log
 fi
 
 # Run `drush updatedb`.
-$DRUSH_CMD updatedb --yes >> /var/log/sites/${AH_SITE_NAME}/logs/$(hostname -s)/drush-update-${domain}-$(date +"%Y-%m-%d").log
+$DRUSH_CMD updatedb --yes >> $HOOK_LOG_DIR/drush-update-${domain}-$(date +"%Y-%m-%d").log
+
+# Bayberry sites have no eCMS features. Rebuild caches and stop here.
+if is_bayberry_site; then
+  $DRUSH_CMD cache-rebuild >> $HOOK_LOG_DIR/drush-cache.log
+  exit 0
+fi
 
 # Run features import. Run on individual features so we can identify issues easily.
 # Several features are optional and only enabled on the sites that need them
 # (search, migrations, and the site-specific content types). Importing a feature
 # whose module is not enabled fails, so collect the enabled modules up front and
 # only import the features that are actually in use on this site.
-log_dir="/var/log/sites/${AH_SITE_NAME}/logs/$(hostname -s)"
+log_dir="$HOOK_LOG_DIR"
 log_date=$(date +"%Y-%m-%d")
 enabled_modules=$($DRUSH_CMD pm:list --type=module --status=enabled --field=name 2>/dev/null)
 
@@ -105,4 +102,4 @@ import_feature ecms_database_search
 $DRUSH_CMD features-list --bundle=ecms | mail -s "Features deploy status for ${domain}" bhamelin@oomphinc.com
 
 # Rebuild caches after features import.
-$DRUSH_CMD cache-rebuild >> /var/log/sites/${AH_SITE_NAME}/logs/$(hostname -s)/drush-cache.log
+$DRUSH_CMD cache-rebuild >> $HOOK_LOG_DIR/drush-cache.log
