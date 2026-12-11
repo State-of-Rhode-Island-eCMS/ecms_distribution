@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { parse } from "yaml";
+import { ICONS, lucideDir } from "../scripts/icons.mjs";
 
 const componentsDir = new URL("../components/", import.meta.url);
 const names = readdirSync(componentsDir, { withFileTypes: true })
@@ -81,6 +82,47 @@ describe("icons", () => {
       return !svg.includes('stroke="currentColor"') || /#[0-9a-f]{3,8}\b/i.test(svg);
     });
     assert.deepEqual(fixed, []);
+  });
+
+  it("are the Lucide icons scripts/icons.mjs lists, unchanged", () => {
+    assert.deepEqual(iconFiles, Object.keys(ICONS).sort(), "run npm run icons");
+    const changed = iconFiles.filter((name) => {
+      const ours = readFileSync(new URL(`${name}.svg`, iconsDir), "utf8");
+      const lucide = readFileSync(new URL(`icons/${ICONS[name]}.svg`, lucideDir), "utf8");
+      return ours !== lucide;
+    });
+    assert.deepEqual(changed, [], "run npm run icons");
+  });
+
+  it("ship with Lucide's license", () => {
+    assert.match(readFileSync(new URL("LICENSE", iconsDir), "utf8"), /^ISC License/);
+  });
+
+  it("are one icon pack, read from assets/icons", () => {
+    const packs = parse(readFileSync(new URL("../bayberry.icons.yml", import.meta.url), "utf8"));
+    assert.deepEqual(packs.bayberry?.config?.sources, ["assets/icons/*.svg"]);
+  });
+
+  it("are stroked from a group inside the svg, so the picker's previews keep the stroke", () => {
+    const packs = parse(readFileSync(new URL("../bayberry.icons.yml", import.meta.url), "utf8"));
+    const template = packs.bayberry.template;
+    const root = template.match(/<svg[^>]*>/)[0];
+    assert.doesNotMatch(root, /\b(fill|stroke)=/, "move fill and stroke off the <svg>");
+    assert.match(
+      template,
+      /<g [^>]*fill="none"[^>]*stroke="currentColor"[^>]*>\{\{ content \}\}<\/g>/,
+    );
+  });
+
+  it("are picked with the icon picker wherever an editor chooses one", () => {
+    const problems = names
+      .filter((name) => !definition(name).noUi)
+      .filter((name) => definition(name).props?.properties?.icon)
+      .filter((name) => {
+        const pick = definition(name).props.properties.icon["x-canvas-icon"];
+        return !Array.isArray(pick) || !pick.includes("bayberry");
+      });
+    assert.deepEqual(problems, [], "add x-canvas-icon: [bayberry] to the icon prop");
   });
 });
 

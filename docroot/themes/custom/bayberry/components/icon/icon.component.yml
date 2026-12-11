@@ -16,7 +16,7 @@ props:
     name:
       type: string
       title: Icon
-      description: Each name is a file in assets/icons.
+      description: Each name is an icon in the "bayberry" icon pack, the files in assets/icons.
       enum:
         - access
         - basket
@@ -37,7 +37,7 @@ props:
         - team
       meta:enum:
         access: Accessibility
-        basket: Basket (food)
+        basket: Shopping bag (food)
         briefcase: Briefcase (jobs)
         calendar: Calendar
         capitol: State House
