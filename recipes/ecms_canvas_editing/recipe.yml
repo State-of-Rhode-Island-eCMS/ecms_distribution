@@ -1,6 +1,10 @@
 name: 'eCMS Canvas editing'
 description: 'Installs Drupal Canvas and grants page building permissions to content editors.'
 type: 'Content'
+# Canvas pages have an Image field that allows the site's image media types.
+# Apply this first, so the field has a media type when Canvas is installed.
+recipes:
+  - core/recipes/image_media_type
 install:
   - canvas
   - image
@@ -29,3 +33,4 @@ config:
         - 'edit canvas_page'
         - 'delete canvas_page'
         - 'publish auto-saves'
+        - 'create image media'

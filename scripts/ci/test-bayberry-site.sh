@@ -118,6 +118,9 @@ assert_eq "1" \
 assert_eq "1" \
   "$("${drush[@]}" php:eval 'echo (int) \Drupal\user\Entity\Role::load("content_editor")->hasPermission("edit canvas_page");')" \
   "content editors can edit Canvas pages"
+assert_eq '["image"]' \
+  "$("${drush[@]}" php:eval 'echo json_encode(\Drupal::service("entity_field.manager")->getBaseFieldDefinitions("canvas_page")["image"]->getSetting("handler_settings")["target_bundles"]);')" \
+  "the Canvas page image field allows the image media type"
 
 echo "# Apply SSO from Project Browser"
 assert_eq "applied" "$(activate ecms_sso)" "ecms_sso applied"
