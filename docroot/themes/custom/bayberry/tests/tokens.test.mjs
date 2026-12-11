@@ -11,6 +11,7 @@ import { parse } from "yaml";
 import { readTokens } from "../scripts/tokens-to-css.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const withoutComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
 const paletteCss = read("src/css/brand/palette.css");
 const surfacesCss = read("src/css/brand/surfaces.css");
@@ -199,9 +200,9 @@ describe("design tokens", () => {
     assert.ok(aliases.length > 0);
     const indirect = files.flatMap((file) =>
       [
-        ...readFileSync(new URL(file, cssDir), "utf8")
-          .replace(/\/\*[\s\S]*?\*\//g, "")
-          .matchAll(/var\((--[\w-]+)/g),
+        ...withoutComments(readFileSync(new URL(file, cssDir), "utf8")).matchAll(
+          /var\(\s*(--[\w-]+)/g,
+        ),
       ]
         .map(([, name]) => name)
         .filter((name) => aliases.includes(name))
@@ -212,7 +213,11 @@ describe("design tokens", () => {
 
   it("defines every --bayberry-* variable the stylesheets use", () => {
     const missing = files.flatMap((file) =>
-      [...readFileSync(new URL(file, cssDir), "utf8").matchAll(/var\((--bayberry-[\w-]+)/g)]
+      [
+        ...withoutComments(readFileSync(new URL(file, cssDir), "utf8")).matchAll(
+          /var\(\s*(--bayberry-[\w-]+)/g,
+        ),
+      ]
         .map(([, name]) => name)
         .filter((name) => !defined.has(name))
         .map((name) => `${file}: ${name}`),

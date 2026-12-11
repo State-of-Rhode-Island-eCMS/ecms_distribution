@@ -84,7 +84,7 @@ Use the type utilities in `src/css/base/typography.css` (`text-h1`, `text-title`
 4. Put `data-slot="<name>"` on the root and on each part. Tests, scripts and parents find parts by it.
 5. Variants describe a role (`primary`, `outline`), never a color. Only components that are a band or box of their own set `data-surface`.
 6. Read optional props with `|default()`. Canvas leaves an empty optional prop undefined.
-7. Never write `hidden md:block` or `invisible md:visible`. Drupal core has its own `.hidden` and `.invisible` rules outside any cascade layer, and they beat every Tailwind utility, so the element stays hidden. Write the opposite: `max-md:hidden`, `not-group-open:hidden`.
+7. Never write `hidden md:block` or `invisible md:visible`. Drupal core has its own `.hidden` and `.invisible` rules outside any cascade layer, and they beat every Tailwind utility, so the element stays hidden. Write the opposite: `max-md:hidden`. For an open or closed state, match the element's own `[open]` in CSS, as the accordion rules in `src/css/base/elements.css` do. `group-open` also matches a closed element inside an open one.
 
 `components/dynamic-section/` is the worked example.
 
@@ -159,6 +159,8 @@ type: fontWeight
 scopes:
   ":root": 900
 ```
+
+A scope other than `:root` changes only the elements that carry a utility reading the token, such as `text-h1` or `font-heavy`. Body text inherits its font, weight, size and line height from `<body>`, so override `bayberry.font.body`, `bayberry.weight.regular`, `bayberry.text.body` and `bayberry.leading.body` at `:root`.
 
 The patch is `patches/drupal-core-3531854-design-tokens-api-mr17039.patch`. It is the 11.x merge request trimmed for 11.4: tests are left out, and so is the update hook that installs the `design_token` entity type. A site installed after the patch gets the entity type automatically. A site that already existed reports "mismatched entity definitions" on its status page until a deploy step installs it:
 

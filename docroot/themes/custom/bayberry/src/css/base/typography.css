@@ -23,6 +23,7 @@
 @layer base {
   body {
     font-family: var(--bayberry-font-body);
+    font-weight: var(--bayberry-weight-regular);
     font-size: calc(var(--bayberry-text-body) * var(--fs));
     line-height: calc(var(--bayberry-leading-body) * var(--lh));
     word-spacing: calc(var(--ws) * 1em);

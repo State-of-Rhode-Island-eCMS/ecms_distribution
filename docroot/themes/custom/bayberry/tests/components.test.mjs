@@ -31,16 +31,22 @@ const isGridGeometry = (utility) => /^(grid-cols|grid-rows)-\[/.test(utility.spl
 const SHOWN_BY_VARIANT =
   /:(block|inline|inline-block|flex|inline-flex|grid|inline-grid|contents|flow-root|list-item|table(-[\w-]+)?)$/;
 
+/** The strings in Twig code, in either quote style. */
+const quoted = (code) => [...code.matchAll(/(['"])(.*?)\1/g)].map(([, , text]) => text);
+
 /**
- * Every set of classes that lands on one element: a class attribute, a quoted
- * string (one value of a class map), or all the arguments of one addClass().
+ * Sets of classes that land on one element: a class attribute, a Twig string
+ * (one value of a class map), or all the arguments of one addClass(). This
+ * reads the template as text, so it does not follow classes added to the same
+ * element in separate steps.
  */
 function classLists(source) {
-  const quoted = (text) => [...text.matchAll(/'([^']*)'/g)].map(([, classes]) => classes);
+  // Only {{ }} and {% %}. An apostrophe in the page's text is not a quote.
+  const code = [...source.matchAll(/\{[{%][\s\S]*?[%}]\}/g)].map(([tag]) => tag).join("\n");
   return [
     ...[...source.matchAll(/class="([^"]*)"/g)].map(([, classes]) => classes),
-    ...quoted(source),
-    ...[...source.matchAll(/addClass\(([^)]*)/g)].map(([, args]) => quoted(args).join(" ")),
+    ...quoted(code),
+    ...[...code.matchAll(/addClass\(([^)]*)/g)].map(([, args]) => quoted(args).join(" ")),
   ].map((classes) => classes.split(/\s+/));
 }
 
@@ -83,6 +89,22 @@ describe("components", () => {
     assert.ok(names.length > 0);
   });
 
+  it("have every data-slot the stylesheets select", () => {
+    const cssDir = new URL("../src/css/", import.meta.url);
+    const selected = readdirSync(cssDir, { recursive: true })
+      .filter((path) => path.endsWith(".css") && !path.startsWith("generated"))
+      .flatMap((path) => [
+        ...readFileSync(new URL(path, cssDir), "utf8").matchAll(/\[data-slot="([\w-]+)"\]/g),
+      ])
+      .map(([, slot]) => slot);
+    const markup = names.map(twig).join("\n");
+    const missing = [...new Set(selected)].filter(
+      (slot) =>
+        !markup.includes(`data-slot="${slot}"`) && !markup.includes(`'data-slot', '${slot}'`),
+    );
+    assert.deepEqual(missing, []);
+  });
+
   for (const name of names) {
     describe(name, () => {
       it("has a definition and a template named after its folder", () => {
@@ -122,7 +144,7 @@ describe("components", () => {
       it("does not pair hidden or invisible with a variant that shows the element", () => {
         // Drupal core ships unlayered .hidden and .invisible rules, which beat
         // every Tailwind utility. "hidden md:block" stays hidden. Write it
-        // the other way around: "max-md:hidden" or "not-group-open:hidden".
+        // the other way around: "max-md:hidden".
         const problems = classLists(twig(name).replace(/\{#[\s\S]*?#\}/g, ""))
           .filter(
             (classes) =>
@@ -141,6 +163,9 @@ describe("components", () => {
           ...(source.match(ARBITRARY_VALUE) ?? [])
             .filter((value) => !isGridGeometry(value))
             .map((value) => `arbitrary value ${value}`),
+          ...(source.match(/[a-z][\w:-]*-\(--[\w-]+\)/g) ?? []).map(
+            (value) => `variable shorthand ${value}`,
+          ),
         ];
         assert.deepEqual(problems, []);
       });
