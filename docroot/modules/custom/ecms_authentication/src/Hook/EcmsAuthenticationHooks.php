@@ -7,7 +7,6 @@ namespace Drupal\ecms_authentication\Hook;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\ecms_authentication\EcmsUserAuthentication;
 use Drupal\user\UserInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * OpenID Connect hooks for the eCMS Azure AD login.
@@ -21,7 +20,6 @@ class EcmsAuthenticationHooks {
    *   The eCMS user authentication service.
    */
   public function __construct(
-    #[Autowire(service: 'ecms_user_authentication')]
     protected EcmsUserAuthentication $userAuthentication,
   ) {}
 

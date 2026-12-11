@@ -24,21 +24,14 @@ class EcmsUserAuthentication {
   const DRUPAL_ADMINISTRATOR = 'Drupal_Admin';
 
   /**
-   * The request_stack service.
-   *
-   * @var \Symfony\Component\HttpFoundation\RequestStack
-   */
-  private $requestStack;
-
-  /**
    * EcmsUserAuthentication constructor.
    *
    * @param \Symfony\Component\HttpFoundation\RequestStack $requestStack
    *   The request_stack service.
    */
-  public function __construct(RequestStack $requestStack) {
-    $this->requestStack = $requestStack;
-  }
+  public function __construct(
+    protected RequestStack $requestStack,
+  ) {}
 
   /**
    * Check the user groups for site access.

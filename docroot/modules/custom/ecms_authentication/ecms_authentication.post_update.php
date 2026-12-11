@@ -23,3 +23,11 @@ function ecms_authentication_post_update_block_user_one(&$sandbox): void {
     $user->save();
   }
 }
+
+/**
+ * Rebuild the container for the OOP hooks and autowired services.
+ */
+function ecms_authentication_post_update_oop_hooks_autowiring(&$sandbox): void {
+  // Empty on purpose. Running a post update clears all caches, which rebuilds
+  // the container and registers the new hooks class and service IDs.
+}

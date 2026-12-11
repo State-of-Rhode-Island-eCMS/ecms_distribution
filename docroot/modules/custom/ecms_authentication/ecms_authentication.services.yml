@@ -1,4 +1,9 @@
 services:
+  _defaults:
+    autowire: true
+
+  Drupal\ecms_authentication\EcmsUserAuthentication: ~
+
+  # Keep the original service ID for existing callers.
   ecms_user_authentication:
-    class: Drupal\ecms_authentication\EcmsUserAuthentication
-    arguments: ['@request_stack']
+    alias: Drupal\ecms_authentication\EcmsUserAuthentication
