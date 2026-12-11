@@ -1,11 +1,21 @@
 name: "Governor page template"
-description: "The Canvas page template that wraps every page of the Office of the Governor site."
+description: "The Canvas page template that wraps every page of the Office of the Governor site, with its main and footer menu links."
 type: "Bayberry"
 recipes:
   - bayberry_canvas
+# The menu links are default content in content/. The page header shows the
+# main menu and the footer shows the footer menu, both from core's System
+# module.
+install:
+  - menu_link_content
 config:
   strict: false
   actions:
     canvas.settings:
       simpleConfigUpdate:
         default_page_variant: governor
+    # The site name is set when the site is created. The slogan is the line
+    # under it in the page header.
+    system.site:
+      simpleConfigUpdate:
+        slogan: "State of Rhode Island"

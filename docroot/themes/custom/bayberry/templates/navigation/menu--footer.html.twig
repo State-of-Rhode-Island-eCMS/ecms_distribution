@@ -1,0 +1,13 @@
+{#
+/**
+ * @file
+ * The footer menu: a plain list of links. Shows the top level only.
+ */
+#}
+{% if items %}
+  <ul data-slot="footer-menu">
+    {% for item in items %}
+      <li class="py-1">{{ link(item.title, item.url) }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}

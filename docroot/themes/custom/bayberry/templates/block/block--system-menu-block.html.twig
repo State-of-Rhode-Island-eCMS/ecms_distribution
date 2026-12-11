@@ -1,0 +1,23 @@
+{#
+/**
+ * @file
+ * A menu block: a <nav> landmark named by the block's label.
+ *
+ * With "Display title" on, the label is a visible heading that names the
+ * landmark, as "Related sites" does in the page footer. With it off, the label
+ * names the landmark through aria-label, so the page outline gets no hidden
+ * heading. Name the main menu block "Main": screen readers add "navigation".
+ */
+#}
+{% set show_heading = configuration.label_display %}
+{% set heading_id = 'menu-heading'|clean_unique_id %}
+<nav{{ show_heading ? attributes.setAttribute('aria-labelledby', heading_id) : attributes.setAttribute('aria-label', configuration.label) }}>
+  {{ title_prefix }}
+  {% if show_heading %}
+    <h2{{ title_attributes.addClass('text-eyebrow', 'text-on-surface', 'mb-2.5').setAttribute('id', heading_id) }}>{{ configuration.label }}</h2>
+  {% endif %}
+  {{ title_suffix }}
+  {% block content %}
+    {{ content }}
+  {% endblock %}
+</nav>
