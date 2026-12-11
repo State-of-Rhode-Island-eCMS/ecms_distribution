@@ -31,6 +31,12 @@
 !/docroot/**/*.es6.js
 /docroot/**/*.map
 
+# Bayberry theme: source CSS and JS are tracked, built CSS and packages are not.
+!/docroot/themes/custom/bayberry/src/**/*.css
+!/docroot/themes/custom/bayberry/**/*.js
+/docroot/themes/custom/bayberry/dist
+/docroot/themes/custom/bayberry/node_modules
+
 # Recipe symlinks. Composer links them from /recipes.
 /docroot/recipes
 

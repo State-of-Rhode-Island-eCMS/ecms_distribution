@@ -1,0 +1,11 @@
+{%
+  set sizes = {
+    h2: 'text-3xl',
+    h3: 'text-2xl',
+    h4: 'text-xl',
+  }
+%}
+{% set level = level|default('h2') %}
+<{{ level }} class="{{ sizes[level] }} font-bold tracking-tight text-brand">
+  {{- text -}}
+</{{ level }}>
