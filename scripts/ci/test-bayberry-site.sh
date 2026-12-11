@@ -2,7 +2,7 @@
 #
 # Smoke test for a new Bayberry site. It follows the site admin workflow:
 #
-#   1. Install the site the way the Site Factory hook does.
+#   1. Install the site and run the Site Factory hook.
 #   2. Check that Project Browser lists only the eCMS recipes.
 #   3. Apply ecms_canvas_editing and ecms_sso through Project Browser.
 #
@@ -66,17 +66,24 @@ activate() {
 
 install_site() {
   "${drush[@]}" site:install minimal --yes --account-name=admin
-  # The same steps as factory-hooks/post-site-install/apply-bayberry.sh.
-  "${drush[@]}" pm:install acsf --yes
-  "${drush[@]}" recipe core/recipes/standard
-  "${drush[@]}" recipe ../site-recipes/bayberry_site
-  "${drush[@]}" cache:rebuild
+  # Site Factory creates the site owner before the post-install hook runs.
+  "${drush[@]}" user:create site_owner --mail=site_owner@example.com
+  # Run the real hook. Its recipe paths are relative to the docroot.
+  local log_dir
+  log_dir="$(mktemp -d)"
+  DRUSH_CMD="${drush[*]}" HOOK_LOG_DIR="$log_dir" \
+    factory-hooks/post-site-install/apply-bayberry.sh local 01dev db localhost \
+    || { cat "$log_dir"/*.log; fail "apply-bayberry.sh failed"; }
+  cat "$log_dir"/*.log
 }
 
 echo "# Install the site as Site Factory does"
 install_site
 
 assert_eq "bayberry" "$("${drush[@]}" config:get system.theme default --format=string)" "bayberry is the default theme"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval 'echo (int) user_load_by_name("site_owner")->hasRole("administrator");')" \
+  "the site owner has the administrator role"
 for module in acsf project_browser package_manager ecms_project_browser; do
   assert_eq "1" "$(module_enabled "$module")" "$module is enabled"
 done

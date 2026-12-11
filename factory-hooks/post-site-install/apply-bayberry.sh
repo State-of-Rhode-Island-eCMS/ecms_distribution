@@ -20,6 +20,7 @@ if ! is_bayberry_site; then
 fi
 
 log="$HOOK_LOG_DIR/post-install-${domain}-$(date +"%Y-%m-%d").log"
+lib_dir="$(cd "$(dirname "$0")/../lib" && pwd)"
 
 # Stop on the first failed step, so a half-built site shows up in the log.
 set -e
@@ -32,5 +33,7 @@ set -e
   # Recipe paths are relative to the docroot.
   $DRUSH_CMD recipe core/recipes/standard
   $DRUSH_CMD recipe ../site-recipes/bayberry_site
+  # Site Factory created the site owner before the admin role existed.
+  $DRUSH_CMD php:script "$lib_dir/grant-site-owner-admin.php"
   $DRUSH_CMD cache:rebuild
 } >> "$log" 2>&1

@@ -14,12 +14,13 @@ setup() {
 @test "apply-bayberry.sh sets up minimal sites in order" {
   run_hook post-site-install/apply-bayberry.sh minimal
   assert_success
-  run grep -n -e "pm:install acsf" -e "recipe core/recipes/standard" -e "recipe ../site-recipes/bayberry_site" -e "cache:rebuild" "$STUB_CALLS"
-  [ "${#lines[@]}" -eq 4 ]
+  run grep -n -e "pm:install acsf" -e "recipe core/recipes/standard" -e "recipe ../site-recipes/bayberry_site" -e "php:script" -e "cache:rebuild" "$STUB_CALLS"
+  [ "${#lines[@]}" -eq 5 ]
   [[ "${lines[0]}" == *"pm:install acsf"* ]]
   [[ "${lines[1]}" == *"recipe core/recipes/standard"* ]]
   [[ "${lines[2]}" == *"recipe ../site-recipes/bayberry_site"* ]]
-  [[ "${lines[3]}" == *"cache:rebuild"* ]]
+  [[ "${lines[3]}" == *"php:script $PROJECT_ROOT/factory-hooks/lib/grant-site-owner-admin.php"* ]]
+  [[ "${lines[4]}" == *"cache:rebuild"* ]]
 }
 
 @test "apply-bayberry.sh writes to the post-install log" {
