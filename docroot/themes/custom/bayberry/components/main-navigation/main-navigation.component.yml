@@ -1,0 +1,17 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Main Navigation
+status: stable
+group: Internal
+description: |
+  The links of the main menu: a stacked list in the mobile menu, a row from
+  the xl breakpoint. Shows the top level only.
+# Rendered by templates/navigation/menu--main.html.twig. Editors place the Main
+# navigation block in the page template's Page Header instead.
+noUi: true
+props:
+  type: object
+  properties:
+    items:
+      type: object
+      title: Menu items
+      description: The menu tree's items, as Drupal's menu.html.twig receives them.

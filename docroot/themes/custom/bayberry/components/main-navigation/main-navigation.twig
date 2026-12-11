@@ -1,0 +1,26 @@
+{#
+/**
+ * @file
+ * Main Navigation: the main menu's links.
+ *
+ * Props:
+ * - items: the menu tree's items, keyed by menu link ID. Each has a title and
+ *   a url (a Drupal Url object). Child items are not shown.
+ *
+ * Links are built with link() so Drupal marks the current page's link with
+ * aria-current="page". src/css/base/elements.css underlines it.
+ *
+ * The <nav> landmark comes from the menu block's template
+ * (templates/block/block--system-menu-block.html.twig), not from here.
+ */
+#}
+{% set link_classes = 'text-body text-link hover:text-link-hover border-border block border-b py-3.5 font-bold no-underline hover:underline xl:border-0 xl:py-2 xl:text-small xl:font-medium' %}
+{% if items|default([]) is not empty %}
+  <ul{{ attributes.addClass('xl:flex', 'xl:items-center', 'xl:gap-5.5').setAttribute('data-slot', 'main-navigation') }}>
+    {% for item in items %}
+      <li data-slot="item">
+        {{- link(item.title, item.url, { class: link_classes|split(' '), 'data-slot': 'link' }) -}}
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

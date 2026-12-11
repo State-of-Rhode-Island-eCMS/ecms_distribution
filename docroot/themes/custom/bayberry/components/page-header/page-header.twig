@@ -1,0 +1,30 @@
+{#
+/**
+ * @file
+ * Page Header: the site's top band, with the mobile menu.
+ *
+ * Props:
+ * - menu_label: the Menu button's text. Defaults to "Menu".
+ *
+ * Slots: branding, navigation, tools.
+ *
+ * The Menu button comes just before the navigation, so the open menu is next
+ * in the tab order. page-header.js toggles the button's aria-expanded, and
+ * src/css/base/elements.css shows or hides the navigation from it. Without
+ * JavaScript the button is hidden and the navigation is always shown.
+ */
+#}
+{% set navigation_id = 'page-header-navigation'|clean_unique_id %}
+{% set tools_content %}{% block tools %}{% endblock %}{% endset %}
+<header{{ attributes.addClass('relative', 'z-20').setAttribute('data-surface', 'brand').setAttribute('data-slot', 'page-header') }}>
+  <div class="page-width min-h-19 flex flex-wrap items-center gap-x-3" data-slot="container">
+    <div class="me-auto min-w-0 py-2.5" data-slot="branding">{% block branding %}{% endblock %}</div>
+    <button type="button" class="text-label text-on-surface ring-on-surface aria-expanded:bg-on-surface aria-expanded:text-surface min-h-11 cursor-pointer px-2.5 ring-2 ring-inset xl:hidden" aria-expanded="false" aria-controls="{{ navigation_id }}" data-slot="menu-button">
+      {{- menu_label|default('Menu'|t) -}}
+    </button>
+    <div id="{{ navigation_id }}" data-slot="navigation">{% block navigation %}{% endblock %}</div>
+    {% if tools_content|trim %}
+      <div class="flex flex-none items-center gap-2" data-slot="tools">{{ tools_content }}</div>
+    {% endif %}
+  </div>
+</header>

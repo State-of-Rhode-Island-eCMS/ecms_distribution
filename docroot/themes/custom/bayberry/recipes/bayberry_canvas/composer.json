@@ -5,6 +5,7 @@
     "license": "GPL-2.0-or-later",
     "require": {
         "drupal/core": "^11.4",
-        "drupal/canvas": "^1.12"
+        "drupal/canvas": "^1.14.1",
+        "drupal/canvas_icon_picker": "^1.0.3"
     }
 }

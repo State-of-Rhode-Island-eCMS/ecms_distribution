@@ -7,19 +7,21 @@
  * - title: the row's title.
  * - subtitle: a short line under the title.
  * - heading_level: h2 | h3 | h4, the title's element.
- * - icon: an icon name from assets/icons, or "none".
+ * - icon: an icon from the "bayberry" pack, as "bayberry:phone" or "phone".
+ *   Optional. "none" is treated as no icon, for rows saved before the icon
+ *   became optional.
  *
  * Slots:
  * - content: shown when the row is open.
  */
 #}
 {% set tag = heading_level|default('h3') in ['h2', 'h3', 'h4'] ? heading_level|default('h3') : 'h3' %}
-{% set has_icon = icon|default('none') != 'none' %}
+{% set has_icon = icon|default('') not in ['', 'none'] %}
 
 <details{{ attributes.addClass('border-border', 'border-b-2').setAttribute('data-slot', 'accordion-item') }}>
   <summary class="flex cursor-pointer list-none items-center gap-3.5 py-4" data-slot="summary">
     {% if has_icon %}
-      {{ include('bayberry:icon', { name: icon, size: 'sm' }, with_context = false) }}
+      {{ include('bayberry:icon', { name: icon|split(':')|last, size: 'sm' }, with_context = false) }}
     {% endif %}
     <span class="flex grow flex-col" data-slot="text">
       <{{ tag }} class="text-title-sm text-on-surface" data-slot="title">{{ title }}</{{ tag }}>

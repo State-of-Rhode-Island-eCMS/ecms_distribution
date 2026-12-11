@@ -1,0 +1,21 @@
+{#
+/**
+ * @file
+ * The Site branding block, rendered by the Site Branding component.
+ *
+ * The block's "Site logo", "Site name" and "Site slogan" settings decide what
+ * shows. With the name turned off, the logo is decorative and not a link, as
+ * in the page footer.
+ *
+ * @see components/site-branding
+ */
+#}
+{% extends "block.html.twig" %}
+{% block content %}
+  {% include 'bayberry:site-branding' with {
+    url: path('<front>'),
+    name: site_name,
+    slogan: site_slogan,
+    show_logo: site_logo is not empty,
+  } only %}
+{% endblock %}
