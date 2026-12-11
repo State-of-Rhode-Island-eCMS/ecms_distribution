@@ -5,7 +5,8 @@ node_modules/
 package-lock.json
 test-results/
 
-# Recipe config is exported by Drupal in its own YAML style.
+# Theme and recipe config is exported by Drupal in its own YAML style.
+config/
 recipes/*/config/
 recipes/*/content/
 
