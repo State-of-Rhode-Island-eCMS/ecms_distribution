@@ -197,6 +197,13 @@ describe("components", () => {
         assert.deepEqual(problems, []);
       });
 
+      it("does not default a prop to true", () => {
+        // Twig's default filter treats false as empty, so "show|default(true)"
+        // is true even when false is passed. Write "show ?? true".
+        const source = twig(name).replace(/\{#[\s\S]*?#\}/g, "");
+        assert.doesNotMatch(source, /\|\s*default\(\s*true\s*\)/);
+      });
+
       it("uses role utilities, never raw colors or arbitrary values", () => {
         const source = twig(name).replace(/\{#[\s\S]*?#\}/g, "");
         const problems = [
