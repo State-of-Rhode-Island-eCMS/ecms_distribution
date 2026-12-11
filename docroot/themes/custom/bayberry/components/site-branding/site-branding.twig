@@ -16,7 +16,7 @@
 {% set has_name = name|default('') is not empty %}
 {% set logo_classes = has_name ? 'w-8.5 xl:w-13' : 'w-15' %}
 {% set logo %}
-  {% if show_logo|default(true) %}
+  {% if show_logo ?? true %}
     <span class="{{ logo_classes }} block flex-none *:h-auto *:w-full" data-slot="logo">
       {{- source(componentMetadata.path ~ '/../../logo.svg', ignore_missing = true) -}}
     </span>
