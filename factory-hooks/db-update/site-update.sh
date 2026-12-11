@@ -34,9 +34,10 @@ require_profile
 
 # Bayberry sites have no eCMS profile or features, and the custom arguments
 # below are for eCMS sites. Run the database updates, rebuild caches and stop.
+# A failed step fails the hook, so Site Factory reports the update as failed.
 if is_bayberry_site; then
-  $DRUSH_CMD updatedb --yes >> "$HOOK_LOG_DIR/drush-update-${domain}-$(date +"%Y-%m-%d").log"
-  $DRUSH_CMD cache-rebuild >> "$HOOK_LOG_DIR/drush-cache.log"
+  $DRUSH_CMD updatedb --yes >> "$HOOK_LOG_DIR/drush-update-${domain}-$(date +"%Y-%m-%d").log" || exit
+  $DRUSH_CMD cache-rebuild >> "$HOOK_LOG_DIR/drush-cache.log" || exit
   exit 0
 fi
 

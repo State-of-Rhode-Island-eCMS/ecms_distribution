@@ -26,6 +26,16 @@ setup() {
   [ "$profile" = "minimal" ]
 }
 
+@test "profile is empty when drush fails after printing a notice" {
+  export STUB_NOISE="Deprecated: a notice"
+  export STUB_PROFILE="minimal"
+  export STUB_FAIL_ON="core:status"
+  . "$PROJECT_ROOT/factory-hooks/lib/profile.sh"
+  [ -z "$profile" ]
+  run require_profile
+  [ "$status" -eq 1 ]
+}
+
 @test "require_profile passes when the profile is known" {
   export STUB_PROFILE=ecms_base
   . "$PROJECT_ROOT/factory-hooks/lib/profile.sh"

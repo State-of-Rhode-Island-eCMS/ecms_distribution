@@ -21,11 +21,12 @@ DRUSH_CMD="${DRUSH_CMD:-/var/www/html/$site.$env/vendor/bin/drush --verbose --ro
 
 HOOK_LOG_DIR="${HOOK_LOG_DIR:-/var/log/sites/${AH_SITE_NAME}/logs/$(hostname -s)}"
 
-# The install profile of the site. PHP notices can print before the value, so
-# keep only the last non-empty line, without surrounding spaces. It is empty
-# if drush cannot read the profile.
+# The install profile of the site. It is empty if drush fails, even when drush
+# printed something first. PHP notices can print before the value, so keep
+# only the last non-empty line, without surrounding spaces.
 # shellcheck disable=SC2086
-profile=$($DRUSH_CMD core:status --field=install-profile 2>/dev/null \
+profile_output=$($DRUSH_CMD core:status --field=install-profile 2>/dev/null) || profile_output=""
+profile=$(printf '%s\n' "$profile_output" \
   | awk 'NF { line = $0 } END { gsub(/^[[:space:]]+|[[:space:]]+$/, "", line); print line }')
 
 # Stops the hook when the profile is unknown. Running eCMS steps on a

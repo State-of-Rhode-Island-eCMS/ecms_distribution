@@ -29,8 +29,9 @@ setup() {
 }
 
 @test "apply-bayberry.sh stops at the first failed step" {
-  STUB_DRUSH_EXIT=1 run_hook post-site-install/apply-bayberry.sh minimal
+  STUB_FAIL_ON="pm:install acsf" run_hook post-site-install/apply-bayberry.sh minimal
   [ "$status" -ne 0 ]
+  assert_called "pm:install acsf"
   refute_called "recipe"
 }
 
@@ -121,6 +122,19 @@ setup() {
     refute_called "asset_injector"
     refute_called "features"
   done
+}
+
+@test "site-update.sh fails on minimal sites when updatedb fails" {
+  STUB_FAIL_ON="updatedb" run_hook db-update/site-update.sh minimal
+  [ "$status" -ne 0 ]
+  assert_called "updatedb --yes"
+  refute_called "cache-rebuild"
+}
+
+@test "site-update.sh fails on minimal sites when the cache rebuild fails" {
+  STUB_FAIL_ON="cache-rebuild" run_hook db-update/site-update.sh minimal
+  [ "$status" -ne 0 ]
+  assert_called "cache-rebuild"
 }
 
 @test "site-update.sh stops when the profile is unknown" {

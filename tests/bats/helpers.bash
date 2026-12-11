@@ -2,7 +2,9 @@
 #
 # Each test gets a stub drush and mail on PATH. The stubs log every call to
 # $STUB_CALLS. The drush stub prints $STUB_NOISE and then $STUB_PROFILE for
-# core:status, and one enabled feature for pm:list.
+# core:status, and one enabled feature for pm:list. A call that matches the
+# $STUB_FAIL_ON pattern exits 1 after its output. $STUB_DRUSH_EXIT sets the
+# exit code of all other calls.
 
 PROJECT_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
 
@@ -16,6 +18,9 @@ case "$*" in
   *core:status*) [ -n "$STUB_NOISE" ] && printf '%s\n' "$STUB_NOISE"; echo "$STUB_PROFILE" ;;
   *pm:list*) echo "ecms_basic_page" ;;
 esac
+if [ -n "$STUB_FAIL_ON" ] && echo "$*" | grep -q -- "$STUB_FAIL_ON"; then
+  exit 1
+fi
 exit "${STUB_DRUSH_EXIT:-0}"
 STUB
 
