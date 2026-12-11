@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "bfb740bfbc32ec5e8ef0f5c8667f0d4e",
+    "content-hash": "21be1b5bb2c152ea6386a5c8c3bf56d8",
     "packages": [
         {
             "name": "acquia/http-hmac-php",
@@ -466,39 +466,37 @@
         },
         {
             "name": "composer/installers",
-            "version": "v1.12.0",
+            "version": "v2.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/composer/installers.git",
-                "reference": "d20a64ed3c94748397ff5973488761b22f6d3f19"
+                "reference": "12fb2dfe5e16183de69e784a7b84046c43d97e8e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/composer/installers/zipball/d20a64ed3c94748397ff5973488761b22f6d3f19",
-                "reference": "d20a64ed3c94748397ff5973488761b22f6d3f19",
+                "url": "https://api.github.com/repos/composer/installers/zipball/12fb2dfe5e16183de69e784a7b84046c43d97e8e",
+                "reference": "12fb2dfe5e16183de69e784a7b84046c43d97e8e",
                 "shasum": ""
             },
             "require": {
-                "composer-plugin-api": "^1.0 || ^2.0"
-            },
-            "replace": {
-                "roundcube/plugin-installer": "*",
-                "shama/baton": "*"
+                "composer-plugin-api": "^1.0 || ^2.0",
+                "php": "^7.2 || ^8.0"
             },
             "require-dev": {
-                "composer/composer": "1.6.* || ^2.0",
-                "composer/semver": "^1 || ^3",
-                "phpstan/phpstan": "^0.12.55",
-                "phpstan/phpstan-phpunit": "^0.12.16",
-                "symfony/phpunit-bridge": "^4.2 || ^5",
-                "symfony/process": "^2.3"
+                "composer/composer": "^1.10.27 || ^2.7",
+                "composer/semver": "^1.7.2 || ^3.4.0",
+                "phpstan/phpstan": "^1.11",
+                "phpstan/phpstan-phpunit": "^1",
+                "symfony/phpunit-bridge": "^7.1.1",
+                "symfony/process": "^5 || ^6 || ^7"
             },
             "type": "composer-plugin",
             "extra": {
                 "class": "Composer\\Installers\\Plugin",
                 "branch-alias": {
-                    "dev-main": "1.x-dev"
-                }
+                    "dev-main": "2.x-dev"
+                },
+                "plugin-modifies-install-path": true
             },
             "autoload": {
                 "psr-4": {
@@ -519,7 +517,6 @@
             "description": "A multi-framework Composer library installer",
             "homepage": "https://composer.github.io/installers/",
             "keywords": [
-                "Craft",
                 "Dolibarr",
                 "Eliasis",
                 "Hurad",
@@ -540,7 +537,6 @@
                 "Whmcs",
                 "WolfCMS",
                 "agl",
-                "aimeos",
                 "annotatecms",
                 "attogram",
                 "bitrix",
@@ -549,6 +545,7 @@
                 "cockpit",
                 "codeigniter",
                 "concrete5",
+                "concreteCMS",
                 "croogo",
                 "dokuwiki",
                 "drupal",
@@ -559,7 +556,6 @@
                 "grav",
                 "installer",
                 "itop",
-                "joomla",
                 "known",
                 "kohana",
                 "laravel",
@@ -568,6 +564,7 @@
                 "magento",
                 "majima",
                 "mako",
+                "matomo",
                 "mediawiki",
                 "miaoxing",
                 "modulework",
@@ -587,9 +584,7 @@
                 "silverstripe",
                 "sydes",
                 "sylius",
-                "symfony",
                 "tastyigniter",
-                "typo3",
                 "wordpress",
                 "yawik",
                 "zend",
@@ -597,7 +592,7 @@
             ],
             "support": {
                 "issues": "https://github.com/composer/installers/issues",
-                "source": "https://github.com/composer/installers/tree/v1.12.0"
+                "source": "https://github.com/composer/installers/tree/v2.3.0"
             },
             "funding": [
                 {
@@ -613,7 +608,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2021-09-13T08:19:44+00:00"
+            "time": "2024-06-24T20:46:46+00:00",
+            "published-time": "2024-06-24T21:01:36+00:00"
         },
         {
             "name": "composer/pcre",
@@ -2294,7 +2290,8 @@
             "homepage": "https://www.drupal.org/project/acsf",
             "support": {
                 "source": "https://git.drupalcode.org/project/acsf"
-            }
+            },
+            "published-time": "2025-10-29T09:27:47+00:00"
         },
         {
             "name": "drupal/acsf_variables",
@@ -2364,7 +2361,8 @@
             "homepage": "https://www.drupal.org/project/acsf",
             "support": {
                 "source": "https://git.drupalcode.org/project/acsf"
-            }
+            },
+            "published-time": "2025-10-29T09:27:47+00:00"
         },
         {
             "name": "drupal/address",
@@ -3637,13 +3635,26 @@
                 {
                     "name": "rszrama",
                     "homepage": "https://www.drupal.org/user/49344"
+                },
+                {
+                    "name": "tomtech",
+                    "homepage": "https://www.drupal.org/user/254986"
+                },
+                {
+                    "name": "zaporylie",
+                    "homepage": "https://www.drupal.org/user/1532844"
                 }
             ],
             "description": "Provides configurable patterns for generating sequential numbers.",
             "homepage": "https://www.drupal.org/project/commerce",
+            "keywords": [
+                "Actively maintained",
+                "E-commerce"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/commerce"
-            }
+            },
+            "published-time": "2026-09-07T11:50:17+00:00"
         },
         {
             "name": "drupal/commerce_order",
@@ -3685,13 +3696,26 @@
                 {
                     "name": "rszrama",
                     "homepage": "https://www.drupal.org/user/49344"
+                },
+                {
+                    "name": "tomtech",
+                    "homepage": "https://www.drupal.org/user/254986"
+                },
+                {
+                    "name": "zaporylie",
+                    "homepage": "https://www.drupal.org/user/1532844"
                 }
             ],
             "description": "Defines the Order entity and associated features.",
             "homepage": "https://www.drupal.org/project/commerce",
+            "keywords": [
+                "Actively maintained",
+                "E-commerce"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/commerce"
-            }
+            },
+            "published-time": "2026-09-07T11:50:17+00:00"
         },
         {
             "name": "drupal/commerce_price",
@@ -3727,13 +3751,26 @@
                 {
                     "name": "rszrama",
                     "homepage": "https://www.drupal.org/user/49344"
+                },
+                {
+                    "name": "tomtech",
+                    "homepage": "https://www.drupal.org/user/254986"
+                },
+                {
+                    "name": "zaporylie",
+                    "homepage": "https://www.drupal.org/user/1532844"
                 }
             ],
             "description": "Defines the Currency entity.",
             "homepage": "https://www.drupal.org/project/commerce",
+            "keywords": [
+                "Actively maintained",
+                "E-commerce"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/commerce"
-            }
+            },
+            "published-time": "2026-09-07T11:50:17+00:00"
         },
         {
             "name": "drupal/commerce_product",
@@ -3771,13 +3808,26 @@
                 {
                     "name": "rszrama",
                     "homepage": "https://www.drupal.org/user/49344"
+                },
+                {
+                    "name": "tomtech",
+                    "homepage": "https://www.drupal.org/user/254986"
+                },
+                {
+                    "name": "zaporylie",
+                    "homepage": "https://www.drupal.org/user/1532844"
                 }
             ],
             "description": "Defines the Product entity and associated features.",
             "homepage": "https://www.drupal.org/project/commerce",
+            "keywords": [
+                "Actively maintained",
+                "E-commerce"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/commerce"
-            }
+            },
+            "published-time": "2026-09-07T11:50:17+00:00"
         },
         {
             "name": "drupal/commerce_stock",
@@ -3881,13 +3931,26 @@
                 {
                     "name": "rszrama",
                     "homepage": "https://www.drupal.org/user/49344"
+                },
+                {
+                    "name": "tomtech",
+                    "homepage": "https://www.drupal.org/user/254986"
+                },
+                {
+                    "name": "zaporylie",
+                    "homepage": "https://www.drupal.org/user/1532844"
                 }
             ],
             "description": "Defines the Store entity and associated features.",
             "homepage": "https://www.drupal.org/project/commerce",
+            "keywords": [
+                "Actively maintained",
+                "E-commerce"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/commerce"
-            }
+            },
+            "published-time": "2026-09-07T11:50:17+00:00"
         },
         {
             "name": "drupal/components",
@@ -9669,6 +9732,94 @@
             }
         },
         {
+            "name": "drupal/project_browser",
+            "version": "2.1.6",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/project_browser.git",
+                "reference": "2.1.6"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/project_browser-2.1.6.zip",
+                "reference": "2.1.6",
+                "shasum": "9a1abc07e1719d91c2198521a307927c26370055"
+            },
+            "require": {
+                "composer-runtime-api": "^2",
+                "drupal/core": "^11.2 || ^12",
+                "ext-simplexml": "*"
+            },
+            "conflict": {
+                "drupal/automatic_updates": "<4",
+                "drupal/gin": "<4.0.6"
+            },
+            "require-dev": {
+                "drush/drush": ">=12.5"
+            },
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "2.1.6",
+                    "datestamp": "1793992437",
+                    "security-coverage": {
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
+                    }
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "scripts": {
+                "cs": [
+                    "phpcs -n --standard=PSR2 src --exclude=Generic.Files.LineLength"
+                ],
+                "cbf": [
+                    "phpcbf -n --standard=PSR2 src --exclude=Generic.Files.LineLength"
+                ],
+                "unit": [
+                    "phpunit"
+                ],
+                "lint": [
+                    "find src -name '*.php' -print0 | xargs -0 -n1 php -l"
+                ],
+                "test": [
+                    "@lint",
+                    "@cs"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "chrisfromredfin",
+                    "homepage": "https://www.drupal.org/user/74392"
+                },
+                {
+                    "name": "fjgarlin",
+                    "homepage": "https://www.drupal.org/user/2495842"
+                },
+                {
+                    "name": "grasmash",
+                    "homepage": "https://www.drupal.org/user/455714"
+                },
+                {
+                    "name": "narendrar",
+                    "homepage": "https://www.drupal.org/user/1730192"
+                },
+                {
+                    "name": "tim.plunkett",
+                    "homepage": "https://www.drupal.org/user/241634"
+                }
+            ],
+            "description": "A project browser embedded in the Drupal UI.",
+            "homepage": "https://www.drupal.org/project/project_browser",
+            "support": {
+                "source": "https://git.drupalcode.org/project/project_browser"
+            },
+            "published-time": "2026-11-06T19:13:36+00:00"
+        },
+        {
             "name": "drupal/publishcontent",
             "version": "1.8.0",
             "source": {
@@ -9892,9 +10043,14 @@
             ],
             "description": "Queues every tag that Drupal invalidates internally.",
             "homepage": "https://www.drupal.org/project/purge",
+            "keywords": [
+                "Actively maintained",
+                "Performance"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/purge"
-            }
+            },
+            "published-time": "2026-07-21T19:04:53+00:00"
         },
         {
             "name": "drupal/quick_node_clone",
@@ -15160,7 +15316,8 @@
             "version": "0.2.3",
             "dist": {
                 "type": "tar",
-                "url": "https://registry.npmjs.org/jquery-ui-touch-punch/-/jquery-ui-touch-punch-0.2.3.tgz"
+                "url": "https://registry.npmjs.org/jquery-ui-touch-punch/-/jquery-ui-touch-punch-0.2.3.tgz",
+                "shasum": "eed82242733ba243f46b3e87c1841b308191da68"
             },
             "type": "npm-asset",
             "license": [
@@ -17207,6 +17364,27 @@
             "published-time": "2026-05-16T18:04:08+00:00"
         },
         {
+            "name": "rhodeislandecms/ecms_canvas_editing",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_canvas_editing",
+                "reference": "e02e7e158394b361938a5c6cc8dfe61f91004b83"
+            },
+            "require": {
+                "drupal/canvas": "^1.12",
+                "drupal/core": "^11.2"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "Drupal Canvas page building for eCMS sites.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "rhodeislandecms/ecms_profile",
             "version": "2.0.14",
             "source": {
@@ -17415,6 +17593,29 @@
             ],
             "description": "Drupal installation profile for the State of Rhode Island's eCMS system",
             "time": "2026-11-18T18:30:39+00:00"
+        },
+        {
+            "name": "rhodeislandecms/ecms_sso",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_sso",
+                "reference": "c737cae5c21889804048de1176ffa642060ee6b3"
+            },
+            "require": {
+                "drupal/core": "^11.2",
+                "drupal/key": "^1.22",
+                "drupal/openid_connect": "^3.0",
+                "drupal/openid_connect_windows_aad": "^2.0@beta"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "Azure AD single sign-on for eCMS sites.",
+            "transport-options": {
+                "relative": true
+            }
         },
         {
             "name": "sabberworm/php-css-parser",

@@ -31,6 +31,9 @@
 !/docroot/**/*.es6.js
 /docroot/**/*.map
 
+# Recipe symlinks. Composer links them from /recipes.
+/docroot/recipes
+
 # Project dependencies
 /node_modules
 /vendor

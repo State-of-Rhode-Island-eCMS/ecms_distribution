@@ -1,0 +1,22 @@
+name: 'eCMS single sign-on'
+description: 'Azure AD login through OpenID Connect, with the eCMS group checks.'
+type: 'Authentication'
+install:
+  - key
+  - openid_connect
+  - openid_connect_windows_aad
+  - ecms_authentication
+config:
+  strict: false
+  # The config/ directory holds the Azure AD client and its key. The client
+  # secret comes from the ECMS_WINDOWS_AAD_CLIENT_SECRET environment variable.
+  actions:
+    # openid_connect installs its own settings, so update them in place.
+    openid_connect.settings:
+      simpleConfigUpdate:
+        always_save_userinfo: true
+        connect_existing_users: true
+        override_registration_settings: true
+        user_login_display: replace
+        userinfo_mappings:
+          timezone: zoneinfo
