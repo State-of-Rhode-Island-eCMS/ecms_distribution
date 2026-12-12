@@ -1,0 +1,18 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Phone Link
+status: stable
+group: Text
+description: |
+  A phone number in large type with a phone icon. On a phone, tapping it
+  starts a call.
+props:
+  type: object
+  required:
+    - number
+  properties:
+    number:
+      type: string
+      title: Phone number
+      description: Write it as people should read it, for example (401) 222-2080. A 10-digit number is dialed with the US code; write other countries' numbers with a "+", and an extension after "ext."
+      examples:
+        - (401) 222-2080

@@ -1,0 +1,50 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Office Hours
+status: stable
+group: Internal
+description: |
+  Whether an office or phone line is open now, with a colored dot. Without
+  JavaScript it shows the weekly hours instead.
+# The Office Hours field template renders this, from an Office Hours content
+# block. Editors place the block, not the component.
+noUi: true
+props:
+  type: object
+  properties:
+    summary:
+      type: string
+      title: Weekly hours
+      description: The weekly hours as a sentence, shown without JavaScript.
+      examples:
+        - Open Monday to Friday, 8am to 5pm
+    week:
+      type: array
+      title: Weekly hours
+      description: One entry per time slot. Days are 0 (Sunday) to 6; times are minutes after midnight.
+      items:
+        type: object
+        properties:
+          day: { type: integer }
+          open: { type: integer }
+          close: { type: integer }
+    exceptions:
+      type: array
+      title: Exception days
+      description: Dates whose hours replace the weekly hours. Without times, the office is closed that day.
+      items:
+        type: object
+        properties:
+          date: { type: string }
+          open: { type: [integer, "null"] }
+          close: { type: [integer, "null"] }
+          comment: { type: string }
+    timezone:
+      type: string
+      title: Time zone
+      description: The time zone the hours are in.
+      examples:
+        - America/New_York
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once

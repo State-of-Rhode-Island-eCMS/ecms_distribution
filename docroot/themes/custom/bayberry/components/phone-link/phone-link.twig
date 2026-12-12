@@ -1,0 +1,35 @@
+{#
+/**
+ * @file
+ * Phone Link: a large phone number that starts a call.
+ *
+ * Props:
+ * - number: the number as people read it, such as "(401) 222-2080".
+ *
+ * The link dials the digits of the number. A number written with a "+"
+ * keeps it; otherwise ten digits get the US code (+1), and eleven starting
+ * with 1 get a "+". An extension after "ext", "x" or "#" is dialed with
+ * ";ext=".
+ */
+#}
+{% set parts = number|default('')|lower|replace({'extension': '#', 'ext.': '#', 'ext': '#', 'x': '#'})|split('#', 2) %}
+{% set digits = parts[0]|split('')|filter(character => character matches '/^\\d$/')|join %}
+{% set extension = (parts[1] ?? '')|split('')|filter(character => character matches '/^\\d$/')|join %}
+{% if parts[0]|trim starts with '+' %}
+  {% set dial = '+' ~ digits %}
+{% elseif digits|length == 10 %}
+  {% set dial = '+1' ~ digits %}
+{% elseif digits|length == 11 and digits starts with '1' %}
+  {% set dial = '+' ~ digits %}
+{% else %}
+  {% set dial = digits %}
+{% endif %}
+{% if extension %}
+  {% set dial = dial ~ ';ext=' ~ extension %}
+{% endif %}
+{% if digits %}
+  <p{{ attributes.addClass('flex', 'items-center', 'gap-2.5').setAttribute('data-slot', 'phone-link') }}>
+    {% include 'bayberry:icon' with { name: 'phone', size: 'sm' } only %}
+    <a href="tel:{{ dial }}" class="text-h3 text-heading hover:text-heading no-underline hover:underline" data-slot="number">{{ number }}</a>
+  </p>
+{% endif %}

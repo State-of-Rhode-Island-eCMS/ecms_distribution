@@ -1,0 +1,27 @@
+name: "Bayberry office hours"
+description: "An Office hours content block that shows whether an office or phone line is open now."
+type: "Bayberry"
+# Canvas comes first so that it offers the block in content/ as a component
+# (block.block_content.<uuid>) as soon as the block is created. A page template
+# can then place it. Canvas adds the component switched off; the recipe that
+# places it switches it on.
+recipes:
+  - bayberry_roles
+  - bayberry_canvas
+install:
+  - block_content
+  - office_hours
+config:
+  strict:
+    # A field storage sets the database layout, so it must match exactly.
+    - field.storage.block_content.field_office_hours
+  actions:
+    # Site Admin edits the hours and adds exception days. Nobody creates or
+    # deletes office hours blocks: the page template refers to this one by its
+    # UUID.
+    user.role.site_admin:
+      grantPermissions:
+        - "access block library"
+        - "edit any office_hours block content"
+        - "view any office_hours block content history"
+        - "revert any office_hours block content revisions"
