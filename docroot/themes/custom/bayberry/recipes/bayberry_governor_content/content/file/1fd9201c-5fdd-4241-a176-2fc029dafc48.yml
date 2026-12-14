@@ -1,0 +1,21 @@
+_meta:
+  version: '1.0'
+  entity_type: file
+  uuid: 1fd9201c-5fdd-4241-a176-2fc029dafc48
+  default_langcode: en
+default:
+  filename:
+    -
+      value: governor-foulkes-and-bill.webp
+  uri:
+    -
+      value: 'public://images/governor-foulkes-and-bill.webp'
+  filemime:
+    -
+      value: image/webp
+  filesize:
+    -
+      value: 54792
+  status:
+    -
+      value: true

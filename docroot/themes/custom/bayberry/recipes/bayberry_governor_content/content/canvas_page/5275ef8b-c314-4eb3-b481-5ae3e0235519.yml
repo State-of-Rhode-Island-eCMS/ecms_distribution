@@ -1,0 +1,84 @@
+_meta:
+  version: '1.0'
+  entity_type: canvas_page
+  uuid: 5275ef8b-c314-4eb3-b481-5ae3e0235519
+  default_langcode: en
+  depends:
+    1fd9201c-5fdd-4241-a176-2fc029dafc48: file
+    2fd58663-f56b-42ab-a6e1-fdf8d1f670f5: media
+    babfe47f-8d11-4559-87da-fc607bd20d23: file
+    6787f240-ac77-4969-a897-aeb1f44b8ca8: media
+default:
+  status:
+    -
+      value: true
+  owner:
+    -
+      target_id: 0
+  title:
+    -
+      value: About
+  components:
+    -
+      uuid: 98fa389e-9f84-4c54-9498-a69ccb90af84
+      component_id: sdc.bayberry.page-title
+      inputs:
+        lead: 'Governor Helena Foulkes and her team are here to make state government work for every Rhode Islander.'
+        eyebrow: About
+        heading: 'Governor Helena Foulkes'
+    -
+      uuid: ecaa60d6-d473-49b6-b075-0da9eb00e9be
+      component_id: sdc.bayberry.dynamic-section
+      inputs:
+        width: default
+        surface: default
+        cell_align: top
+        accent_rule: false
+        column_count: 2
+        two_column_split: 45-55
+    -
+      parent_uuid: ecaa60d6-d473-49b6-b075-0da9eb00e9be
+      slot: cell_1
+      uuid: 0bb3f3e1-33d8-4cfb-98a7-03f2a4064a09
+      component_id: sdc.bayberry.image
+      inputs:
+        size: full
+        image:
+          CANVAS_ENTITY_REFERENCE:
+            target_uuid: 2fd58663-f56b-42ab-a6e1-fdf8d1f670f5
+            target_type: media
+        aspect_ratio: original
+    -
+      parent_uuid: ecaa60d6-d473-49b6-b075-0da9eb00e9be
+      slot: cell_1
+      uuid: 7c3d486f-890d-4833-a24f-6910bcc96746
+      component_id: sdc.bayberry.image
+      inputs:
+        size: full
+        image:
+          CANVAS_ENTITY_REFERENCE:
+            target_uuid: 6787f240-ac77-4969-a897-aeb1f44b8ca8
+            target_type: media
+        aspect_ratio: original
+    -
+      parent_uuid: ecaa60d6-d473-49b6-b075-0da9eb00e9be
+      slot: cell_2
+      uuid: b68f196e-194d-4799-80f6-01479980c1d4
+      component_id: sdc.bayberry.text
+      inputs:
+        text: "<p>I'm a lifelong Rhode Islander, a wife of 36 years, a mother of four, a grandmother and a cancer survivor. I spent 25 years at CVS, rising through the ranks to become president of its retail division.</p><p>At CVS Pharmacy, I worked to get people the lowest possible prescription drug prices. We took tobacco off our shelves, even though it brought in $2 billion in revenue, because protecting people's health matters more than profits.</p><p>Before taking office, I partnered with the mayor of Central Falls to improve its public schools, and worked on homelessness and domestic violence as a board member and volunteer at nonprofits.</p><p>As your Governor, my job is to make state government work for you. If something isn't working, tell us. If you have an idea, share it. Let's get to work.</p>"
+    -
+      parent_uuid: ecaa60d6-d473-49b6-b075-0da9eb00e9be
+      slot: cell_2
+      uuid: 5882779d-18f0-4a40-a6c0-ff1731b1ad84
+      component_id: sdc.bayberry.signature
+      inputs:
+        name: 'Helena Foulkes'
+        title: 'Governor Helena Foulkes'
+  path:
+    -
+      alias: /about
+      langcode: en
+  revision_translation_affected:
+    -
+      value: true
