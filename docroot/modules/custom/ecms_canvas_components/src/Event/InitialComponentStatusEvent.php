@@ -14,7 +14,7 @@ use Symfony\Contracts\EventDispatcher\Event;
  * entity. It switches off the components of blocks from core modules, which
  * include every content block. After that, the status is the site owner's to
  * change. This event is dispatched only for a new component that Canvas
- * switched off.
+ * switched off, and not for one created by a config import.
  *
  * @see \Drupal\ecms_canvas_components\Hook\ComponentHooks::componentPresave()
  */

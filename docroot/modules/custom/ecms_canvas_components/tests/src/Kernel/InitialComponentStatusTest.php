@@ -65,6 +65,22 @@ final class InitialComponentStatusTest extends CanvasKernelTestBase {
   }
 
   /**
+   * Tests that a config import keeps the imported status.
+   */
+  public function testImportKeepsImportedStatus(): void {
+    $block = $this->createBlock('office_hours');
+    $component = $this->component($block);
+    $name = $component->getConfigDependencyName();
+    $data = ['status' => FALSE] + $this->config($name)->getRawData();
+    $component->delete();
+
+    // As a config import creates a component that the site does not have yet.
+    $import = $this->container->get('config.factory')->getEditable($name)->setData($data);
+    $this->container->get('entity_type.manager')->getStorage('component')->importCreate($name, $import, $import);
+    $this->assertFalse($this->component($block)->status(), 'The imported status is kept.');
+  }
+
+  /**
    * Creates a reusable content block of the given type.
    */
   private function createBlock(string $type): BlockContent {

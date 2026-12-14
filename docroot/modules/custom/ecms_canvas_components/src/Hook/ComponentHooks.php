@@ -23,11 +23,12 @@ final class ComponentHooks {
    *
    * Dispatches InitialComponentStatusEvent for a new component that Canvas
    * switched off. An existing component keeps its status, so a component the
-   * site owner switches off stays off.
+   * site owner switches off stays off. A component created by a config import
+   * keeps the status in the imported config.
    */
   #[Hook('component_presave')]
   public function componentPresave(ConfigEntityInterface $component): void {
-    if (!$component->isNew() || $component->status()) {
+    if ($component->isSyncing() || !$component->isNew() || $component->status()) {
       return;
     }
     $event = new InitialComponentStatusEvent($component);
