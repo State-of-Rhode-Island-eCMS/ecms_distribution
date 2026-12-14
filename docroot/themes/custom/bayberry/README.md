@@ -139,7 +139,7 @@ The list hands off to components hidden from editors, as the blocks above do:
 
 - The teaser display (Manage display → Teaser) shows no fields on purpose. `BayberryHooks::preprocessNode()` reads the fields for `news-teaser` and adds the type term's cache tags, so renaming a type updates every cached teaser.
 - Drupal renders the filter's label, select and button, so their styles are in `src/css/base/elements.css`, scoped to the News List. The theme has no site-wide form styles yet.
-- `BayberryHooks::formViewsExposedFormAlter()` labels the dropdown's empty choice "All types" in place of Views' "- Any -".
+- `BayberryHooks::formViewsExposedFormAlter()` labels the dropdown's empty choice "All types" in place of Views' "- Any -". It also adds the `taxonomy_term_list:news_type` cache tag, which core's term filter leaves out, so cached News lists drop when a type is added or renamed.
 
 ### The logo
 
