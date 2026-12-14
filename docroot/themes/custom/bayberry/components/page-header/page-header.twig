@@ -29,7 +29,7 @@
 {% set menu_id = 'page-header-menu'|clean_unique_id %}
 {% set menu_footer_content %}{% block menu_footer %}{% endblock %}{% endset %}
 {% set tools_content %}{% block tools %}{% endblock %}{% endset %}
-<header{{ attributes.addClass('relative').setAttribute('data-surface', 'brand').setAttribute('data-slot', 'page-header') }}>
+<header{{ attributes.addClass('relative').setAttribute('data-surface', 'primary').setAttribute('data-slot', 'page-header') }}>
   <div class="page-width min-h-19 flex flex-wrap items-center gap-x-3" data-slot="container">
     <div class="min-h-19 me-auto flex min-w-0 items-center py-2.5 max-xl:flex-1 max-xl:basis-0" data-slot="branding">{% block branding %}{% endblock %}</div>
     <button type="button" class="text-label text-on-surface ring-on-surface aria-expanded:bg-on-surface aria-expanded:text-surface min-h-11 cursor-pointer px-2.5 ring-2 ring-inset xl:hidden" aria-expanded="false" aria-controls="{{ menu_id }}" data-slot="menu-button">

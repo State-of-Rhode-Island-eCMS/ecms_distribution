@@ -3,8 +3,8 @@ name: Hero
 status: stable
 group: Layout
 description: |
-  The blue band at the top of the home page: the page's main (h1) heading, a
-  short description, buttons and a photo. Use it once, first on the page.
+  The band in the site's primary color at the top of the home page: the page's
+  main (h1) heading, a short description, buttons and a photo. Use it once, first on the page.
 props:
   type: object
   required:

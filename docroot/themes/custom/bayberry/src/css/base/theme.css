@@ -34,7 +34,7 @@
  * tests/tokens.test.mjs checks that.
  */
 @theme inline {
-  /* Semantic color roles, defined per surface in brand/surfaces.css. */
+  /* Semantic color roles, defined per surface in base/surfaces.css. */
   --color-surface: var(--surface);
   --color-on-surface: var(--on-surface);
   --color-on-surface-muted: var(--on-surface-muted);

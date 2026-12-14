@@ -11,7 +11,7 @@
  * - link_url: makes the whole card a link.
  * - link_label: the call to action shown at the bottom. Needs link_url.
  *
- * A card is a white box wherever it sits, so it sets the default surface.
+ * A card sets the default surface, so it looks the same wherever it sits.
  */
 #}
 {% set tag = heading_level|default('h3') in ['h2', 'h3', 'h4'] ? heading_level|default('h3') : 'h3' %}

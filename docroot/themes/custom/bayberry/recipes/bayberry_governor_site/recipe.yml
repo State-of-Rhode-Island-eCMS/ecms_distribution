@@ -17,6 +17,10 @@ recipes:
   - bayberry_governor_content
 config:
   actions:
+    # The Governor's colors. See src/css/palettes/governor.css.
+    bayberry.settings:
+      simpleConfigUpdate:
+        palette: governor
     # The office is in Providence. Office hours are shown in this time zone.
     system.date:
       simpleConfigUpdate:

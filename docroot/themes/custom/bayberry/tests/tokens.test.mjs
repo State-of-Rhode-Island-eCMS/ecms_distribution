@@ -13,21 +13,29 @@ import { readTokens } from "../scripts/tokens-to-css.mjs";
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const withoutComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
-const paletteCss = read("src/css/brand/palette.css");
-const surfacesCss = read("src/css/brand/surfaces.css");
+const colorsCss = read("src/css/base/colors.css");
+const surfacesCss = read("src/css/base/surfaces.css");
 const themeCss = read("src/css/base/theme.css");
 const typographyCss = read("src/css/base/typography.css");
 
 const DEFAULT_SURFACE = "default";
 const SCHEMES = ["light", "dark"];
 
-/** Every --bb-* primitive and its hex value. */
-const palette = Object.fromEntries(
-  [...paletteCss.matchAll(/(--bb-[\w-]+):\s*(#[0-9a-f]{6});/gi)].map(([, name, hex]) => [
-    name,
-    hex,
-  ]),
-);
+/** Every --bb-* primitive a stylesheet defines, and its hex value. */
+function primitives(css) {
+  return Object.fromEntries(
+    [...css.matchAll(/(--bb-[\w-]+):\s*(#[0-9a-f]{6});/gi)].map(([, name, hex]) => [name, hex]),
+  );
+}
+
+const system = primitives(colorsCss);
+
+const palettesDir = new URL("../src/css/palettes/", import.meta.url);
+const PALETTES = readdirSync(palettesDir)
+  .filter((file) => file.endsWith(".css"))
+  .map((file) => file.slice(0, -".css".length))
+  .sort();
+const paletteCss = (name) => read(`src/css/palettes/${name}.css`);
 
 /** The custom properties declared in the rule for one surface. */
 function surfaceBlock(surface) {
@@ -50,8 +58,18 @@ const SURFACES = [
 ];
 const ROLES = Object.keys(surfaceBlock(DEFAULT_SURFACE));
 
-/** A surface's roles resolved to hex for one scheme. */
-function resolved(surface, scheme) {
+/** The primitives surfaces.css uses that a palette, not colors.css, must define. */
+const PALETTE_PRIMITIVES = [
+  ...new Set(
+    [...withoutComments(surfacesCss).matchAll(/var\((--bb-[\w-]+)\)/g)].map(([, name]) => name),
+  ),
+]
+  .filter((name) => !(name in system))
+  .sort();
+
+/** A surface's roles resolved to hex for one palette and scheme. */
+function resolved(palette, surface, scheme) {
+  const colors = { ...system, ...primitives(paletteCss(palette)) };
   return Object.fromEntries(
     Object.entries(surfaceBlock(surface)).map(([role, value]) => {
       const match = value.match(/^light-dark\(var\((--bb-[\w-]+)\),\s*var\((--bb-[\w-]+)\)\)$/);
@@ -61,10 +79,10 @@ function resolved(surface, scheme) {
       );
       const primitive = match[scheme === "light" ? 1 : 2];
       assert.ok(
-        palette[primitive],
-        `${role} on ${surface} uses ${primitive}, which palette.css does not define`,
+        colors[primitive],
+        `${role} on ${surface} uses ${primitive}, which neither colors.css nor the ${palette} palette defines`,
       );
-      return [role, palette[primitive]];
+      return [role, colors[primitive]];
     }),
   );
 }
@@ -118,19 +136,21 @@ describe("surfaces", () => {
       assert.deepEqual(Object.keys(surfaceBlock(surface)).sort(), [...ROLES].sort());
     });
 
-    for (const scheme of SCHEMES) {
-      it(`${surface} meets WCAG AA contrast in ${scheme} mode`, () => {
-        const colors = resolved(surface, scheme);
-        const failures = PAIRS.map(([fg, bg, min]) => [
-          fg,
-          bg,
-          min,
-          contrast(colors[fg], colors[bg]),
-        ])
-          .filter(([, , min, ratio]) => ratio < min)
-          .map(([fg, bg, min, ratio]) => `${fg} on ${bg}: ${ratio.toFixed(2)}:1, needs ${min}:1`);
-        assert.deepEqual(failures, []);
-      });
+    for (const palette of PALETTES) {
+      for (const scheme of SCHEMES) {
+        it(`${surface} meets WCAG AA contrast with the ${palette} palette in ${scheme} mode`, () => {
+          const colors = resolved(palette, surface, scheme);
+          const failures = PAIRS.map(([fg, bg, min]) => [
+            fg,
+            bg,
+            min,
+            contrast(colors[fg], colors[bg]),
+          ])
+            .filter(([, , min, ratio]) => ratio < min)
+            .map(([fg, bg, min, ratio]) => `${fg} on ${bg}: ${ratio.toFixed(2)}:1, needs ${min}:1`);
+          assert.deepEqual(failures, []);
+        });
+      }
     }
   }
 
@@ -145,6 +165,47 @@ describe("surfaces", () => {
     const expected = SURFACES.filter((name) => name !== "official");
     assert.deepEqual(options.filter((name) => name !== "inherit").sort(), expected.sort());
   });
+});
+
+describe("palettes", () => {
+  it("include the default palette", () => {
+    const settings = parse(read("config/install/bayberry.settings.yml"));
+    assert.ok(PALETTES.includes(settings.palette), `No palette named "${settings.palette}"`);
+  });
+
+  it("include every palette a recipe chooses", () => {
+    const recipesDir = new URL("../recipes/", import.meta.url);
+    const chosen = readdirSync(recipesDir)
+      .map((recipe) => new URL(`${recipe}/recipe.yml`, recipesDir))
+      .filter((file) => existsSync(file))
+      .map((file) => parse(readFileSync(file, "utf8"))?.config?.actions?.["bayberry.settings"])
+      .flatMap((actions) => (actions ? [actions.simpleConfigUpdate?.palette] : []));
+    assert.deepEqual(
+      chosen.filter((name) => !PALETTES.includes(name)),
+      [],
+    );
+  });
+
+  for (const palette of PALETTES) {
+    it(`${palette} has a machine name the theme setting accepts`, () => {
+      // Same pattern as bayberry.settings:palette in config/schema/bayberry.schema.yml.
+      assert.match(palette, /^[a-z][a-z0-9_]*$/);
+    });
+
+    it(`${palette} defines exactly the primitives surfaces.css needs`, () => {
+      assert.deepEqual(Object.keys(primitives(paletteCss(palette))).sort(), PALETTE_PRIMITIVES);
+    });
+
+    it(`${palette} defines nothing but primitives`, () => {
+      // A palette ships as its own file on its own sites, so anything else in
+      // it, such as a role or a rule for one surface, would escape the tests.
+      const declared = [...withoutComments(paletteCss(palette)).matchAll(/(--[\w-]+)\s*:/g)].map(
+        ([, name]) => name,
+      );
+      assert.deepEqual(declared.sort(), PALETTE_PRIMITIVES);
+      assert.match(withoutComments(paletteCss(palette)).trim(), /^:root\s*\{[^{}]*\}$/);
+    });
+  }
 });
 
 describe("Tailwind theme mapping", () => {
