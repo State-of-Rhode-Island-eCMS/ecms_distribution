@@ -1,5 +1,5 @@
 /**
- * Writes src/css/generated/surfaces.css from src/css/brand/surfaces.css.
+ * Writes src/css/generated/surfaces.css from src/css/base/surfaces.css.
  *
  * surfaces.css is authored with light-dark(<light>, <dark>) so each role
  * states both schemes on one line. Browsers before Safari 17.5, Chrome 123 and
@@ -17,7 +17,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
-const source = new URL("src/css/brand/surfaces.css", root);
+const source = new URL("src/css/base/surfaces.css", root);
 const target = new URL("src/css/generated/surfaces.css", root);
 
 const RULE =
@@ -61,7 +61,7 @@ export function expand(css) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const header =
-    "/* Generated from src/css/brand/surfaces.css by scripts/surfaces-to-css.mjs. Do not edit. */\n";
+    "/* Generated from src/css/base/surfaces.css by scripts/surfaces-to-css.mjs. Do not edit. */\n";
   mkdirSync(new URL("./", target), { recursive: true });
   writeFileSync(target, header + expand(readFileSync(source, "utf8")));
   console.log(`Wrote ${fileURLToPath(target)}`);

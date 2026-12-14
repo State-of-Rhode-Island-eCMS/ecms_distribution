@@ -82,7 +82,7 @@ default:
       component_id: sdc.bayberry.dynamic-section
       inputs:
         width: narrow
-        surface: subtle
+        surface: primary-light
         anchor_id: problem
         cell_align: top
         accent_rule: false

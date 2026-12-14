@@ -3,7 +3,7 @@ name: Icon
 status: stable
 group: Internal
 description: |
-  A line icon on a gold disc. Decorative: it is hidden from screen readers, so
+  A line icon on an accent-colored disc. Decorative: it is hidden from screen readers, so
   never use it as the only label for something.
 # Templates and other components use this one. Editors pick an icon through
 # the component that includes it, such as Icon Card.

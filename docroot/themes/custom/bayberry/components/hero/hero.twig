@@ -11,12 +11,12 @@
  * Slots:
  * - buttons: CTAs.
  *
- * Always the brand surface, so it sets data-surface itself.
+ * Always the primary surface, so it sets data-surface itself.
  */
 #}
 {% set buttons_content %}{% block buttons %}{% endblock %}{% endset %}
 
-<section{{ attributes.addClass('overflow-hidden', 'pt-9', 'lg:pt-14').setAttribute('data-surface', 'brand').setAttribute('data-slot', 'hero') }}>
+<section{{ attributes.addClass('overflow-hidden', 'pt-9', 'lg:pt-14').setAttribute('data-surface', 'primary').setAttribute('data-slot', 'hero') }}>
   <div class="page-width grid gap-7 lg:grid-cols-[1.2fr_0.8fr] lg:items-end" data-slot="container">
     <div class="pb-2 lg:pb-16" data-slot="copy">
       <h1 class="text-h1 text-heading" data-slot="heading">{{ heading }}</h1>

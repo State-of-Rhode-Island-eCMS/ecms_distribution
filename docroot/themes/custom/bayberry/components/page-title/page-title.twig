@@ -11,10 +11,10 @@
  * - lead: a sentence or two under the heading.
  * - date: an ISO date (2027-01-05), shown as "Jan 5, 2027".
  *
- * Always the brand surface, so it sets data-surface itself.
+ * Always the primary surface, so it sets data-surface itself.
  */
 #}
-<header{{ attributes.addClass('pt-10', 'pb-9').setAttribute('data-surface', 'brand').setAttribute('data-slot', 'page-title') }}>
+<header{{ attributes.addClass('pt-10', 'pb-9').setAttribute('data-surface', 'primary').setAttribute('data-slot', 'page-title') }}>
   <div class="page-width" data-slot="container">
     {% if eyebrow|default('') %}
       <p class="text-eyebrow mb-2" data-slot="eyebrow">

@@ -28,7 +28,7 @@ Run these in this directory.
 | `npm run format`       | Formats CSS, JavaScript, YAML and Markdown with Prettier.                  |
 | `npm run format:check` | Fails if anything is unformatted.                                          |
 
-`npm run dev` does not watch `bayberry.tokens.yml` or `src/css/brand/surfaces.css`. After changing either, run `npm run generate`.
+`npm run dev` does not watch `bayberry.tokens.yml` or `src/css/base/surfaces.css`. After changing either, run `npm run generate`. Palettes need no build step.
 
 ## The local Governor site
 
@@ -50,9 +50,10 @@ logo.svg                 the logo, drawn in surface roles (see "The logo" below)
 bayberry.icons.yml       the "bayberry" icon pack for core's Icon API (see "Icons" below)
 assets/icons/            the pack's icons, copied from Lucide by `npm run icons`
 assets/social/           social media marks for the social-links component (see "Social media links" below)
-src/css/brand/           this site's identity: palette, surfaces, fonts
-src/css/base/            the shared system: Tailwind mapping, type, layout, elements
-src/css/generated/       built from the two sources above; not committed
+src/css/palettes/        one file per palette; each site loads only its own (see "Palettes" below)
+src/css/brand/           this site's identity: fonts
+src/css/base/            the shared system: surfaces, system colors, Tailwind mapping, type, layout, elements
+src/css/generated/       built from bayberry.tokens.yml and base/surfaces.css; not committed
 components/<name>/       one folder per component: .component.yml, .twig, optional .js
 templates/               Drupal template overrides; block and menu templates hand off to components
 recipes/                 bayberry_* are reusable; bayberry_governor_* are this site's
@@ -65,12 +66,51 @@ dist/                    built CSS; not committed
 
 Color comes from the surface a component sits on, never from a prop.
 
-- Putting `data-surface="brand"` on an element redefines every color role for everything inside it. The surfaces are `default`, `subtle`, `brand`, `inverse` and `official`.
+- Putting `data-surface="primary"` on an element redefines every color role for everything inside it. The surfaces are `default`, `primary`, `primary-light`, `inverse` and `official`. The names match the section themes of Quahog's Dynamic Section, so Quahog pages map onto them.
 - Components use role utilities such as `bg-surface`, `text-heading` and `border-border`. Tailwind's default palette is removed, so there is no `bg-blue-500`.
-- `src/css/brand/surfaces.css` defines the roles. Each value is written `light-dark(<light>, <dark>)`, so a role cannot have a light value without a dark one. The build expands these into rules that older browsers understand.
-- `npm test` fails if a surface is missing a role, or if a text, control or focus pair falls below WCAG 2.1 AA in either scheme.
+- `src/css/base/surfaces.css` defines the roles, the same on every site. Each value is written `light-dark(<light>, <dark>)`, so a role cannot have a light value without a dark one. The build expands these into rules that older browsers understand.
+- Each role points at a primitive, such as `--bb-primary-600`. The site's palette gives the primitives their values (see "Palettes" below).
+- `npm test` fails if a surface is missing a role, or if a text, control or focus pair falls below WCAG 2.1 AA in either scheme with any palette.
 
 With no class on `<html>` the page follows the operating system's color scheme. The User Settings menu forces one with `html.light` or `html.dark`.
+
+## Palettes
+
+Bayberry is one design system. Each agency gets its own palette, not its own look.
+
+A palette is a file in `src/css/palettes/` that gives the color primitives their values. It holds nothing else: no roles, no rules for a surface. The shared stylesheet doesn't include any palette. `PaletteHooks::libraryInfoAlter()` adds the site's palette to the `bayberry/global` library, so the page and the Canvas previews both load it, and a site downloads only its own.
+
+| Palette     | Used by                                       |
+| ----------- | --------------------------------------------- |
+| `evergreen` | New sites, until they get their own. Default. |
+| `governor`  | The Office of the Governor.                   |
+
+**Choosing one.** The `bayberry.settings:palette` setting names the palette. Drupal_Admin changes it at Appearance → Bayberry → Colors; a site recipe sets it with a config action, as `bayberry_governor_site` does. A setting that names no palette falls back to `evergreen`. The theme caches library definitions, and only the settings form clears them, so after changing the setting any other way (a recipe, `drush cset`, a config import) run `drush cr`.
+
+**The primitives.** Every palette defines exactly these, as hex values. The steps are lightness: 100 is near white, 950 near black.
+
+| Primitive                    | What it's for                                                                                                             |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `primary-600`, `primary-700` | The brand color: headings, links and buttons on light surfaces, and the primary surface (600 in light mode, 700 in dark). |
+| `primary-300`                | Headings, links and buttons on dark surfaces.                                                                             |
+| `primary-400`                | Borders on the primary surface.                                                                                           |
+| `secondary-500`, `-200`      | The footer's button, and its hover.                                                                                       |
+| `accent`                     | Card rules, icon discs, the hero underline and the focus halo.                                                            |
+| `ink-900`                    | Text on light surfaces, and the dark-mode page.                                                                           |
+| `ink-950`, `ink-800`         | The darker footer and fields in dark mode, and the primary-light surface in dark mode.                                    |
+| `ink-600`                    | Borders in dark mode and on the inverse surfaces.                                                                         |
+| `neutral-100` to `-400`      | The primary-light surface (100), borders (200, 300) and strong borders in dark mode (400).                                |
+| `neutral-600`                | Muted text, strong borders and field borders in light mode.                                                               |
+
+White, the status colors (open, closed, error) and the tag color are in `src/css/base/colors.css`. They mean the same thing on every site, so a palette can't change them. Choose a palette's colors so that they work with them: `npm test` checks every pair.
+
+**Adding a palette.**
+
+1. Copy `src/css/palettes/evergreen.css` to `src/css/palettes/<name>.css`. The name is lowercase letters, digits and underscores, starting with a letter.
+2. Set every primitive. Keep each step at about the same lightness as in the other palettes; the roles assume it.
+3. Run `npm test`. It fails if a primitive is missing or extra, or if any text, control or focus pair falls below WCAG 2.1 AA on any surface in either scheme. A failure names the pair, its ratio and the minimum.
+4. Check it in a browser: set the palette at Appearance → Bayberry, then look at the home page in light and dark mode.
+5. Set it from the site's recipe (`bayberry.settings: simpleConfigUpdate: palette: <name>`).
 
 ## Type
 
@@ -154,7 +194,7 @@ The list hands off to components hidden from editors, as the blocks above do:
 
 `bayberry_governor_content` holds the site's starting Canvas pages, built to match the prototype with no content entry. Each one is a page in its own right, and editors change it in Canvas like any other.
 
-- **Home** (`/home`, the front page): the Hero, with the Governor's photo and two buttons, then two Dynamic Sections of three Icon Cards each ("How can we help you?" and "Get involved", on the subtle surface).
+- **Home** (`/home`, the front page): the Hero, with the Governor's photo and two buttons, then two Dynamic Sections of three Icon Cards each ("How can we help you?", then "Get involved" on the primary-light surface).
 - **About** (`/about`): a Page Title, then a two-column Dynamic Section with two photos beside the Governor's letter and her Signature. The letter is the prototype's draft, written for the Governor and her communications team to review.
 - **How Can We Help You** (`/how-can-we-help`): three Icon Cards, then a "Call us" box with the Office hours block (`#problem`), then "Find state services" (`#find-help`): an Accordion of ten agencies, each listing its links.
 - **Invite the Governor** (`/how-can-we-help/invite-the-governor`): the event request form and a "Questions?" box.
@@ -261,7 +301,7 @@ The exporter leaves out a node's created time, so every imported item would get 
 
 ## Design tokens and the core patch
 
-`bayberry.tokens.yml` holds the tokens the core API can type today: font families, weights, dimensions and numbers. A token's path is its CSS variable, so `bayberry.font.display` is `--bayberry-font-display`. The API has no color type yet, which is why colors live in `src/css/brand/`.
+`bayberry.tokens.yml` holds the tokens the core API can type today: font families, weights, dimensions and numbers. A token's path is its CSS variable, so `bayberry.font.display` is `--bayberry-font-display`. The API has no color type yet, which is why colors live in the palettes and `src/css/base/surfaces.css`.
 
 The build writes every token's default into the stylesheet, so the theme renders the same with or without the patch. With the patch, a site can override a token through a `design_token` config entity, and `src/Hook/BayberryHooks.php` attaches the overrides to the page:
 

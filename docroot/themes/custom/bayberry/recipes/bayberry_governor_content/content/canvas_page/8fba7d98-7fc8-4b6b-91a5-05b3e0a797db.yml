@@ -107,7 +107,7 @@ default:
       component_id: sdc.bayberry.dynamic-section
       inputs:
         width: default
-        surface: subtle
+        surface: primary-light
         cell_align: top
         accent_rule: false
         column_count: 3

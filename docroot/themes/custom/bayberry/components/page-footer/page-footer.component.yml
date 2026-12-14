@@ -3,7 +3,7 @@ name: Page Footer
 status: stable
 group: Layout
 description: |
-  The navy band at the bottom of every page: four columns, then a line for
+  The dark band at the bottom of every page: four columns, then a line for
   legal links. The columns stack on small screens, sit two by two on medium
   ones and side by side from the xl breakpoint. Place it once, in the page
   template.

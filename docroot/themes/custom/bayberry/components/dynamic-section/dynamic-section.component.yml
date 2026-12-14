@@ -21,15 +21,15 @@ props:
       enum:
         - inherit
         - default
-        - subtle
-        - brand
+        - primary
+        - primary-light
         - inverse
       meta:enum:
         inherit: Inherit
-        default: Default (white)
-        subtle: Subtle (lavender)
-        brand: Brand (blue)
-        inverse: Inverse (navy)
+        default: Default (page background)
+        primary: Primary
+        primary-light: Primary — light
+        inverse: Inverse (dark)
       examples:
         - inherit
     column_count:
@@ -87,7 +87,7 @@ props:
         - top
     accent_rule:
       type: boolean
-      title: Gold top rule
+      title: Accent top rule
       examples:
         - false
     anchor_id:
