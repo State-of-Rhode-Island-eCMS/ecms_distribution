@@ -1,0 +1,31 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.media.media_library
+    - field.field.media.fillout.field_media_fillout_id
+    - image.style.medium
+    - media.type.fillout
+  module:
+    - image
+id: media.fillout.media_library
+targetEntityType: media
+bundle: fillout
+mode: media_library
+content:
+  thumbnail:
+    type: image
+    label: hidden
+    settings:
+      image_style: medium
+      image_link: ''
+      image_loading:
+        attribute: lazy
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  created: true
+  field_media_fillout_id: true
+  name: true
+  uid: true
