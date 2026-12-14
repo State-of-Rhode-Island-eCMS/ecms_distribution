@@ -57,7 +57,9 @@ components/<name>/       one folder per component: .component.yml, .twig, option
 templates/               Drupal template overrides; block and menu templates hand off to components
 recipes/                 bayberry_* are reusable; bayberry_governor_* are this site's
 scripts/                 the generators and the icon copier
-tests/                   Node tests
+src/Hook/                hook classes: design tokens, page, menu, office hours, news, GTranslate
+src/OfficeHours.php      converts Office Hours values for the office-hours component
+tests/                   Node tests; PHP unit and kernel tests in tests/src/
 dist/                    built CSS; not committed
 ```
 
@@ -109,7 +111,7 @@ The page template places Drupal's own blocks for the site branding and the menus
 
 A menu block with "Display title" on shows its label as a heading that names the `<nav>`, as "Related sites" does in the footer. With it off, the label names the `<nav>` through `aria-label`, so name the main menu block "Main".
 
-The GTranslate block comes from the `ecms_gtranslate` recipe in Project Browser. Place it in the Page Header's Tools slot. It shows a select of greetings, one for each language in the GTranslate settings. `src/Hook/BayberryHooks.php` passes those languages to the `language-select` component. `language-select.js` calls GTranslate's own script to translate the page.
+The GTranslate block comes from the `ecms_gtranslate` recipe in Project Browser. Place it in the Page Header's Tools slot. It shows a select of greetings, one for each language in the GTranslate settings. `src/Hook/GtranslateHooks.php` passes those languages to the `language-select` component. `language-select.js` calls GTranslate's own script to translate the page.
 
 Below the xl breakpoint the Page Header's Menu button opens a full-screen menu. The header itself grows to fill the screen: the branding and the button (now "Close") stay at the top, with the navigation, the Menu footer slot and the Tools slot under them. In the Governor page template the Menu footer holds the phone number and Office Hours. `page-header.js` toggles the button's `aria-expanded` and makes the rest of the page inert while the menu is open, as a modal dialog would; `src/css/base/elements.css` lays the menu out from `aria-expanded` and locks the page's scrolling. Escape, a click on a menu link, or widening the window past xl closes it. Without JavaScript the button and the Menu footer are hidden, and the navigation is always shown.
 
@@ -125,7 +127,7 @@ The band is shorter than the others, as in the mockup. Four design token overrid
 
 The Office hours block comes from `bayberry_office_hours`. Its hours field is the [Office Hours](https://www.drupal.org/project/office_hours) module's. Site Admin edits the weekly hours and adds exception days, such as holidays, at Content → Blocks; an exception day without times means closed all day. The block has a fixed UUID, because Canvas names its component after it (`block.block_content.<uuid>`) and the page template refers to that name.
 
-The module's own display is not used. `src/Hook/BayberryHooks.php` turns the field into data for the `office-hours` component, and `office-hours.js` works out in the browser whether the office is open, in the site's time zone. Pages can stay cached all day that way. Without JavaScript the component shows the weekly hours ("Open Monday to Friday, 8am to 5pm"). `tests/office-hours.test.mjs` runs the script against a fixed clock.
+The module's own display is not used. `src/Hook/OfficeHoursHooks.php` turns the field into data for the `office-hours` component, and `office-hours.js` works out in the browser whether the office is open, in the site's time zone. Pages can stay cached all day that way. Without JavaScript the component shows the weekly hours ("Open Monday to Friday, 8am to 5pm"). `tests/office-hours.test.mjs` runs the script against a fixed clock.
 
 ### News
 
@@ -146,9 +148,9 @@ The list hands off to components hidden from editors, as the blocks above do:
 | The filter     | `templates/views/views-exposed-form--news.html.twig`     | the label, select and button in a row              |
 | Any full pager | `templates/navigation/pager.html.twig`                   | numbered links, 44px square, `aria-current` marked |
 
-- The teaser display (Manage display → Teaser) shows no fields on purpose. `BayberryHooks::preprocessNode()` reads the fields for `news-teaser` and adds the type term's cache tags, so renaming a type updates every cached teaser.
+- The teaser display (Manage display → Teaser) shows no fields on purpose. `NewsHooks::preprocessNode()` reads the fields for `news-teaser` and adds the type term's cache tags, so renaming a type updates every cached teaser.
 - Drupal renders the filter's label, select and button, so their styles are in `src/css/base/elements.css`, scoped to the News List. The theme has no site-wide form styles yet.
-- `BayberryHooks::formViewsExposedFormAlter()` labels the dropdown's empty choice "All types" in place of Views' "- Any -". It also adds the `taxonomy_term_list:news_type` cache tag, which core's term filter leaves out, so cached News lists drop when a type is added or renamed.
+- `NewsHooks::formViewsExposedFormAlter()` labels the dropdown's empty choice "All types" in place of Views' "- Any -". It also adds the `taxonomy_term_list:news_type` cache tag, which core's term filter leaves out, so cached News lists drop when a type is added or renamed.
 
 ### The Governor's pages
 
@@ -162,9 +164,9 @@ The list hands off to components hidden from editors, as the blocks above do:
 - **Get Involved** (`/get-involved`) and its three pages, **Share an idea**, **Be part of the team** and **Join a board or commission** (`/get-involved/share-an-idea`, `/join-the-team`, `/boards-and-commissions`). Each of the three holds its form.
 - **Page not found** (`/page-not-found`): the 404 page, with links to Home and How can we help you.
 
-The recipe sets `/home` as the front page and `/page-not-found` as the 404 page by alias, since a page's ID differs from site to site. `BayberryHooks::preprocessHtml()` drops "Home" from the front page's browser tab, so it reads "Governor Helena Foulkes".
+The recipe sets `/home` as the front page and `/page-not-found` as the 404 page by alias, since a page's ID differs from site to site. `PageHooks::preprocessHtml()` drops "Home" from the front page's browser tab, so it reads "Governor Helena Foulkes".
 
-The main menu underlines the link for the current page, and for the section a page sits in: on Share an idea, "Get Involved". Drupal marks a link to the current page with `aria-current="page"`. Pages below a section aren't in the menu, so `BayberryHooks::preprocessMenu()` matches the section by path, and the link gets `aria-current="true"`. A page joins a section by its path, as `/get-involved/share-an-idea` does.
+The main menu underlines the link for the current page, and for the section a page sits in: on Share an idea, "Get Involved". Drupal marks a link to the current page with `aria-current="page"`. Pages below a section aren't in the menu, so `MenuHooks::preprocessMenu()` matches the section by path, and the link gets `aria-current="true"`. A page joins a section by its path, as `/get-involved/share-an-idea` does.
 
 The photos come from the prototype, which is public.
 
@@ -263,7 +265,7 @@ The exporter leaves out a node's created time, so every imported item would get 
 
 `bayberry.tokens.yml` holds the tokens the core API can type today: font families, weights, dimensions and numbers. A token's path is its CSS variable, so `bayberry.font.display` is `--bayberry-font-display`. The API has no color type yet, which is why colors live in `src/css/brand/`.
 
-The build writes every token's default into the stylesheet, so the theme renders the same with or without the patch. With the patch, a site can override a token through a `design_token` config entity, and `src/Hook/BayberryHooks.php` attaches the overrides to the page:
+The build writes every token's default into the stylesheet, so the theme renders the same with or without the patch. With the patch, a site can override a token through a `design_token` config entity, and `src/Hook/DesignTokenHooks.php` attaches the overrides to the page:
 
 ```yaml
 # config: core.design_token.bayberry_weight_heavy
@@ -286,4 +288,5 @@ Remove the patch when the distribution moves to core 11.5, which includes the AP
 
 - Build job, after the existing gulp steps: Node from this directory's `.nvmrc`, then `npm ci && npm run build` here. `dist/` must be in the deployed artifact; `node_modules/` must not.
 - Test job: `npm ci && npm test && npm run format:check` here.
+- PHP tests: the `unit` and `kernel` suites in the root `phpunit.xml` include `tests/src/`. `composer test:php` runs every suite in the Test Drupal job, which has a MySQL service for the kernel tests. Locally: `ddev exec 'SIMPLETEST_DB="mysql://root:root@db/kt?module=mysql57" vendor/bin/phpunit --testsuite unit,kernel'`, after creating the `kt` database.
 - Composer skips a patch that fails to apply without failing the build. Add a step that fails if `docroot/core/lib/Drupal/Core/Theme/Entity/DesignToken.php` is missing.

@@ -18,6 +18,9 @@ $ lando phpunit
 PHPUnit is configured to look for tests in the following locations:
 
 * `docroot/modules/custom/*/tests/src/Unit`
+* `docroot/themes/custom/*/tests/src/Unit`
+* `docroot/modules/custom/*/tests/src/Kernel` and `docroot/themes/custom/*/tests/src/Kernel`
+  (the `kernel` suite; set `SIMPLETEST_DB`)
 
 Test classes must be suffixed with `Test.php`, e.g. `RouteSubscriberTest.php`.
 
