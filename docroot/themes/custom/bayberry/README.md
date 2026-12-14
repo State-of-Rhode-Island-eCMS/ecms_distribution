@@ -131,7 +131,13 @@ Use the type utilities in `src/css/base/typography.css` (`text-h1`, `text-title`
 4. Put `data-slot="<name>"` on the root and on each part. Tests, scripts and parents find parts by it.
 5. Variants describe a role (`primary`, `outline`), never a color. Only components that are a band or box of their own set `data-surface`.
 6. Read optional props with `|default()`. Canvas leaves an empty optional prop undefined.
-7. Never write `hidden md:block` or `invisible md:visible`. Drupal core has its own `.hidden` and `.invisible` rules outside any cascade layer, and they beat every Tailwind utility, so the element stays hidden. Write the opposite: `max-md:hidden`. For an open or closed state, match the element's own `[open]` in CSS, as the accordion rules in `src/css/base/elements.css` do. `group-open` also matches a closed element inside an open one.
+7. Never write `hidden md:block` or `invisible md:visible`. Drupal core has its own `.hidden` and `.invisible` rules outside any cascade layer, and they beat every Tailwind utility, so the element stays hidden. Write the opposite: `max-md:hidden`.
+8. Brackets are fine for layout values, such as `lg:grid-cols-[1fr_1.2fr]`, and for state variants, such as `group-data-[state=open]/hours:`, `has-[[aria-expanded=true]]:` and `aria-[current=page]:`. Style a new state with a variant in the component's Twig, not with a rule in `src/css/base/elements.css`. When an element can sit inside another of its kind, name the exact relation, as the Accordion Item's markers do with `[details[open]>summary>&]:hidden`; `group-open` would also match a closed row inside an open one. Brackets are refused where they would step outside the system:
+   - a color that isn't a role: `bg-[#fff]`, `bg-[var(--x)]`, `[color:red]`;
+   - type: `text-[1.3rem]`, `font-[…]`, `leading-[…]`. These sizes would ignore the visitor's User Settings;
+   - a breakpoint: `min-[800px]:`. Use the breakpoints in `src/css/base/theme.css`.
+
+   `tests/components.test.mjs` checks this in components and templates.
 
 `components/dynamic-section/` is the worked example.
 
