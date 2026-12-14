@@ -4,12 +4,18 @@
  * Language Select: greetings that translate the page with GTranslate.
  *
  * Props:
- * - label: the select's name for screen readers. Defaults to "Translate this
- *   page".
+ * - label: the visible name, beside a globe. Defaults to "Select Language",
+ *   as in the ecms theme.
  * - default_language: the pages' own language. Defaults to "en".
  * - languages: the GTranslate codes to offer.
  *
  * Slots: widget.
+ *
+ * It sits in the Official Bar. The globe and label are what shows. The select
+ * lies over them, transparent, so a click or tap opens the browser's own list
+ * and the keyboard works as on any select. src/css/base/elements.css draws the
+ * focus ring on the face. Below the md breakpoint only the globe shows; screen
+ * readers still hear the label.
  *
  * Each option shows a greeting in its own language, and its title gives the
  * language's name. The hash below sets the order. An offered code that is not
@@ -38,8 +44,14 @@
 {% set offered = languages|default([]) %}
 {% set select_id = 'language-select'|clean_unique_id %}
 <div{{ attributes.addClass('group', 'relative', 'flex-none').setAttribute('data-slot', 'language-select').setAttribute('data-default-language', default_language|default('en')) }}>
-  <label for="{{ select_id }}" class="sr-only">{{ label|default('Translate this page'|t) }}</label>
-  <select id="{{ select_id }}" class="notranslate text-label bg-surface text-on-surface ring-on-surface hover:bg-on-surface hover:text-surface min-h-11 cursor-pointer appearance-none py-2 ps-2.5 pe-6.5 normal-case ring-2 ring-inset" translate="no" data-slot="select">
+  <label for="{{ select_id }}" class="text-small text-link group-hover:text-link-hover flex min-h-11 items-center gap-1.5 underline underline-offset-2" data-slot="face">
+    <span class="text-accent flex-none *:size-5" aria-hidden="true" data-slot="icon">
+      {#- Lucide's globe. It is not in the icon pack, which editors pick from. -#}
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></g></svg>
+    </span>
+    <span class="max-md:sr-only" data-slot="label">{{ label|default('Select Language'|t) }}</span>
+  </label>
+  <select id="{{ select_id }}" class="notranslate absolute inset-0 size-full cursor-pointer appearance-none opacity-0" translate="no" data-slot="select">
     {%- for code, option in greetings|filter((option, code) => code in offered) %}
       <option value="{{ code }}" lang="{{ code }}" title="{{ option.name }}">{{ option.greeting }}</option>
     {%- endfor %}
@@ -47,9 +59,5 @@
       <option value="{{ code }}" lang="{{ code }}">{{ code }}</option>
     {%- endfor %}
   </select>
-  <span class="text-on-surface group-hover:text-surface pointer-events-none absolute inset-y-0 end-1.5 flex items-center *:size-4" aria-hidden="true" data-slot="chevron">
-    {#- Lucide's chevron-down. It is not in the icon pack, which editors pick from. -#}
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </span>
   <div hidden data-slot="widget">{% block widget %}{{ widget }}{% endblock %}</div>
 </div>

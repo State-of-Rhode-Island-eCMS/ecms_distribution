@@ -1,0 +1,17 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: User Settings
+status: stable
+group: Internal
+description: |
+  The Settings button and its panel: color scheme, font size, line spacing and
+  word spacing. The choices are kept in cookies shared across .ri.gov, so they
+  carry between state sites.
+# Rendered by the official-bar component.
+noUi: true
+props:
+  type: object
+  properties: {}
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once
