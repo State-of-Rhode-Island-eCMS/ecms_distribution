@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "75ba5bc7e23bf8dd5f3f033aabf38a9b",
+    "content-hash": "25bbaacee4ec32cf48a019fc76a5f308",
     "packages": [
         {
             "name": "acquia/http-hmac-php",
@@ -17942,6 +17942,47 @@
                 "GPL-2.0-or-later"
             ],
             "description": "Drupal Canvas page building for eCMS sites.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "rhodeislandecms/ecms_fillout_media",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_fillout_media",
+                "reference": "a612e2a9ee95c6a6a16cf3b277f9f798dd3d816a"
+            },
+            "require": {
+                "drupal/core": "^11.4"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "A Fillout form media type that editors place on pages.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "rhodeislandecms/ecms_gtranslate",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_gtranslate",
+                "reference": "4951eb63d392574de6f9fdb34d09f46298007e28"
+            },
+            "require": {
+                "drupal/core": "^11.4",
+                "drupal/gtranslate": "^3.0"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "A GTranslate language select for eCMS sites.",
             "transport-options": {
                 "relative": true
             }

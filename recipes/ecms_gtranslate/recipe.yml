@@ -1,0 +1,29 @@
+name: 'eCMS GTranslate'
+description: 'Adds the GTranslate block, which translates pages. Editors place it in the Page Header Tools slot in Canvas.'
+type: 'Language'
+install:
+  - gtranslate
+# The settings match the Quahog profile recipe (ecms_base/recipes/ecms_gtranslate).
+# The "lang_names" widget script defines window.doGTranslate(), which the
+# Bayberry language select calls. Canvas creates and enables the GTranslate
+# block component on its own, so no component action is needed here.
+config:
+  strict: false
+  actions:
+    gtranslate.settings:
+      simpleConfigUpdate:
+        enable_cdn: false
+        widget_look: 'lang_names'
+        languages:
+          en: en
+          ar: ar
+          zh-CN: zh-CN
+          zh-TW: zh-TW
+          fr: fr
+          it: it
+          pl: pl
+          pt-pt: pt-pt
+          es: es
+          vi: vi
+          ht: ht
+          km: km

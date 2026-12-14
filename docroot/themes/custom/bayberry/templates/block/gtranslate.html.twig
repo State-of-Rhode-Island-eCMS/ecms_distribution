@@ -1,0 +1,20 @@
+{#
+/**
+ * @file
+ * The GTranslate block's content, rendered by the Language Select component.
+ *
+ * Available variables:
+ * - widget: GTranslate's widget markup and script.
+ * - default_language: the pages' own language, from gtranslate.settings.
+ * - enabled_languages: the language codes GTranslate offers.
+ *
+ * All three come from BayberryHooks::preprocessGtranslate().
+ *
+ * @see components/language-select
+ */
+#}
+{% include 'bayberry:language-select' with {
+  default_language: default_language,
+  languages: enabled_languages,
+  widget: widget,
+} only %}

@@ -103,8 +103,11 @@ The page template places Drupal's own blocks for the site branding and the menus
 | Main navigation | `templates/navigation/menu--main.html.twig`              | `main-navigation`                    |
 | Footer          | `templates/navigation/menu--footer.html.twig`            | a plain list of links                |
 | Office hours    | `templates/field/field--office-hours.html.twig`          | `office-hours`                       |
+| GTranslate      | `templates/block/gtranslate.html.twig`                   | `language-select`                    |
 
 A menu block with "Display title" on shows its label as a heading that names the `<nav>`, as "Related sites" does in the footer. With it off, the label names the `<nav>` through `aria-label`, so name the main menu block "Main".
+
+The GTranslate block comes from the `ecms_gtranslate` recipe in Project Browser. Place it in the Page Header's Tools slot. It shows a select of greetings, one for each language in the GTranslate settings. `src/Hook/BayberryHooks.php` passes those languages to the `language-select` component. `language-select.js` calls GTranslate's own script to translate the page.
 
 The Page Header's Menu button opens the navigation below the xl breakpoint. `page-header.js` toggles the button's `aria-expanded`, and `src/css/base/elements.css` shows or hides the navigation from it. Without JavaScript the button is hidden and the navigation is always shown.
 
