@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\bayberry\Hook;
+
+use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\Core\Path\PathMatcherInterface;
+
+/**
+ * Sets page-level variables.
+ */
+class PageHooks {
+
+  public function __construct(
+    protected readonly PathMatcherInterface $pathMatcher,
+    protected readonly ConfigFactoryInterface $configFactory,
+  ) {}
+
+  /**
+   * Implements hook_preprocess_HOOK() for html templates.
+   *
+   * The front page's browser tab shows the site name alone, as in "Governor
+   * Helena Foulkes", not "Home | Governor Helena Foulkes". The title is
+   * replaced whole: Metatag, when installed, puts its whole title in a single
+   * key, so removing only the page title's key would leave the tab blank.
+   */
+  #[Hook('preprocess_html')]
+  public function preprocessHtml(array &$variables): void {
+    if ($this->pathMatcher->isFrontPage()) {
+      $variables['head_title'] = ['name' => $this->configFactory->get('system.site')->get('name')];
+    }
+  }
+
+}

@@ -23,6 +23,12 @@
   <testsuites>
     <testsuite name="unit">
       <directory>./docroot/modules/custom/*/tests/src/Unit</directory>
+      <directory>./docroot/themes/custom/*/tests/src/Unit</directory>
+    </testsuite>
+    <!-- Kernel tests need SIMPLETEST_DB. -->
+    <testsuite name="kernel">
+      <directory>./docroot/modules/custom/*/tests/src/Kernel</directory>
+      <directory>./docroot/themes/custom/*/tests/src/Kernel</directory>
     </testsuite>
     <testsuite name="deployment">
       <directory>./deployment-scripts/tests</directory>

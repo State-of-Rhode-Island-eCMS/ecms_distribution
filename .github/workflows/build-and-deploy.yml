@@ -24,6 +24,17 @@ jobs:
   test:
     name: Test Drupal
     runs-on: ubuntu-latest
+    # Kernel tests need a database. They use prefixed tables in this one.
+    services:
+      database:
+        image: mysql:5.7
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: drupal
+          MYSQL_USER: drupal
+          MYSQL_PASSWORD: drupal
+        ports:
+          - 3306:3306
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -55,8 +66,10 @@ jobs:
       - name: Install Node dependencies
         run: npm ci --no-fund --no-progress
 
-      # Comment out PHPUnit testing suite until D10 compatibility is sorted out
+      # The mysql57 module is the driver for MySQL 5.7.
       - name: Run PHPUnit tests
+        env:
+          SIMPLETEST_DB: mysql://drupal:drupal@127.0.0.1:3306/drupal?module=mysql57
         run: composer test:php
 
       - name: Run PHPCS tests
