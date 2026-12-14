@@ -3,8 +3,9 @@ name: Form Container
 status: stable
 group: Forms
 description: |
-  A bordered white box for a form. Place the form inside it.
+  A bordered white box for a form, with a heading or text above it if needed.
+  Also suits a short box of contact details, such as "Call us".
 slots:
   form:
     title: Form
-    description: The form to show.
+    description: The form, and any heading or text that goes with it.

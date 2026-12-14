@@ -147,12 +147,17 @@ The list hands off to components hidden from editors, as the blocks above do:
 
 - **Home** (`/home`, the front page): the Hero, with the Governor's photo and two buttons, then two Dynamic Sections of three Icon Cards each ("How can we help you?" and "Get involved", on the subtle surface).
 - **About** (`/about`): a Page Title, then a two-column Dynamic Section with two photos beside the Governor's letter and her Signature. The letter is the prototype's draft, written for the Governor and her communications team to review.
+- **How Can We Help You** (`/how-can-we-help`): three Icon Cards, then a "Call us" box with the Office hours block (`#problem`), then "Find state services" (`#find-help`): an Accordion of ten agencies, each listing its links.
+- **Invite the Governor** (`/how-can-we-help/invite-the-governor`): the event request form and a "Questions?" box.
 - **News** (`/news`): see "News" above.
+- **Get Involved** (`/get-involved`) and its three pages, **Share an idea**, **Be part of the team** and **Join a board or commission** (`/get-involved/share-an-idea`, `/join-the-team`, `/boards-and-commissions`). Each of the three holds its form.
 - **Page not found** (`/page-not-found`): the 404 page, with links to Home and How can we help you.
 
 The recipe sets `/home` as the front page and `/page-not-found` as the 404 page by alias, since a page's ID differs from site to site. `BayberryHooks::preprocessHtml()` drops "Home" from the front page's browser tab, so it reads "Governor Helena Foulkes".
 
-The photos come from the prototype, which is public. Links to pages that don't exist yet, such as `/how-can-we-help#problem`, are already in place.
+The photos come from the prototype, which is public.
+
+Each form is a Form Container holding a heading and the Fillout form block, which points at a Fillout form media item in `content/media`. The prototype's "Have a problem" form, under "Call us", is not built: it has no Fillout form yet.
 
 The Signature component writes a name in the script face (Allura, `text-signature`), with an optional title under it. Screen readers hear "Signed, Helena Foulkes".
 
