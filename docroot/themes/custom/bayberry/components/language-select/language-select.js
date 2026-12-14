@@ -32,10 +32,15 @@
         }
         const source = root.dataset.defaultLanguage || "en";
 
-        select.value = currentLanguage() || source;
-        if (!select.value) {
-          select.value = source;
-        }
+        // Shows the language the page is in. A cookie code that is not an
+        // option leaves the select empty, so fall back to the site's language.
+        const showCurrent = () => {
+          select.value = currentLanguage() || source;
+          if (!select.value) {
+            select.value = source;
+          }
+        };
+        showCurrent();
 
         // GTranslate loads Google's library when the pointer or focus enters
         // its own widget. That widget is hidden, so pass the select's events
@@ -51,7 +56,9 @@
         // GTranslate's script loads after the page. A choice made before it
         // is ready waits for it, then translates to the select's value at
         // that time. The script's wake-up listener only exists once it has
-        // run, so wake it again just before translating.
+        // run, so wake it again just before translating. If the script never
+        // loads, the select goes back to the page's language, so the same
+        // choice fires "change" again when tried later.
         let pending = null;
         const translate = (tries = 0) => {
           if (typeof window.doGTranslate === "function") {
@@ -62,6 +69,7 @@
             pending = setTimeout(() => translate(tries + 1), WAIT_MS);
           } else {
             pending = null;
+            showCurrent();
           }
         };
 
