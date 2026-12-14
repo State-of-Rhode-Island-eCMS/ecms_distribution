@@ -190,8 +190,11 @@
   }
 
   /*
-   * Above the page, and when open, above the sticky help link (z-30). Set here,
-   * not with a z-* utility, which would win over the open state.
+   * Above the page. When open, also above the sticky help link (z-30) and
+   * Drupal's admin toolbars (Toolbar's bar is up to 1250 on narrow screens,
+   * Navigation's control bar 499), which would cover the Close button; they
+   * are inert while the menu is open. Set here, not with a z-* utility, which
+   * would win over the open state.
    */
   [data-slot="page-header"] {
     z-index: 20;
@@ -199,7 +202,7 @@
 
   [data-slot="page-header"]:has([data-slot="menu-button"][aria-expanded="true"]) {
     @variant max-xl {
-      z-index: 40;
+      z-index: 1300;
     }
   }
 

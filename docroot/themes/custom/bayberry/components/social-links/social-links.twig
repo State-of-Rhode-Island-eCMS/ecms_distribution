@@ -29,7 +29,13 @@
 {% if items|default([]) is not empty %}
   <ul{{ attributes.setAttribute('data-slot', 'social-links') }}>
     {% for item in items %}
-      {%- set host = (item.url.toString()|lower|split('/'))[2]|default('')|split(':')|first -%}
+      {#- Only an absolute address has a host. Cut it at the path, query,
+          fragment or port: https://youtube.com?sub_confirmation=1 is YouTube. -#}
+      {%- set href = item.url.toString()|lower -%}
+      {%- set host = '' -%}
+      {%- if href starts with 'https://' or href starts with 'http://' or href starts with '//' -%}
+        {%- set host = href|split('//', 2)|last|split('/')|first|split('?')|first|split('#')|first|split(':')|first -%}
+      {%- endif -%}
       {%- set mark = 'website' -%}
       {%- for domain, network in networks -%}
         {%- if host == domain or host ends with '.' ~ domain -%}
