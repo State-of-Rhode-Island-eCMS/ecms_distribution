@@ -57,5 +57,13 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --no-interaction --no-progress
 
+      # Kernel tests use the MySQL service with prefixed tables, before the
+      # site test installs into the same database. The mysql57 module is the
+      # driver for MySQL 5.7.
+      - name: Run PHPUnit unit and kernel tests
+        env:
+          SIMPLETEST_DB: mysql://drupal:drupal@127.0.0.1:3306/drupal?module=mysql57
+        run: vendor/bin/phpunit --testsuite unit,kernel --no-coverage
+
       - name: Test a new Bayberry site
         run: scripts/ci/test-bayberry-site.sh
