@@ -4,7 +4,8 @@
 #
 #   1. Install the site and run the Site Factory hook.
 #   2. Check that Project Browser lists only the eCMS recipes.
-#   3. Apply ecms_canvas_editing and ecms_sso through Project Browser.
+#   3. Apply ecms_canvas_editing, ecms_fillout_media and ecms_sso through
+#      Project Browser.
 #
 # Run it from the project root. It reinstalls the site and drops all its
 # tables. Outside CI, pass --yes to confirm:
@@ -106,7 +107,7 @@ assert_eq "h2" \
   "the heading falls back to h2 for an unknown level"
 
 echo "# Project Browser catalog"
-assert_eq "ecms_canvas_editing,ecms_sso" "$(catalog)" "Project Browser lists only the eCMS recipes"
+assert_eq "ecms_canvas_editing,ecms_fillout_media,ecms_sso" "$(catalog)" "Project Browser lists only the eCMS recipes"
 
 echo "# Apply Canvas from Project Browser"
 assert_eq "applied" "$(activate ecms_canvas_editing)" "ecms_canvas_editing applied"
@@ -121,6 +122,15 @@ assert_eq "1" \
 assert_eq '["image"]' \
   "$("${drush[@]}" php:eval 'echo json_encode(\Drupal::service("entity_field.manager")->getBaseFieldDefinitions("canvas_page")["image"]->getSetting("handler_settings")["target_bundles"]);')" \
   "the Canvas page image field allows the image media type"
+
+echo "# Apply Fillout forms from Project Browser"
+assert_eq "applied" "$(activate ecms_fillout_media)" "ecms_fillout_media applied"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval 'echo (int) (\Drupal\media\Entity\MediaType::load("fillout")?->getSource()->getPluginId() === "fillout");')" \
+  "the fillout media type uses the Fillout source"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval '$c = \Drupal::entityTypeManager()->getStorage("component")->load("block.ecms_fillout_form"); echo (int) ($c && $c->status());')" \
+  "Canvas has the Fillout form block component, enabled"
 
 echo "# Apply SSO from Project Browser"
 assert_eq "applied" "$(activate ecms_sso)" "ecms_sso applied"
@@ -144,10 +154,14 @@ echo "# Recipes apply again without errors"
 "${drush[@]}" recipe ../site-recipes/bayberry_site
 pass "bayberry_site applies again"
 
-echo "# Reinstall and apply SSO before Canvas"
+echo "# Reinstall and apply SSO and Fillout forms before Canvas"
 install_site
 assert_eq "applied" "$(activate ecms_sso)" "ecms_sso applied first"
-assert_eq "applied" "$(activate ecms_canvas_editing)" "ecms_canvas_editing applied second"
+assert_eq "applied" "$(activate ecms_fillout_media)" "ecms_fillout_media applied second"
+assert_eq "applied" "$(activate ecms_canvas_editing)" "ecms_canvas_editing applied third"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval '$c = \Drupal::entityTypeManager()->getStorage("component")->load("block.ecms_fillout_form"); echo (int) ($c && $c->status());')" \
+  "Canvas finds the Fillout form block when it is applied later"
 assert_eq "1" "$(module_enabled canvas)" "canvas is enabled"
 assert_eq "1" "$(module_enabled openid_connect)" "openid_connect is enabled"
 

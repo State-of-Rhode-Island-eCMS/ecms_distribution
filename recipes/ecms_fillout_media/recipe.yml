@@ -1,0 +1,55 @@
+name: 'eCMS Fillout forms'
+description: 'Adds a Fillout form media type. Editors add a form once, then place it on pages with the Fillout form block.'
+type: 'Media type'
+install:
+  - media_library
+  - path
+  - views
+  - ecms_fillout
+config:
+  strict:
+    # Field storage sets the database layout, so it must match exactly.
+    - field.storage.media.field_media_fillout_id
+  import:
+    media_library:
+      - core.entity_view_mode.media.media_library
+      - core.entity_form_mode.media.media_library
+      - image.style.media_library
+      - views.view.media_library
+    media:
+      - core.entity_view_mode.media.full
+      - system.action.media_delete_action
+      - system.action.media_publish_action
+      - system.action.media_save_action
+      - system.action.media_unpublish_action
+      - views.view.media
+    image:
+      - image.style.medium
+      - image.style.thumbnail
+  actions:
+    # The Bayberry editorial roles. The labels match bayberry_roles, which
+    # Entra group names map to, so the roles are the same if this recipe runs
+    # first.
+    user.role.content_author:
+      createIfNotExists:
+        label: 'Content Author'
+      grantPermissions:
+        - 'access media overview'
+        - 'create fillout media'
+        - 'edit any fillout media'
+    user.role.content_publisher:
+      createIfNotExists:
+        label: 'Content Publisher'
+      grantPermissions:
+        - 'access media overview'
+        - 'create fillout media'
+        - 'edit any fillout media'
+        - 'delete any fillout media'
+    user.role.site_admin:
+      createIfNotExists:
+        label: 'Site Admin'
+      grantPermissions:
+        - 'access media overview'
+        - 'create fillout media'
+        - 'edit any fillout media'
+        - 'delete any fillout media'
