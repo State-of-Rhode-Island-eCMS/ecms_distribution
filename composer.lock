@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "25bbaacee4ec32cf48a019fc76a5f308",
+    "content-hash": "8893ef302577e3fce091f2bc21a7d230",
     "packages": [
         {
             "name": "acquia/http-hmac-php",
@@ -9347,11 +9347,16 @@
             ],
             "description": "Defines a 'weekly office hours' field type, allowing you to specify when an Entity is open or closed.",
             "homepage": "http://drupal.org/project/office_hours",
+            "keywords": [
+                "Actively maintained",
+                "Site structure"
+            ],
             "support": {
                 "source": "http://cgit.drupalcode.org/office_hours",
                 "issues": "http://drupal.org/project/office_hours",
                 "irc": "irc://irc.freenode.org/drupal-contribute"
-            }
+            },
+            "published-time": "2025-12-30T21:25:56+00:00"
         },
         {
             "name": "drupal/openid_connect",
@@ -17984,6 +17989,27 @@
                 "GPL-2.0-or-later"
             ],
             "description": "A GTranslate language select for eCMS sites.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "rhodeislandecms/ecms_office_hours",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_office_hours",
+                "reference": "003d5727f5b4f6fca3fbc7fdd2cf47cb47de427b"
+            },
+            "require": {
+                "drupal/core": "^11.4",
+                "drupal/office_hours": "^1.11"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "An Office hours block type for eCMS sites.",
             "transport-options": {
                 "relative": true
             }

@@ -1,0 +1,9 @@
+name: 'eCMS Canvas components'
+type: module
+description: 'Switches on new Canvas components that a recipe marks for it, such as the components of a content block type.'
+package: eCMS
+core_version_requirement: ^11.4
+# Canvas is not a dependency. Without it, no component is ever created, and
+# this module does nothing. A recipe can install it before Canvas.
+dependencies:
+  - drupal:block_content
