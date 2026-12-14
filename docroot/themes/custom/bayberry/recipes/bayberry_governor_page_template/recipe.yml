@@ -8,6 +8,9 @@ recipes:
   # comes from bayberry_governor_content. This is the catalog recipe from the
   # repository's recipes/ directory, by its Drupal-root path.
   - recipes/ecms_fillout_media
+  # The page header's Tools slot shows the GTranslate block, styled by
+  # Bayberry's language-select component. Also a catalog recipe.
+  - recipes/ecms_gtranslate
 # The menu links are default content in content/. The page header shows the
 # main menu and the footer shows the footer menu, both from core's System
 # module.
