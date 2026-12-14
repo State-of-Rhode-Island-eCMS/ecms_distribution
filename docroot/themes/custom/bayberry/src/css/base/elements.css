@@ -353,15 +353,22 @@
 }
 
 /*
- * Language Select. The open list of options is drawn by the browser, outside
- * the page header, so it takes the system colors for the current scheme, not
- * the header's surface. Translation needs JavaScript, so without it the select
- * is hidden.
+ * Language Select. The select is transparent over its face (the globe and
+ * label), so the face shows the focus ring the select would. The open list of
+ * options is drawn by the browser, outside the bar, so it takes the system
+ * colors for the current scheme, not the bar's surface. Translation needs
+ * JavaScript, so without it the component is hidden.
  */
 @layer components {
   [data-slot="language-select"] option {
     color: CanvasText;
     background-color: Canvas;
+  }
+
+  [data-slot="language-select"]:has([data-slot="select"]:focus-visible) [data-slot="face"] {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--focus-halo);
   }
 
   :root.no-js [data-slot="language-select"] {
@@ -370,7 +377,7 @@
 }
 
 /*
- * User Settings, in the Official Bar. The panel shows while the button's
+ * The Official Bar and its User Settings. The panel shows while the button's
  * aria-expanded is "true" (user-settings.js sets it). Set here, not with a
  * hidden utility, which would win over the open state. The settings need
  * JavaScript, so without it the component is hidden.

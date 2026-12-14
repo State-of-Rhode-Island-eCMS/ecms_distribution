@@ -111,7 +111,7 @@ The page template places Drupal's own blocks for the site branding and the menus
 
 A menu block with "Display title" on shows its label as a heading that names the `<nav>`, as "Related sites" does in the footer. With it off, the label names the `<nav>` through `aria-label`, so name the main menu block "Main".
 
-The GTranslate block comes from the `ecms_gtranslate` recipe in Project Browser. Place it in the Page Header's Tools slot. It shows a select of greetings, one for each language in the GTranslate settings. `src/Hook/GtranslateHooks.php` passes those languages to the `language-select` component. `language-select.js` calls GTranslate's own script to translate the page.
+The GTranslate block comes from the `ecms_gtranslate` recipe in Project Browser. Once it is installed, the Official Bar shows the block on every page; there is nothing to place. It shows a globe and "Select Language", as in the ecms theme. Under them is a select of greetings, one for each language in the GTranslate settings. `src/Hook/GtranslateHooks.php` passes those languages to the `language-select` component. `language-select.js` calls GTranslate's own script to translate the page.
 
 Below the xl breakpoint the Page Header's Menu button opens a full-screen menu. The header itself grows to fill the screen: the branding and the button (now "Close") stay at the top, with the navigation, the Menu footer slot and the Tools slot under them. In the Governor page template the Menu footer holds the phone number and Office Hours. `page-header.js` toggles the button's `aria-expanded` and makes the rest of the page inert while the menu is open, as a modal dialog would; `src/css/base/elements.css` lays the menu out from `aria-expanded` and locks the page's scrolling. Escape, a click on a menu link, or widening the window past xl closes it. Without JavaScript the button and the Menu footer are hidden, and the navigation is always shown.
 
@@ -121,9 +121,9 @@ The header's z-index and the Menu footer's layout are set in `elements.css`, not
 
 ### The Official Bar and User Settings
 
-Every page starts with the Official Bar, the navy strip that reads "Official State of Rhode Island website", as in the ecms theme. `PageHooks::preprocessHtml()` adds it to `page_top`, outside the Canvas page template, so editors can't remove it. It has no language menu: the GTranslate block in the Page Header does that.
+Every page starts with the Official Bar, the navy strip that reads "Official State of Rhode Island website", as in the ecms theme. `PageHooks::preprocessHtml()` adds it to `page_top`, outside the Canvas page template, so editors can't remove it. With GTranslate installed, it also holds the language select. The language select and Settings stay at the end of the row, also when it wraps.
 
-Its Settings button opens the `user-settings` panel: color scheme, font size, line spacing and word spacing. The cookies have the same names, values and ranges as in ecms, so a visitor's settings carry between state sites. On a `.ri.gov` host they are set for all of `.ri.gov`. On any other host, such as the local site, they stay on that host. `templates/layout/html.html.twig` applies them before the first paint. Below md the button shows only the cog. Without JavaScript the button is hidden.
+Its Settings button opens the `user-settings` panel: color scheme, font size, line spacing and word spacing. The cookies have the same names, values and ranges as in ecms, so a visitor's settings carry between state sites. On a `.ri.gov` host they are set for all of `.ri.gov`. On any other host, such as the local site, they stay on that host. `templates/layout/html.html.twig` applies them before the first paint. Below md the language select shows only the globe, and Settings only the cog. Without JavaScript the button is hidden.
 
 ### Office hours and the "Need help?" band
 

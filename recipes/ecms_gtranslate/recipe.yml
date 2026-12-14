@@ -1,5 +1,5 @@
 name: 'eCMS GTranslate'
-description: 'Adds the GTranslate block, which translates pages. Editors place it in the Page Header Tools slot in Canvas.'
+description: 'Adds the GTranslate block, which translates pages. Bayberry shows it in the top bar of every page.'
 type: 'Language'
 install:
   - gtranslate

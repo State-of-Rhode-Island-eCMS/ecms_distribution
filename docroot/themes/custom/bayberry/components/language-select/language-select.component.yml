@@ -3,11 +3,11 @@ name: Language Select
 status: stable
 group: Internal
 description: |
-  A select of greetings, one for each language, that translates the page with
-  GTranslate. It sits in the Page Header's Tools slot.
-# Rendered by templates/block/gtranslate.html.twig. Editors place the
-# GTranslate block (from the ecms_gtranslate recipe) in the page template
-# instead.
+  A globe and "Select Language" that open a select of greetings, one for each
+  language, and translate the page with GTranslate. It sits in the Official
+  Bar.
+# Rendered by templates/block/gtranslate.html.twig. PageHooks puts the
+# GTranslate block (from the ecms_gtranslate recipe) in the Official Bar.
 noUi: true
 props:
   type: object
@@ -15,9 +15,9 @@ props:
     label:
       type: string
       title: Label
-      description: Read by screen readers. It is not shown.
+      description: Shown beside the globe, and read by screen readers.
       examples:
-        - Translate this page
+        - Select Language
     default_language:
       type: string
       title: Site language
