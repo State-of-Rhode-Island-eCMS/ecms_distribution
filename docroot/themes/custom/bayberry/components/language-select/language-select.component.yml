@@ -1,0 +1,42 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Language Select
+status: stable
+group: Internal
+description: |
+  A select of greetings, one for each language, that translates the page with
+  GTranslate. It sits in the Page Header's Tools slot.
+# Rendered by templates/block/gtranslate.html.twig. Editors place the
+# GTranslate block (from the ecms_gtranslate recipe) in the page template
+# instead.
+noUi: true
+props:
+  type: object
+  properties:
+    label:
+      type: string
+      title: Label
+      description: Read by screen readers. It is not shown.
+      examples:
+        - Translate this page
+    default_language:
+      type: string
+      title: Site language
+      description: The language the pages are written in, as a GTranslate code.
+      examples:
+        - en
+    languages:
+      type: array
+      title: Languages
+      description: The GTranslate codes to offer. The template sets their order.
+      items:
+        type: string
+      examples:
+        - [en, es, pt-pt, fr]
+slots:
+  widget:
+    title: GTranslate widget
+    description: GTranslate's own output. Its scripts run, but it is not shown.
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once

@@ -4,8 +4,8 @@
 #
 #   1. Install the site and run the Site Factory hook.
 #   2. Check that Project Browser lists only the eCMS recipes.
-#   3. Apply ecms_canvas_editing, ecms_fillout_media and ecms_sso through
-#      Project Browser.
+#   3. Apply ecms_canvas_editing, ecms_fillout_media, ecms_gtranslate and
+#      ecms_sso through Project Browser.
 #
 # Run it from the project root. It reinstalls the site and drops all its
 # tables. Outside CI, pass --yes to confirm:
@@ -107,7 +107,7 @@ assert_eq "h2" \
   "the heading falls back to h2 for an unknown level"
 
 echo "# Project Browser catalog"
-assert_eq "ecms_canvas_editing,ecms_fillout_media,ecms_sso" "$(catalog)" "Project Browser lists only the eCMS recipes"
+assert_eq "ecms_canvas_editing,ecms_fillout_media,ecms_gtranslate,ecms_sso" "$(catalog)" "Project Browser lists only the eCMS recipes"
 
 echo "# Apply Canvas from Project Browser"
 assert_eq "applied" "$(activate ecms_canvas_editing)" "ecms_canvas_editing applied"
@@ -132,6 +132,14 @@ assert_eq "1" \
   "$("${drush[@]}" php:eval '$c = \Drupal::entityTypeManager()->getStorage("component")->load("block.ecms_fillout_form"); echo (int) ($c && $c->status());')" \
   "Canvas has the Fillout form block component, enabled"
 
+echo "# Apply GTranslate from Project Browser"
+assert_eq "applied" "$(activate ecms_gtranslate)" "ecms_gtranslate applied"
+assert_eq "1" "$(module_enabled gtranslate)" "gtranslate is enabled"
+assert_eq "lang_names" "$("${drush[@]}" config:get gtranslate.settings widget_look --format=string)" "GTranslate uses the language names widget"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval '$c = \Drupal::entityTypeManager()->getStorage("component")->load("block.gtranslate_block"); echo (int) ($c && $c->status());')" \
+  "Canvas has the GTranslate block component, enabled"
+
 echo "# Apply SSO from Project Browser"
 assert_eq "applied" "$(activate ecms_sso)" "ecms_sso applied"
 assert_eq "1" \
@@ -154,14 +162,18 @@ echo "# Recipes apply again without errors"
 "${drush[@]}" recipe ../site-recipes/bayberry_site
 pass "bayberry_site applies again"
 
-echo "# Reinstall and apply SSO and Fillout forms before Canvas"
+echo "# Reinstall and apply SSO, Fillout forms and GTranslate before Canvas"
 install_site
 assert_eq "applied" "$(activate ecms_sso)" "ecms_sso applied first"
 assert_eq "applied" "$(activate ecms_fillout_media)" "ecms_fillout_media applied second"
-assert_eq "applied" "$(activate ecms_canvas_editing)" "ecms_canvas_editing applied third"
+assert_eq "applied" "$(activate ecms_gtranslate)" "ecms_gtranslate applied third"
+assert_eq "applied" "$(activate ecms_canvas_editing)" "ecms_canvas_editing applied fourth"
 assert_eq "1" \
   "$("${drush[@]}" php:eval '$c = \Drupal::entityTypeManager()->getStorage("component")->load("block.ecms_fillout_form"); echo (int) ($c && $c->status());')" \
   "Canvas finds the Fillout form block when it is applied later"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval '$c = \Drupal::entityTypeManager()->getStorage("component")->load("block.gtranslate_block"); echo (int) ($c && $c->status());')" \
+  "Canvas finds the GTranslate block when it is applied later"
 assert_eq "1" "$(module_enabled canvas)" "canvas is enabled"
 assert_eq "1" "$(module_enabled openid_connect)" "openid_connect is enabled"
 
