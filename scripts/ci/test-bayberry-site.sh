@@ -112,6 +112,7 @@ assert_eq "ecms_canvas_editing,ecms_fillout_media,ecms_gtranslate,ecms_sso" "$(c
 echo "# Apply Canvas from Project Browser"
 assert_eq "applied" "$(activate ecms_canvas_editing)" "ecms_canvas_editing applied"
 assert_eq "1" "$(module_enabled canvas)" "canvas is enabled"
+assert_eq "1" "$(module_enabled canvas_icon_picker)" "canvas_icon_picker is enabled"
 assert_eq "0" "$(module_enabled openid_connect)" "openid_connect is still not enabled"
 assert_eq "1" \
   "$("${drush[@]}" php:eval 'echo (int) (bool) \Drupal::entityTypeManager()->getStorage("component")->load("sdc.bayberry.heading");')" \
@@ -175,6 +176,7 @@ assert_eq "1" \
   "$("${drush[@]}" php:eval '$c = \Drupal::entityTypeManager()->getStorage("component")->load("block.gtranslate_block"); echo (int) ($c && $c->status());')" \
   "Canvas finds the GTranslate block when it is applied later"
 assert_eq "1" "$(module_enabled canvas)" "canvas is enabled"
+assert_eq "1" "$(module_enabled canvas_icon_picker)" "canvas_icon_picker is enabled"
 assert_eq "1" "$(module_enabled openid_connect)" "openid_connect is enabled"
 
 echo "All Bayberry site checks passed."
