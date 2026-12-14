@@ -25,9 +25,21 @@ class PageHooks {
    * Helena Foulkes", not "Home | Governor Helena Foulkes". The title is
    * replaced whole: Metatag, when installed, puts its whole title in a single
    * key, so removing only the page title's key would leave the tab blank.
+   *
+   * Every page also gets the Official Bar, last in page_top, after the admin
+   * toolbar. It is added here, outside the Canvas page template, so every
+   * page has it and editors can't remove it. A theme can't implement
+   * hook_page_top().
+   *
+   * @see components/official-bar
    */
   #[Hook('preprocess_html')]
   public function preprocessHtml(array &$variables): void {
+    $variables['page_top']['bayberry_official_bar'] = [
+      '#type' => 'component',
+      '#component' => 'bayberry:official-bar',
+      '#weight' => 100,
+    ];
     if ($this->pathMatcher->isFrontPage()) {
       $variables['head_title'] = ['name' => $this->configFactory->get('system.site')->get('name')];
     }

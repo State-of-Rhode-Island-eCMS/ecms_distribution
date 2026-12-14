@@ -1,0 +1,13 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Official Bar
+status: stable
+group: Internal
+description: |
+  The thin navy bar above the page header on every page. It says the site is an
+  official State of Rhode Island website and holds the User Settings menu.
+# Rendered on every page by PageHooks::preprocessHtml(), outside the Canvas
+# page template, so editors can't remove it.
+noUi: true
+props:
+  type: object
+  properties: {}

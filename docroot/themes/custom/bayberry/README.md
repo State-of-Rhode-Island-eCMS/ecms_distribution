@@ -119,6 +119,12 @@ The open menu isn't a `<dialog>`. A modal dialog would cover the header, so it w
 
 The header's z-index and the Menu footer's layout are set in `elements.css`, not with utilities: a utility would win over the open and no-JavaScript states.
 
+### The Official Bar and User Settings
+
+Every page starts with the Official Bar, the navy strip that reads "Official State of Rhode Island website", as in the ecms theme. `PageHooks::preprocessHtml()` adds it to `page_top`, outside the Canvas page template, so editors can't remove it. It has no language menu: the GTranslate block in the Page Header does that.
+
+Its Settings button opens the `user-settings` panel: color scheme, font size, line spacing and word spacing. The cookies have the same names, values and ranges as in ecms, so a visitor's settings carry between state sites. On a `.ri.gov` host they are set for all of `.ri.gov`. On any other host, such as the local site, they stay on that host. `templates/layout/html.html.twig` applies them before the first paint. Below md the button shows only the cog. Without JavaScript the button is hidden.
+
 ### Office hours and the "Need help?" band
 
 The "Need help?" band near the bottom of every page is built in the page template from ordinary components: a Dynamic Section, Heading, Text, Phone Link, CTA, and the Office hours content block. Sticky Help Link is the button that jumps to the band on small screens.

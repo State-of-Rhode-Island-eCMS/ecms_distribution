@@ -1,0 +1,65 @@
+{#
+/**
+ * @file
+ * User Settings: the Settings button and its panel.
+ *
+ * The panel sets the color scheme, font size, line spacing and word spacing.
+ * The cookie names, values and ranges match the ecms (Quahog) theme, so a
+ * visitor's settings carry between state sites:
+ *   lightMode           "light", "dark" or "auto" (follow the system)
+ *   fontSizeModifier    1 to 3
+ *   lineHeightModifier  1 to 3
+ *   wordSpaceModifier   0 to 2
+ *
+ * templates/layout/html.html.twig applies the cookies before the first paint.
+ * user-settings.js opens and closes the panel, applies each change at once
+ * and saves it. The button's aria-expanded is the only state the stylesheet
+ * reads. Without JavaScript, src/css/base/elements.css hides the component.
+ * The panel has no display utility, which would win over the closed state.
+ *
+ * Below the md breakpoint the button shows only the cog, as in ecms, so it
+ * stays on the row beside the tagline. Screen readers still hear "Settings".
+ *
+ * The cog is Lucide's "settings". It is not in the icon pack, which editors
+ * pick from.
+ */
+#}
+{% set panel_id = 'user-settings'|clean_unique_id %}
+{% set scheme_name = 'color-scheme'|clean_unique_id %}
+{% set sliders = [
+  { name: 'fontSizeModifier', label: 'Font size'|t, min: 1, max: 3, start: 1, low: 'Original'|t, high: 'Larger'|t },
+  { name: 'lineHeightModifier', label: 'Line spacing'|t, min: 1, max: 3, start: 1, low: 'Original'|t, high: 'More'|t },
+  { name: 'wordSpaceModifier', label: 'Word spacing'|t, min: 0, max: 2, start: 0, low: 'Original'|t, high: 'More'|t },
+] %}
+<div{{ attributes.addClass('relative', 'flex-none').setAttribute('data-slot', 'user-settings') }}>
+  <button type="button" class="text-small text-link hover:text-link-hover flex min-h-11 cursor-pointer items-center gap-1.5 underline underline-offset-2" aria-expanded="false" aria-controls="{{ panel_id }}" data-slot="toggle">
+    <span class="text-accent flex-none *:size-5" aria-hidden="true" data-slot="icon">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></g></svg>
+    </span>
+    <span class="max-md:sr-only" data-slot="label">{{ 'Settings'|t }}</span>
+  </button>
+  <div id="{{ panel_id }}" class="border-border absolute end-0 top-full z-10 mt-1 w-80 border p-5 shadow-lg" data-surface="default" data-slot="panel">
+    <div class="grid gap-5">
+      <fieldset class="grid gap-2" data-slot="color-scheme">
+        <legend class="text-label mb-2">{{ 'Color scheme'|t }}</legend>
+        {% for value, label in { auto: 'Use system setting'|t, light: 'Light'|t, dark: 'Dark'|t } %}
+          <label class="text-small flex cursor-pointer items-center gap-2">
+            <input type="radio" name="{{ scheme_name }}" value="{{ value }}" class="accent-action size-4"{{ value == 'auto' ? ' checked' }}>
+            {{ label }}
+          </label>
+        {% endfor %}
+      </fieldset>
+      {% for slider in sliders %}
+        {% set slider_id = slider.name|clean_unique_id %}
+        {% set hint_id = slider_id ~ '-hint' %}
+        <div class="grid grid-cols-2 gap-x-2 gap-y-1" data-slot="slider">
+          <label for="{{ slider_id }}" class="text-label col-span-2">{{ slider.label }}</label>
+          <input type="range" id="{{ slider_id }}" class="accent-action col-span-2 w-full cursor-pointer" min="{{ slider.min }}" max="{{ slider.max }}" step="0.1" value="{{ slider.start }}" data-setting="{{ slider.name }}" aria-describedby="{{ hint_id }}">
+          <span id="{{ hint_id }}" class="sr-only">{{ 'From @low to @high'|t({ '@low': slider.low, '@high': slider.high }) }}</span>
+          <span class="text-small text-on-surface-muted" aria-hidden="true">{{ slider.low }}</span>
+          <span class="text-small text-on-surface-muted text-end" aria-hidden="true">{{ slider.high }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>

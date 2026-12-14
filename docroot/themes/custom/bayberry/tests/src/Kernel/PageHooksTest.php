@@ -40,6 +40,25 @@ class PageHooksTest extends BayberryKernelTestBase {
   }
 
   /**
+   * Tests that every page gets the Official Bar, with the settings menu.
+   */
+  public function testOfficialBar(): void {
+    $this->setFrontPage(FALSE);
+    $variables = ['head_title' => [], 'page_top' => []];
+    $this->hooks(PageHooks::class)->preprocessHtml($variables);
+    $this->assertSame('bayberry:official-bar', $variables['page_top']['bayberry_official_bar']['#component']);
+
+    $html = (string) $this->container->get('renderer')->renderInIsolation($variables['page_top']);
+    $this->assertStringContainsString('data-surface="official"', $html);
+    $this->assertStringContainsString('Official State of Rhode Island website', $html);
+    $this->assertStringContainsString('data-slot="user-settings"', $html);
+    foreach (['fontSizeModifier', 'lineHeightModifier', 'wordSpaceModifier'] as $setting) {
+      $this->assertStringContainsString('data-setting="' . $setting . '"', $html);
+    }
+    $this->assertStringNotContainsString('language-select', $html);
+  }
+
+  /**
    * Sets whether the current page is the front page.
    */
   protected function setFrontPage(bool $front): void {
