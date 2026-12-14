@@ -25,3 +25,15 @@
 @utility prose-width {
   max-width: calc(var(--bayberry-width-prose) * var(--fs));
 }
+
+/*
+ * Spacing inside a band, from the space tokens. A design token override
+ * scoped to one band changes the spacing of that band alone.
+ */
+@utility section-spacing {
+  padding-block: var(--bayberry-space-section);
+}
+
+@utility cell-gap {
+  gap: var(--bayberry-space-cell-gap);
+}

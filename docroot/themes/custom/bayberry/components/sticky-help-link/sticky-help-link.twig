@@ -1,0 +1,18 @@
+{#
+/**
+ * @file
+ * Sticky Help Link: a help button that stays in the bottom corner on small
+ * screens.
+ *
+ * Props:
+ * - text: the button text.
+ * - url: where it goes, usually "#need-help".
+ *
+ * Hidden from the lg breakpoint. While it shows, the page gets room at the
+ * bottom so it never covers the end of the footer
+ * (src/css/base/elements.css).
+ */
+#}
+<a{{ attributes.addClass('text-label', 'bg-accent', 'text-on-accent', 'hover:text-on-accent', 'fixed', 'right-4', 'bottom-4', 'z-30', 'inline-flex', 'min-h-12', 'items-center', 'px-5', 'py-3.5', 'no-underline', 'shadow-lg', 'hover:underline', 'lg:hidden').setAttribute('href', url).setAttribute('data-slot', 'sticky-help-link') }}>
+  {{- text -}}
+</a>

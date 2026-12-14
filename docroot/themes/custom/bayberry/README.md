@@ -102,10 +102,21 @@ The page template places Drupal's own blocks for the site branding and the menus
 | Any menu        | `templates/block/block--system-menu-block.html.twig`     | a `<nav>` named by the block's label |
 | Main navigation | `templates/navigation/menu--main.html.twig`              | `main-navigation`                    |
 | Footer          | `templates/navigation/menu--footer.html.twig`            | a plain list of links                |
+| Office hours    | `templates/field/field--office-hours.html.twig`          | `office-hours`                       |
 
 A menu block with "Display title" on shows its label as a heading that names the `<nav>`, as "Related sites" does in the footer. With it off, the label names the `<nav>` through `aria-label`, so name the main menu block "Main".
 
 The Page Header's Menu button opens the navigation below the xl breakpoint. `page-header.js` toggles the button's `aria-expanded`, and `src/css/base/elements.css` shows or hides the navigation from it. Without JavaScript the button is hidden and the navigation is always shown.
+
+### Office hours and the "Need help?" band
+
+The "Need help?" band near the bottom of every page is built in the page template from ordinary components: a Dynamic Section, Heading, Text, Phone Link, CTA, and the Office hours content block. Sticky Help Link is the button that jumps to the band on small screens.
+
+The band is shorter than the others, as in the mockup. Four design token overrides in `bayberry_governor_page_template` (`core.design_token.bayberry_need_help_*`) set a 24px section heading and tighter spacing for `#need-help` alone. See "Design tokens and the core patch" below.
+
+The Office hours block comes from `bayberry_office_hours`. Its hours field is the [Office Hours](https://www.drupal.org/project/office_hours) module's. Site Admin edits the weekly hours and adds exception days, such as holidays, at Content → Blocks; an exception day without times means closed all day. The block has a fixed UUID, because Canvas names its component after it (`block.block_content.<uuid>`) and the page template refers to that name.
+
+The module's own display is not used. `src/Hook/BayberryHooks.php` turns the field into data for the `office-hours` component, and `office-hours.js` works out in the browser whether the office is open, in the site's time zone. Pages can stay cached all day that way. Without JavaScript the component shows the weekly hours ("Open Monday to Friday, 8am to 5pm"). `tests/office-hours.test.mjs` runs the script against a fixed clock.
 
 ### The logo
 
@@ -139,15 +150,18 @@ Things Canvas is particular about. These were found on 1.12, and the templates a
 
 `recipes/bayberry_governor_site` is the one to apply. It lists the others in order:
 
-| Recipe                            | What it sets up                                                                                          |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `bayberry_roles`                  | The four roles, with the labels Azure AD sign-in matches on.                                             |
-| `bayberry_theme`                  | Installs Bayberry and makes it the default theme.                                                        |
-| `bayberry_media`                  | Image and document media types.                                                                          |
-| `bayberry_canvas`                 | Canvas, limited to Bayberry's components, and the icon picker limited to the `bayberry` pack.            |
-| `bayberry_news`                   | The News content type and its Canvas template.                                                           |
-| `bayberry_governor_page_template` | The Canvas page template (header, main content, footer), the main and footer menu links, and the slogan. |
-| `bayberry_governor_content`       | Starting pages, media and sample news.                                                                   |
+| Recipe                            | What it sets up                                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `bayberry_roles`                  | The four roles, with the labels Azure AD sign-in matches on.                                            |
+| `bayberry_theme`                  | Installs Bayberry and makes it the default theme.                                                       |
+| `bayberry_media`                  | Image and document media types.                                                                         |
+| `bayberry_canvas`                 | Canvas, limited to Bayberry's components, and the icon picker limited to the `bayberry` pack.           |
+| `bayberry_news`                   | The News content type and its Canvas template.                                                          |
+| `bayberry_office_hours`           | The Office hours block type and one block, which Site Admin edits.                                      |
+| `bayberry_governor_page_template` | The Canvas page template (header, main content, "Need help?" band, footer), the menu links, the slogan. |
+| `bayberry_governor_content`       | Starting pages, media and sample news.                                                                  |
+
+`bayberry_governor_site` also sets the site's time zone to America/New_York, which the office hours follow.
 
 Apply a recipe with `DRUPAL_DEV_SITE_PATH` set to the site's directory (`ddev governor-drush` sets it). Core's recipe command ignores `--uri`, and without the variable, imported files land in `sites/default/files`.
 
@@ -194,7 +208,9 @@ scopes:
   ":root": 900
 ```
 
-A scope other than `:root` changes only the elements that carry a utility reading the token, such as `text-h1` or `font-heavy`. Body text inherits its font, weight, size and line height from `<body>`, so override `bayberry.font.body`, `bayberry.weight.regular`, `bayberry.text.body` and `bayberry.leading.body` at `:root`.
+A scope other than `:root`, such as `#need-help`, changes only the elements that carry a utility reading the token, such as `text-h1` or `font-heavy`. Body text inherits its font, weight, size and line height from `<body>`, so override `bayberry.font.body`, `bayberry.weight.regular`, `bayberry.text.body` and `bayberry.leading.body` at `:root`.
+
+The `bayberry.space` tokens set the padding of a Dynamic Section band and the space between the items in its cells, so one band can be tightened this way without a component setting.
 
 The patch is `patches/drupal-core-3531854-design-tokens-api-mr17039.patch`. It is the 11.x merge request trimmed for 11.4: tests are left out, and so is the update hook that installs the `design_token` entity type. A site installed after the patch gets the entity type automatically. A site that already existed reports "mismatched entity definitions" on its status page until a deploy step installs it:
 

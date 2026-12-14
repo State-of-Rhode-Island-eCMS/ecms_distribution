@@ -10,5 +10,12 @@ recipes:
   - bayberry_media
   - bayberry_canvas
   - bayberry_news
+  - bayberry_office_hours
   - bayberry_governor_page_template
   - bayberry_governor_content
+config:
+  actions:
+    # The office is in Providence. Office hours are shown in this time zone.
+    system.date:
+      simpleConfigUpdate:
+        timezone.default: America/New_York

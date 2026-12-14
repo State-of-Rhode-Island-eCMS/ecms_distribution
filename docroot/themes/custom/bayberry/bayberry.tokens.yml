@@ -48,6 +48,17 @@ bayberry:
       $description: "Space between page content and the viewport edge."
       $value: { value: 1.25, unit: rem }
 
+  # Spacing inside bands. A site can tighten a single band by overriding these
+  # for that band only, as the Governor's "Need help?" band does.
+  space:
+    $type: dimension
+    section:
+      $description: "Space above and below the content of a Dynamic Section band (48px)."
+      $value: { value: 3, unit: rem }
+    cell-gap:
+      $description: "Space between the items stacked in a Dynamic Section cell (20px)."
+      $value: { value: 1.25, unit: rem }
+
   # Type sizes. Fluid styles have a minimum and a maximum; the stylesheet scales
   # between them with the viewport.
   text:
