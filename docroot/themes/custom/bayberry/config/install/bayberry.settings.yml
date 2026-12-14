@@ -1,0 +1,3 @@
+# The palette a new site starts with: a file in src/css/palettes/. A site
+# recipe chooses its own, as bayberry_governor_site does.
+palette: evergreen

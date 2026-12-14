@@ -4,8 +4,8 @@
 # A token's path becomes its CSS variable: bayberry.font.display is
 # --bayberry-font-display. Keys must be lowercase.
 #
-# The API has no color type yet. Colors live in src/css/brand/palette.css and
-# src/css/brand/surfaces.css until it does.
+# The API has no color type yet. Colors live in the palettes (src/css/palettes/)
+# and src/css/base/surfaces.css until it does.
 #
 # scripts/tokens-to-css.mjs writes these values into the built stylesheet, so
 # the theme renders the same with or without the core patch. With the patch, a

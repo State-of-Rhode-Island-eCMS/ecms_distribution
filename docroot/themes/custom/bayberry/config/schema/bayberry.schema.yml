@@ -1,0 +1,14 @@
+# Schema for the configuration files of the Bayberry theme.
+
+bayberry.settings:
+  type: theme_settings
+  label: "Bayberry settings"
+  mapping:
+    palette:
+      type: string
+      label: "Palette"
+      constraints:
+        # A file name in src/css/palettes/, without ".css". tests/tokens.test.mjs
+        # checks every palette against the same pattern.
+        Regex:
+          pattern: '/^[a-z][a-z0-9_]*$/'
