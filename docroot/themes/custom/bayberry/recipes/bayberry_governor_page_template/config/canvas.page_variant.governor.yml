@@ -4,6 +4,7 @@ dependencies:
   config:
     - canvas.component.block.block_content.b7477e2a-b8a8-4673-b3b3-581450849e23
     - canvas.component.block.ecms_fillout_form
+    - canvas.component.block.gtranslate_block
     - canvas.component.block.system_branding_block
     - canvas.component.block.system_menu_block.footer
     - canvas.component.block.system_menu_block.main
@@ -57,6 +58,15 @@ component_tree:
       level: 1
       depth: 1
       expand_all_items: false
+  11111111-1111-4111-8111-111111111114:
+    parent_uuid: 11111111-1111-4111-8111-111111111111
+    slot: tools
+    uuid: 11111111-1111-4111-8111-111111111114
+    component_id: block.gtranslate_block
+    component_version: b11814742c5a162c
+    inputs:
+      label: 'Translate this page'
+      label_display: '0'
   22222222-2222-4222-8222-222222222221:
     uuid: 22222222-2222-4222-8222-222222222221
     component_id: sdc.bayberry.main-content

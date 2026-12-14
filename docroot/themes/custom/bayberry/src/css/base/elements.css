@@ -262,3 +262,20 @@
     }
   }
 }
+
+/*
+ * Language Select. The open list of options is drawn by the browser, outside
+ * the page header, so it takes the system colors for the current scheme, not
+ * the header's surface. Translation needs JavaScript, so without it the select
+ * is hidden.
+ */
+@layer components {
+  [data-slot="language-select"] option {
+    color: CanvasText;
+    background-color: Canvas;
+  }
+
+  :root.no-js [data-slot="language-select"] {
+    display: none;
+  }
+}
