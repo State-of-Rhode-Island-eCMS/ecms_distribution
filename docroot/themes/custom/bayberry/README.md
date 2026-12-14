@@ -155,6 +155,8 @@ The list hands off to components hidden from editors, as the blocks above do:
 
 The recipe sets `/home` as the front page and `/page-not-found` as the 404 page by alias, since a page's ID differs from site to site. `BayberryHooks::preprocessHtml()` drops "Home" from the front page's browser tab, so it reads "Governor Helena Foulkes".
 
+The main menu underlines the link for the current page, and for the section a page sits in: on Share an idea, "Get Involved". Drupal marks a link to the current page with `aria-current="page"`. Pages below a section aren't in the menu, so `BayberryHooks::preprocessMenu()` matches the section by path, and the link gets `aria-current="true"`. A page joins a section by its path, as `/get-involved/share-an-idea` does.
+
 The photos come from the prototype, which is public.
 
 Each form is a Form Container holding a heading and the Fillout form block, which points at a Fillout form media item in `content/media`. The prototype's "Have a problem" form, under "Call us", is not built: it has no Fillout form yet.
