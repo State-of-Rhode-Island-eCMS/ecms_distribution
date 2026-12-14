@@ -4,9 +4,12 @@ type: 'Block type'
 install:
   - block_content
   - office_hours
+  - ecms_canvas_components
 # The Bayberry theme renders the field with its office-hours component. Canvas
-# offers each Office hours block as a component (block.block_content.<uuid>),
-# switched off. A Site Admin or a site recipe switches it on.
+# offers each Office hours block as a component (block.block_content.<uuid>).
+# Canvas switches off the components of core module blocks, content blocks
+# included. The block type's enable_component setting has
+# ecms_canvas_components switch each new one on, so editors can place it.
 config:
   strict:
     # A field storage sets the database layout, so it must match exactly.

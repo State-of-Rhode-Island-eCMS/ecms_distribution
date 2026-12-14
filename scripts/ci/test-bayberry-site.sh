@@ -150,6 +150,9 @@ assert_eq "office_hours" \
 assert_eq "1" \
   "$("${drush[@]}" php:eval 'echo (int) \Drupal\user\Entity\Role::load("site_admin")->hasPermission("create office_hours block content");')" \
   "Site Admin can add an Office hours block"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval '$b = \Drupal\block_content\Entity\BlockContent::create(["type" => "office_hours", "info" => "CI office hours", "reusable" => TRUE]); $b->save(); $c = \Drupal::entityTypeManager()->getStorage("component")->load("block.block_content." . $b->uuid()); echo (int) ($c && $c->status()); $b->delete();')" \
+  "Canvas switches on the component of a new Office hours block"
 
 echo "# Apply SSO from Project Browser"
 assert_eq "applied" "$(activate ecms_sso)" "ecms_sso applied"
