@@ -108,7 +108,7 @@
             "patch -d docroot < patches/htaccess.patch"
         ],
         "test:php": [
-            "vendor/bin/phpunit"
+            "vendor/bin/phpunit --testsuite unit,deployment"
         ],
         "validate:php": [
             "vendor/bin/phpcs"
