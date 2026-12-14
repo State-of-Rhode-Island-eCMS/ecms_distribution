@@ -3,6 +3,7 @@ status: true
 dependencies:
   config:
     - canvas.component.block.block_content.b7477e2a-b8a8-4673-b3b3-581450849e23
+    - canvas.component.block.ecms_fillout_form
     - canvas.component.block.system_branding_block
     - canvas.component.block.system_menu_block.footer
     - canvas.component.block.system_menu_block.main
@@ -204,6 +205,18 @@ component_tree:
     component_version: 2f08b28fec24380b
     inputs:
       text: '<p>News and ways to get involved.</p>'
+  33333333-3333-4333-8333-333333333338:
+    parent_uuid: 33333333-3333-4333-8333-333333333331
+    slot: column_4
+    uuid: 33333333-3333-4333-8333-333333333338
+    component_id: block.ecms_fillout_form
+    component_version: e0aa9d34d405f4f8
+    inputs:
+      label: 'Get updates from Governor Foulkes'
+      label_display: '0'
+      media: 67a7fb12-fe6d-4a13-9210-d9d65a098585
+      height: 320
+      extra_room: 0
   33333333-3333-4333-8333-333333333337:
     parent_uuid: 33333333-3333-4333-8333-333333333331
     slot: legal
