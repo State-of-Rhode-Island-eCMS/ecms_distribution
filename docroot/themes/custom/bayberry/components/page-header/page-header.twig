@@ -8,6 +8,9 @@
  *
  * Slots: branding, navigation, tools.
  *
+ * The branding sets the header row's height, so the row keeps it when the open
+ * menu adds a row under it.
+ *
  * The Menu button comes just before the navigation, so the open menu is next
  * in the tab order. page-header.js toggles the button's aria-expanded, and
  * src/css/base/elements.css shows or hides the navigation from it. Without
@@ -18,7 +21,7 @@
 {% set tools_content %}{% block tools %}{% endblock %}{% endset %}
 <header{{ attributes.addClass('relative', 'z-20').setAttribute('data-surface', 'brand').setAttribute('data-slot', 'page-header') }}>
   <div class="page-width min-h-19 flex flex-wrap items-center gap-x-3" data-slot="container">
-    <div class="me-auto min-w-0 py-2.5" data-slot="branding">{% block branding %}{% endblock %}</div>
+    <div class="min-h-19 me-auto flex min-w-0 items-center py-2.5" data-slot="branding">{% block branding %}{% endblock %}</div>
     <button type="button" class="text-label text-on-surface ring-on-surface aria-expanded:bg-on-surface aria-expanded:text-surface min-h-11 cursor-pointer px-2.5 ring-2 ring-inset xl:hidden" aria-expanded="false" aria-controls="{{ navigation_id }}" data-slot="menu-button">
       {{- menu_label|default('Menu'|t) -}}
     </button>
