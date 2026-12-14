@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\ecms_fillout\Kernel;
 
+use Drupal\Core\Form\FormState;
 use Drupal\Core\Recipe\Recipe;
 use Drupal\Core\Recipe\RecipeRunner;
+use Drupal\ecms_fillout\Plugin\Field\FieldWidget\FilloutIdWidget;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\media\Entity\Media;
 use Drupal\Tests\user\Traits\UserCreationTrait;
@@ -77,6 +79,28 @@ class FilloutMediaTest extends KernelTestBase {
     $violations = $bad->validate();
     $this->assertCount(1, $violations);
     $this->assertSame('field_media_fillout_id', $violations[0]->getPropertyPath());
+
+    // Embed code can be longer than the field's 255 characters. The form
+    // widget accepts it and keeps only the ID, before validation.
+    $embed_code = '<div style="width:100%;height:500px;" data-fillout-embed-type="standard" data-fillout-inherit-parameters data-fillout-dynamic-resize data-fillout-domain="forms.example.gov" data-fillout-button-text="Share your idea with the Office of the Governor" data-fillout-id="x436s91EDzus"></div><script src="https://server.fillout.com/embed/v1/"></script>';
+    $this->assertGreaterThan(255, strlen($embed_code));
+    $long = Media::create([
+      'bundle' => 'fillout',
+      'name' => 'Long embed code',
+      'field_media_fillout_id' => $embed_code,
+    ]);
+    $this->assertGreaterThan(0, count($long->validate()), 'Embed code over 255 characters fails without the widget.');
+    $form_display = $this->container->get('entity_display.repository')->getFormDisplay('media', 'fillout');
+    $widget = $form_display->getRenderer('field_media_fillout_id');
+    $this->assertInstanceOf(FilloutIdWidget::class, $widget);
+    $form = $this->container->get('entity.form_builder')->getForm($long);
+    $this->assertSame(FilloutIdWidget::MAX_INPUT_LENGTH, $form['field_media_fillout_id']['widget'][0]['value']['#maxlength']);
+    $values = $widget->massageFormValues([['value' => $embed_code]], [], new FormState());
+    $this->assertSame([['value' => 'x436s91EDzus']], $values);
+    $long->set('field_media_fillout_id', $values);
+    $this->assertCount(0, $long->validate());
+    // Text without an ID is kept, so validation reports it.
+    $this->assertSame([['value' => 'not a form']], $widget->massageFormValues([['value' => 'not a form']], [], new FormState()));
 
     // The default view display renders the embed and its library.
     $build = $this->container->get('entity_type.manager')->getViewBuilder('media')->view($media);

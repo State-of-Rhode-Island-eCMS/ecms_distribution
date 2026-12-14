@@ -43,3 +43,7 @@ block.settings.ecms_fillout_form:
         Range:
           min: 0
           max: 2000
+
+field.widget.settings.fillout_id:
+  type: field.widget.settings.string_textfield
+  label: 'Fillout form ID widget settings'

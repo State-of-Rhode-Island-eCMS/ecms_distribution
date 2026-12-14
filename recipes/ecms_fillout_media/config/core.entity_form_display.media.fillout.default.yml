@@ -5,6 +5,7 @@ dependencies:
     - field.field.media.fillout.field_media_fillout_id
     - media.type.fillout
   module:
+    - ecms_fillout
     - path
 id: media.fillout.default
 targetEntityType: media
@@ -18,7 +19,7 @@ content:
     settings: {  }
     third_party_settings: {  }
   field_media_fillout_id:
-    type: string_textfield
+    type: fillout_id
     weight: 1
     region: content
     settings:
