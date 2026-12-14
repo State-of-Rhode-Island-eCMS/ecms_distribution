@@ -8,6 +8,7 @@ dependencies:
     - canvas.component.block.system_branding_block
     - canvas.component.block.system_menu_block.footer
     - canvas.component.block.system_menu_block.main
+    - canvas.component.block.system_menu_block.social
     - canvas.component.block.system_messages_block
     - canvas.component.marker.page_content
     - canvas.component.sdc.bayberry.cta
@@ -211,6 +212,18 @@ component_tree:
     component_version: 075503dbc228a45c
     inputs:
       label: 'Related sites'
+      label_display: visible
+      level: 1
+      depth: 1
+      expand_all_items: false
+  33333333-3333-4333-8333-333333333339:
+    parent_uuid: 33333333-3333-4333-8333-333333333331
+    slot: column_3
+    uuid: 33333333-3333-4333-8333-333333333339
+    component_id: block.system_menu_block.social
+    component_version: 16c35015968c8404
+    inputs:
+      label: Follow
       label_display: visible
       level: 1
       depth: 1

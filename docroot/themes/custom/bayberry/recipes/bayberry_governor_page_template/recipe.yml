@@ -4,6 +4,8 @@ type: "Bayberry"
 recipes:
   - bayberry_canvas
   - bayberry_office_hours
+  # The footer's Follow column is the Social media menu block.
+  - bayberry_social
   # The footer sign-up form is a Fillout form block. The media item it shows
   # comes from bayberry_governor_content. This is the catalog recipe from the
   # repository's recipes/ directory, by its Drupal-root path.
@@ -28,6 +30,10 @@ config:
         default_page_variant: governor
     # The Office hours block in the "Need help?" band, from bayberry_office_hours.
     canvas.component.block.block_content.b7477e2a-b8a8-4673-b3b3-581450849e23:
+      setStatus: true
+    # The Social media menu block in the footer, from bayberry_social. Canvas
+    # switches on only the main and footer menu blocks by itself.
+    canvas.component.block.system_menu_block.social:
       setStatus: true
     # The site name is set when the site is created. The slogan is the line
     # under it in the page header.
