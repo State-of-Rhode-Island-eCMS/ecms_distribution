@@ -1,0 +1,11 @@
+name: "Governor office hours"
+description: "The Office of the Governor's office hours block, Monday to Friday, 8am to 5pm."
+type: "Bayberry"
+# The block is default content in content/, with a fixed UUID. Canvas names
+# its component after the block (block.block_content.<uuid>), and the Governor
+# page template places that component. Recipes create content after they
+# import config, so the block cannot sit in the page template recipe: its page
+# variant would be imported before the component exists. This recipe is applied
+# first instead.
+recipes:
+  - bayberry_office_hours

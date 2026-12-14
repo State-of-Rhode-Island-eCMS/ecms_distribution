@@ -1,6 +1,6 @@
 {
     "name": "rhodeislandecms/bayberry_office_hours",
-    "description": "An Office hours content block that shows whether an office or phone line is open now.",
+    "description": "The Office hours block type, which shows whether an office or phone line is open now.",
     "type": "drupal-recipe",
     "license": "GPL-2.0-or-later",
     "require": {
