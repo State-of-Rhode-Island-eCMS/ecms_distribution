@@ -31,9 +31,10 @@ component_tree:
   11111111-1111-4111-8111-111111111111:
     uuid: 11111111-1111-4111-8111-111111111111
     component_id: sdc.bayberry.page-header
-    component_version: 19d7a6ce2c5269bf
+    component_version: af46f750b69bc8df
     inputs:
       menu_label: Menu
+      close_label: Close
   11111111-1111-4111-8111-111111111112:
     parent_uuid: 11111111-1111-4111-8111-111111111111
     slot: branding
@@ -58,6 +59,24 @@ component_tree:
       level: 1
       depth: 1
       expand_all_items: false
+  11111111-1111-4111-8111-111111111115:
+    parent_uuid: 11111111-1111-4111-8111-111111111111
+    slot: menu_footer
+    uuid: 11111111-1111-4111-8111-111111111115
+    component_id: sdc.bayberry.phone-link
+    component_version: b564673ae0c0c32b
+    inputs:
+      number: '(401) 222-2080'
+  11111111-1111-4111-8111-111111111116:
+    parent_uuid: 11111111-1111-4111-8111-111111111111
+    slot: menu_footer
+    uuid: 11111111-1111-4111-8111-111111111116
+    component_id: block.block_content.b7477e2a-b8a8-4673-b3b3-581450849e23
+    component_version: e1d7ebe6a1b07a51
+    inputs:
+      label: 'Office hours'
+      label_display: '0'
+      view_mode: full
   11111111-1111-4111-8111-111111111114:
     parent_uuid: 11111111-1111-4111-8111-111111111111
     slot: tools
