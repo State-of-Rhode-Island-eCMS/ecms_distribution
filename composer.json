@@ -69,6 +69,7 @@
         "oomphinc/composer-installers-extender": "^2.0",
         "rhodeislandecms/ecms_canvas_editing": "^1.0",
         "rhodeislandecms/ecms_fillout_media": "^1.0",
+        "rhodeislandecms/ecms_gtranslate": "^1.0",
         "rhodeislandecms/ecms_profile": "2.0.14",
         "rhodeislandecms/ecms_sso": "^1.0",
         "wikimedia/composer-merge-plugin": "^2.0.1"
@@ -224,6 +225,7 @@
             "ignore": [
                 "rhodeislandecms/ecms_canvas_editing",
                 "rhodeislandecms/ecms_fillout_media",
+                "rhodeislandecms/ecms_gtranslate",
                 "rhodeislandecms/ecms_sso"
             ]
         }

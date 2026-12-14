@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "004432fae2d693e9c527a90418e2eaae",
+    "content-hash": "224b17f08d7e69b8e304d8035302f043",
     "packages": [
         {
             "name": "acquia/http-hmac-php",
@@ -17475,6 +17475,27 @@
                 "GPL-2.0-or-later"
             ],
             "description": "A Fillout form media type that editors place on pages.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "rhodeislandecms/ecms_gtranslate",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_gtranslate",
+                "reference": "63f6e32a9c7034fe55f54dc88bd12a53831236f5"
+            },
+            "require": {
+                "drupal/core": "^11.4",
+                "drupal/gtranslate": "^3.0"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "A Google Translate language select for eCMS sites.",
             "transport-options": {
                 "relative": true
             }
