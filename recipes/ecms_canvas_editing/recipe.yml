@@ -7,6 +7,9 @@ recipes:
   - core/recipes/image_media_type
 install:
   - canvas
+  # An icon picker on component props marked x-canvas-icon. It offers every
+  # icon pack the site has.
+  - canvas_icon_picker
   - image
   - views
 config:
