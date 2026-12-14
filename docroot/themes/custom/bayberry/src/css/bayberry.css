@@ -8,7 +8,7 @@
  *
  * Palettes (src/css/palettes/) are not imported here. Each site loads only its
  * own, as a separate file the theme adds to its global library. See
- * BayberryHooks::libraryInfoAlter().
+ * PaletteHooks::libraryInfoAlter().
  */
 @import "tailwindcss" source(none);
 
