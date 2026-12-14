@@ -1,0 +1,7 @@
+langcode: en
+status: true
+dependencies: {  }
+id: social
+label: 'Social media'
+description: "Links to the site's social media accounts. Name each link after its network: the theme shows the network's mark beside the name."
+locked: false

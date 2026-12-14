@@ -11,6 +11,7 @@ recipes:
   - bayberry_canvas
   - bayberry_news
   - bayberry_office_hours
+  - bayberry_social
   - bayberry_governor_page_template
   - bayberry_governor_content
 config:

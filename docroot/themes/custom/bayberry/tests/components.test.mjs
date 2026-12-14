@@ -126,6 +126,46 @@ describe("icons", () => {
   });
 });
 
+const socialDir = new URL("../assets/social/", import.meta.url);
+
+describe("social media marks", () => {
+  const map = twig("social-links").match(/\{% set networks = \{([\s\S]*?)\} %\}/)[1];
+  const networks = [...map.matchAll(/'[^']+': '([a-z]+)'/g)].map(([, network]) => network);
+  const marks = readdirSync(socialDir)
+    .filter((name) => name.endsWith(".svg"))
+    .map((name) => name.replace(/\.svg$/, ""));
+
+  it("exist for every network social-links maps, and the globe for the rest", () => {
+    assert.ok(networks.length > 0, "the networks map was not found in social-links.twig");
+    const missing = [...new Set([...networks, "website"])].filter((name) => !marks.includes(name));
+    assert.deepEqual(missing, []);
+  });
+
+  it("are only the ones social-links can show", () => {
+    const unused = marks.filter((name) => name !== "website" && !networks.includes(name));
+    assert.deepEqual(unused, []);
+  });
+
+  it("take the link's color and carry no name of their own", () => {
+    const problems = marks.filter((name) => {
+      const svg = readFileSync(new URL(`${name}.svg`, socialDir), "utf8");
+      return (
+        !/(fill|stroke)="currentColor"/.test(svg) ||
+        /#[0-9a-f]{3,8}\b/i.test(svg) ||
+        /<title|role=/.test(svg)
+      );
+    });
+    assert.deepEqual(problems, []);
+  });
+
+  it("ship with Simple Icons' license", () => {
+    assert.match(
+      readFileSync(new URL("LICENSE-simple-icons.md", socialDir), "utf8"),
+      /^# CC0 1\.0/,
+    );
+  });
+});
+
 describe("components", () => {
   it("exist", () => {
     assert.ok(names.length > 0);
