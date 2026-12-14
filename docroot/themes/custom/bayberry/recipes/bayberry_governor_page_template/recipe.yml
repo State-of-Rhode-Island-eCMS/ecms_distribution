@@ -1,19 +1,27 @@
 name: "Governor page template"
-description: "The Canvas page template that wraps every page of the Office of the Governor site, with its main and footer menu links."
+description: 'The Canvas page template that wraps every page of the Office of the Governor site: header, "Need help?" band and footer, with the main and footer menu links.'
 type: "Bayberry"
 recipes:
   - bayberry_canvas
+  - bayberry_office_hours
 # The menu links are default content in content/. The page header shows the
 # main menu and the footer shows the footer menu, both from core's System
 # module.
 install:
   - menu_link_content
+# config/core.design_token.bayberry_need_help_*.yml shrink the heading and the
+# spacing of the "Need help?" band (#need-help) to the mockup's. They need the
+# Design Tokens core patch: if it is ever removed, delete those four files, or
+# this recipe fails. The band then has the default spacing and heading size.
 config:
   strict: false
   actions:
     canvas.settings:
       simpleConfigUpdate:
         default_page_variant: governor
+    # The Office hours block in the "Need help?" band, from bayberry_office_hours.
+    canvas.component.block.block_content.b7477e2a-b8a8-4673-b3b3-581450849e23:
+      setStatus: true
     # The site name is set when the site is created. The slogan is the line
     # under it in the page header.
     system.site:

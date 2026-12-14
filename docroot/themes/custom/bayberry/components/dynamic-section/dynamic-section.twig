@@ -15,6 +15,10 @@
  *
  * Slots: header, cell_1, cell_2, cell_3.
  *
+ * The band's padding and the space between items in a cell come from the
+ * bayberry.space tokens, so a site can tighten one band with a design token
+ * override scoped to it.
+ *
  * Each map below pairs a prop value with whole class names. Tailwind finds
  * classes by scanning this file as text, so never build one from parts.
  */
@@ -42,7 +46,7 @@
   stretch: 'items-stretch',
 } %}
 
-{% set section_attributes = attributes.addClass('py-12').setAttribute('data-slot', 'dynamic-section') %}
+{% set section_attributes = attributes.addClass('section-spacing').setAttribute('data-slot', 'dynamic-section') %}
 {% if accent_rule|default(false) %}
   {% set section_attributes = section_attributes.addClass('border-t-4', 'border-accent') %}
 {% endif %}
@@ -61,12 +65,12 @@
       <div class="mb-5" data-slot="header">{{ header_content }}</div>
     {% endif %}
     <div class="grid gap-4 {{ columns_classes[columns]|default(columns_classes[1]) }} {{ columns == 2 ? split_classes[two_column_split|default('50-50')]|default(split_classes['50-50']) }} {{ align_classes[cell_align|default('top')]|default(align_classes.top) }}" data-slot="cells">
-      <div class="flex min-w-0 flex-col gap-5" data-slot="cell">{% block cell_1 %}{% endblock %}</div>
+      <div class="flex min-w-0 flex-col cell-gap" data-slot="cell">{% block cell_1 %}{% endblock %}</div>
       {% if columns >= 2 %}
-        <div class="flex min-w-0 flex-col gap-5" data-slot="cell">{% block cell_2 %}{% endblock %}</div>
+        <div class="flex min-w-0 flex-col cell-gap" data-slot="cell">{% block cell_2 %}{% endblock %}</div>
       {% endif %}
       {% if columns >= 3 %}
-        <div class="flex min-w-0 flex-col gap-5" data-slot="cell">{% block cell_3 %}{% endblock %}</div>
+        <div class="flex min-w-0 flex-col cell-gap" data-slot="cell">{% block cell_3 %}{% endblock %}</div>
       {% endif %}
     </div>
   </div>
