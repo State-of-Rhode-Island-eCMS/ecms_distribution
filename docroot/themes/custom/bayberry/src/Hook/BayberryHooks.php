@@ -126,12 +126,14 @@ class BayberryHooks {
    * Implements hook_preprocess_HOOK() for html templates.
    *
    * The front page's browser tab shows the site name alone, as in "Governor
-   * Helena Foulkes", not "Home | Governor Helena Foulkes".
+   * Helena Foulkes", not "Home | Governor Helena Foulkes". The title is
+   * replaced whole: Metatag, when installed, puts its whole title in a single
+   * key, so removing only the page title's key would leave the tab blank.
    */
   #[Hook('preprocess_html')]
   public function preprocessHtml(array &$variables): void {
     if (\Drupal::service('path.matcher')->isFrontPage()) {
-      unset($variables['head_title']['title']);
+      $variables['head_title'] = ['name' => \Drupal::config('system.site')->get('name')];
     }
   }
 
@@ -156,7 +158,9 @@ class BayberryHooks {
     $current = $alias_manager->getAliasByPath(\Drupal::service('path.current')->getPath());
     foreach ($variables['items'] as &$item) {
       $url = $item['url'] ?? NULL;
-      if (!$url instanceof Url || !$url->isRouted() || $url->getRouteName() === '<front>') {
+      // A route with an empty path would match every page: <front>, and
+      // <nolink> for a heading-only item.
+      if (!$url instanceof Url || !$url->isRouted() || $url->getInternalPath() === '') {
         continue;
       }
       $section = $alias_manager->getAliasByPath('/' . $url->getInternalPath());
