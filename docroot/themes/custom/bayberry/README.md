@@ -288,5 +288,5 @@ Remove the patch when the distribution moves to core 11.5, which includes the AP
 
 - Build job, after the existing gulp steps: Node from this directory's `.nvmrc`, then `npm ci && npm run build` here. `dist/` must be in the deployed artifact; `node_modules/` must not.
 - Test job: `npm ci && npm test && npm run format:check` here.
-- PHP tests: the `unit` and `kernel` suites in the root `phpunit.xml` include `tests/src/`. `composer test:php` runs the unit suite in the Test Drupal job. The Test Bayberry install workflow runs the kernel suite against its MySQL service. Locally: `ddev exec 'SIMPLETEST_DB="mysql://root:root@db/kt?module=mysql57" vendor/bin/phpunit --testsuite unit,kernel'`, after creating the `kt` database.
+- PHP tests: the `unit` and `kernel` suites in the root `phpunit.xml` include `tests/src/`. `composer test:php` runs every suite in the Test Drupal job, which has a MySQL service for the kernel tests. Locally: `ddev exec 'SIMPLETEST_DB="mysql://root:root@db/kt?module=mysql57" vendor/bin/phpunit --testsuite unit,kernel'`, after creating the `kt` database.
 - Composer skips a patch that fails to apply without failing the build. Add a step that fails if `docroot/core/lib/Drupal/Core/Theme/Entity/DesignToken.php` is missing.
