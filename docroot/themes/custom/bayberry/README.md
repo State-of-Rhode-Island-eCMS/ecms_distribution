@@ -49,6 +49,7 @@ bayberry.tokens.yml      design tokens (fonts, weights, widths, type sizes)
 logo.svg                 the logo, drawn in surface roles (see "The logo" below)
 bayberry.icons.yml       the "bayberry" icon pack for core's Icon API (see "Icons" below)
 assets/icons/            the pack's icons, copied from Lucide by `npm run icons`
+assets/social/           social media marks for the social-links component (see "Social media links" below)
 src/css/brand/           this site's identity: palette, surfaces, fonts
 src/css/base/            the shared system: Tailwind mapping, type, layout, elements
 src/css/generated/       built from the two sources above; not committed
@@ -102,6 +103,7 @@ The page template places Drupal's own blocks for the site branding and the menus
 | Any menu        | `templates/block/block--system-menu-block.html.twig`     | a `<nav>` named by the block's label |
 | Main navigation | `templates/navigation/menu--main.html.twig`              | `main-navigation`                    |
 | Footer          | `templates/navigation/menu--footer.html.twig`            | a plain list of links                |
+| Social media    | `templates/navigation/menu--social.html.twig`            | `social-links`                       |
 | Office hours    | `templates/field/field--office-hours.html.twig`          | `office-hours`                       |
 | GTranslate      | `templates/block/gtranslate.html.twig`                   | `language-select`                    |
 
@@ -174,6 +176,14 @@ The Signature component writes a name in the script face (Allura, `text-signatur
 
 `logo.svg` is the Rhode Island anchor and stars with the HOPE banner. Each fill is a surface role with a fallback, such as `var(--accent, #a87a00)`. Site Branding inlines the file, so the logo takes the colors of the band it sits on, in light and dark mode. Loaded as an image, as Drupal's logo setting does, it falls back to the colors for a white background.
 
+### Social media links
+
+The footer's Follow column is the "Social media" menu, from the `bayberry_social` recipe. Each link shows its network's mark beside its title. `social-links` picks the mark from the link's host, so a link to `x.com` or `twitter.com` gets X's. Any address not in its map gets a globe. Name each link after its network: the mark is hidden from screen readers, so the title names the link.
+
+The recipe starts the menu with RI.gov's Facebook, X and YouTube accounts. Replace them with the site's own at Structure → Menus → Social media. Only administrators can edit menus for now, the same as the main and footer menus.
+
+The marks are in `assets/social`, outside the icon pack, so editors don't see them in the icon picker. They come from [Simple Icons](https://simpleicons.org/) (CC0), because Lucide removed its brand icons in 1.0. The folder's README says how to add a network. `npm test` checks that every network in the map has a mark, and that every mark takes the link's color.
+
 ### Icons
 
 The icons are [Lucide](https://lucide.dev) line icons, served as the `bayberry` pack of Drupal core's Icon API. `bayberry.icons.yml` defines the pack and `assets/icons` holds the files. Render one in Twig with `{{ icon('bayberry', 'phone') }}`, or through the `icon` component.
@@ -211,6 +221,7 @@ Things Canvas is particular about. These were found on 1.12, and the templates a
 | `bayberry_canvas`                 | Canvas, limited to Bayberry's components, and the icon picker limited to the `bayberry` pack.           |
 | `bayberry_news`                   | The News content type, its type and action vocabularies, the News list, and its Canvas template.        |
 | `bayberry_office_hours`           | The Office hours block type and one block, which Site Admin edits.                                      |
+| `bayberry_social`                 | The Social media menu, starting with RI.gov's accounts.                                                 |
 | `bayberry_governor_page_template` | The Canvas page template (header, main content, "Need help?" band, footer), the menu links, the slogan. |
 | `bayberry_governor_content`       | The starting pages and their photos, sample news, and the front page and 404 page settings.             |
 

@@ -1,0 +1,17 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Social Links
+status: stable
+group: Internal
+description: |
+  The social media menu's links, each with its network's mark, picked by the
+  link's web address. Shows the top level only.
+# Rendered by templates/navigation/menu--social.html.twig. Editors place the
+# Social menu block in the page template's Page Footer instead.
+noUi: true
+props:
+  type: object
+  properties:
+    items:
+      type: object
+      title: Menu items
+      description: The menu tree's items, as Drupal's menu.html.twig receives them.

@@ -12,3 +12,6 @@ recipes/*/content/
 
 # See prettier.config.mjs.
 *.twig
+
+# Third-party license text, kept as published.
+assets/social/LICENSE-simple-icons.md
