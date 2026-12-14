@@ -1,0 +1,11 @@
+{
+    "name": "rhodeislandecms/bayberry_governor_office_hours",
+    "description": "The Office of the Governor's office hours block.",
+    "type": "drupal-recipe",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "drupal/core": "^11.4",
+        "drupal/canvas": "^1.14.1",
+        "rhodeislandecms/ecms_office_hours": "^1.0"
+    }
+}

@@ -1,0 +1,11 @@
+{
+    "name": "rhodeislandecms/ecms_office_hours",
+    "description": "An Office hours block type for eCMS sites.",
+    "type": "drupal-recipe",
+    "license": "GPL-2.0-or-later",
+    "version": "1.0.0",
+    "require": {
+        "drupal/core": "^11.4",
+        "drupal/office_hours": "^1.11"
+    }
+}

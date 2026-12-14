@@ -10,7 +10,8 @@ recipes:
   - bayberry_media
   - bayberry_canvas
   - bayberry_news
-  - bayberry_office_hours
+  - recipes/ecms_office_hours
+  - bayberry_governor_office_hours
   - bayberry_social
   - bayberry_governor_page_template
   - bayberry_governor_content

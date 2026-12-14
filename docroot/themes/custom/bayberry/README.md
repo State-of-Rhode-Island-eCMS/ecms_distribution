@@ -125,7 +125,7 @@ The "Need help?" band near the bottom of every page is built in the page templat
 
 The band is shorter than the others, as in the mockup. Four design token overrides in `bayberry_governor_page_template` (`core.design_token.bayberry_need_help_*`) set a 24px section heading and tighter spacing for `#need-help` alone. See "Design tokens and the core patch" below.
 
-The Office hours block comes from `bayberry_office_hours`. Its hours field is the [Office Hours](https://www.drupal.org/project/office_hours) module's. Site Admin edits the weekly hours and adds exception days, such as holidays, at Content → Blocks; an exception day without times means closed all day. The block has a fixed UUID, because Canvas names its component after it (`block.block_content.<uuid>`) and the page template refers to that name.
+The Office hours block type comes from the `ecms_office_hours` recipe, which is also in Project Browser. The Governor's block comes from `bayberry_governor_office_hours`. Its hours field is the [Office Hours](https://www.drupal.org/project/office_hours) module's. Site Admin edits the weekly hours and adds exception days, such as holidays, at Content → Blocks; an exception day without times means closed all day. The block has a fixed UUID, because Canvas names its component after it (`block.block_content.<uuid>`) and the page template refers to that name. Canvas switches off content block components; the block type's `enable_component` setting has `ecms_canvas_components` switch each new one on.
 
 The module's own display is not used. `src/Hook/OfficeHoursHooks.php` turns the field into data for the `office-hours` component, and `office-hours.js` works out in the browser whether the office is open, in the site's time zone. Pages can stay cached all day that way. Without JavaScript the component shows the weekly hours ("Open Monday to Friday, 8am to 5pm"). `tests/office-hours.test.mjs` runs the script against a fixed clock.
 
@@ -222,7 +222,8 @@ Things Canvas is particular about. These were found on 1.12, and the templates a
 | `bayberry_media`                  | Image and document media types.                                                                         |
 | `bayberry_canvas`                 | Canvas, limited to Bayberry's components, and the icon picker limited to the `bayberry` pack.           |
 | `bayberry_news`                   | The News content type, its type and action vocabularies, the News list, and its Canvas template.        |
-| `bayberry_office_hours`           | The Office hours block type and one block, which Site Admin edits.                                      |
+| `ecms_office_hours`               | The Office hours block type, which Site Admin edits. A catalog recipe in the repository's `recipes/`.   |
+| `bayberry_governor_office_hours`  | The Governor's Office hours block, Monday to Friday, 8am to 5pm.                                        |
 | `bayberry_social`                 | The Social media menu, starting with RI.gov's accounts.                                                 |
 | `bayberry_governor_page_template` | The Canvas page template (header, main content, "Need help?" band, footer), the menu links, the slogan. |
 | `bayberry_governor_content`       | The starting pages and their photos, sample news, and the front page and 404 page settings.             |

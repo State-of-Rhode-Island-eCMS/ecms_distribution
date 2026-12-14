@@ -1,0 +1,7 @@
+block_content.type.*.third_party.ecms_canvas_components:
+  type: mapping
+  label: 'Canvas component settings'
+  mapping:
+    enable_component:
+      type: boolean
+      label: 'Switch on the Canvas component of each new block of this type'
