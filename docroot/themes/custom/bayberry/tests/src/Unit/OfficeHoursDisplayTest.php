@@ -26,15 +26,17 @@ use Symfony\Component\Yaml\Yaml;
 class OfficeHoursDisplayTest extends UnitTestCase {
 
   /**
-   * The Office hours view display, as the recipe ships it.
+   * The Office hours view display, as the ecms_office_hours recipe ships it.
+   *
+   * The path is from the repository root, the parent of the Drupal root.
    */
-  private const DISPLAY = __DIR__ . '/../../../recipes/bayberry_office_hours/config/core.entity_view_display.block_content.office_hours.default.yml';
+  private const DISPLAY = '/../recipes/ecms_office_hours/config/core.entity_view_display.block_content.office_hours.default.yml';
 
   /**
    * Tests the formatter settings that decide the cache max-age.
    */
   public function testFormatterKeepsCachePermanent(): void {
-    $display = Yaml::parseFile(self::DISPLAY);
+    $display = Yaml::parseFile($this->root . self::DISPLAY);
     $settings = $display['content']['field_office_hours']['settings'];
 
     $this->assertContains($settings['show_closed'], ['all', 'open', 'none'], 'show_closed "current" or "next" gives pages a short cache max-age.');
