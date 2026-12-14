@@ -1,0 +1,30 @@
+{#
+/**
+ * @file
+ * Official Bar: the top bar on every page.
+ *
+ * It shows "Official State of Rhode Island website", the language select and
+ * the User Settings menu, as the ecms (Quahog) theme's top bar does.
+ *
+ * Slots: language. PageHooks::preprocessHtml() puts the GTranslate block
+ * there when the module is installed.
+ *
+ * The language select and Settings stay at the end of the row, also when the
+ * row wraps, so their panels open on the screen.
+ *
+ * PageHooks::preprocessHtml() adds it to page_top, so it renders above the
+ * Canvas page template on every page.
+ *
+ * @see components/language-select
+ * @see components/user-settings
+ */
+#}
+<div{{ attributes.addClass('relative').setAttribute('data-surface', 'official').setAttribute('data-slot', 'official-bar') }}>
+  <div class="page-width flex min-h-11 flex-wrap items-center justify-between gap-x-3" data-slot="container">
+    <p class="text-small py-1" data-slot="tagline">{{ 'Official State of Rhode Island website'|t }}</p>
+    <div class="ms-auto flex items-center gap-x-4" data-slot="tools">
+      {% block language %}{{ language }}{% endblock %}
+      {% include 'bayberry:user-settings' only %}
+    </div>
+  </div>
+</div>
