@@ -143,7 +143,9 @@
  *
  * Below the xl breakpoint the navigation is a panel under the header row,
  * shown while the Menu button's aria-expanded is "true" (page-header.js sets
- * it). Without JavaScript (html.no-js) the button is hidden and the navigation
+ * it). The open panel is part of the header, so it pushes the page down: laid
+ * over the page, it would leave the end of whatever it covers showing under
+ * it. Without JavaScript (html.no-js) the button is hidden and the navigation
  * is always shown, on a row of its own.
  *
  * These sit in the components layer so utilities can still override them.
@@ -156,14 +158,13 @@
     }
   }
 
+  /* The panel's top border runs past the gutters to the edges of the page. */
   :root.js [data-slot="page-header"] [data-slot="navigation"] {
     @variant max-xl {
-      position: absolute;
-      inset-inline: 0;
-      top: 100%;
+      flex-basis: calc(100% + 2 * var(--bayberry-width-gutter));
+      margin-inline: calc(-1 * var(--bayberry-width-gutter));
       padding: 0.25rem var(--bayberry-width-gutter) 1rem;
       border-top: 1px solid var(--border);
-      background-color: var(--surface);
     }
   }
 
