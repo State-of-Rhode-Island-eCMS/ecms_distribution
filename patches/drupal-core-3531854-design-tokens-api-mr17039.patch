@@ -9,8 +9,9 @@ Changed from the merge request for the 11.4 distribution:
   - Tests and the spelling dictionary are left out.
   - system_update_11501() is left out. Recording an 11.5 update number on an
     11.4 site would make it skip later 11.4 system updates. A fresh install
-    creates the design_token entity type by itself. Existing sites need it
-    installed by a deploy step (see the Bayberry theme README).
+    creates the design_token entity type by itself. On existing sites,
+    system_post_update_install_design_token_entity_type() installs it. That
+    post-update is added here; it is not in the merge request.
   - The core.services.yml hunk is rerolled so it applies to 11.4.14 without fuzz.
 
 diff --git a/core/config/schema/core.entity.schema.yml b/core/config/schema/core.entity.schema.yml
@@ -1737,4 +1738,26 @@ index 0000000000000000000000000000000000000000..d176d8486bcfa30c547c1d02a30c1d6b
 +    }
 +  }
 +
++}
+diff --git a/core/modules/system/system.post_update.php b/core/modules/system/system.post_update.php
+--- a/core/modules/system/system.post_update.php
++++ b/core/modules/system/system.post_update.php
+@@ -180,3 +180,18 @@
+     $state->set('install_time', \Drupal::time()->getRequestTime());
+   }
+ }
++
++/**
++ * Install the design_token entity type on sites installed before the patch.
++ *
++ * Distribution change, not in the merge request: it replaces
++ * system_update_11501(). A post-update is keyed by name, so it records no
++ * 11.5 update number. Core 11.5's system_update_11501() installs the entity
++ * type only when it is missing, so it does nothing after this.
++ */
++function system_post_update_install_design_token_entity_type(): void {
++  $manager = \Drupal::entityDefinitionUpdateManager();
++  if (!$manager->getEntityType('design_token')) {
++    $manager->installEntityType(\Drupal::entityTypeManager()->getDefinition('design_token'));
++  }
 +}
