@@ -9,6 +9,10 @@
  * language restores the original text.
  */
 ((Drupal, once) => {
+  /** How long a choice waits for GTranslate's script: 100 tries of 100ms. */
+  const WAIT_TRIES = 100;
+  const WAIT_MS = 100;
+
   /** Google's codes that differ from GTranslate's. */
   const fromGoogle = { "pt-PT": "pt-pt" };
 
@@ -44,11 +48,26 @@
         select.addEventListener("pointerenter", wake);
         select.addEventListener("focus", wake);
 
-        select.addEventListener("change", () => {
-          wake();
+        // GTranslate's script loads after the page. A choice made before it
+        // is ready waits for it, then translates to the select's value at
+        // that time. The script's wake-up listener only exists once it has
+        // run, so wake it again just before translating.
+        let pending = null;
+        const translate = (tries = 0) => {
           if (typeof window.doGTranslate === "function") {
+            pending = null;
+            wake();
             window.doGTranslate(`${source}|${select.value}`);
+          } else if (tries < WAIT_TRIES) {
+            pending = setTimeout(() => translate(tries + 1), WAIT_MS);
+          } else {
+            pending = null;
           }
+        };
+
+        select.addEventListener("change", () => {
+          clearTimeout(pending);
+          translate();
         });
       });
     },
