@@ -3,8 +3,8 @@ name: Page Title
 status: stable
 group: Layout
 description: |
-  The blue band at the top of an inside page, holding the page's main (h1)
-  heading. Use it once, as the first thing on the page.
+  The band in the site's primary color at the top of an inside page, holding
+  the page's main (h1) heading. Use it once, as the first thing on the page.
 props:
   type: object
   required:
