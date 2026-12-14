@@ -11,6 +11,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\Url;
 
 /**
  * Hook implementations for the Bayberry theme.
@@ -119,6 +120,52 @@ class BayberryHooks {
       'timezone' => \Drupal::config('system.date')->get('timezone.default') ?: date_default_timezone_get(),
       'summary' => $this->officeHoursSummary($week),
     ];
+  }
+
+  /**
+   * Implements hook_preprocess_HOOK() for html templates.
+   *
+   * The front page's browser tab shows the site name alone, as in "Governor
+   * Helena Foulkes", not "Home | Governor Helena Foulkes". The title is
+   * replaced whole: Metatag, when installed, puts its whole title in a single
+   * key, so removing only the page title's key would leave the tab blank.
+   */
+  #[Hook('preprocess_html')]
+  public function preprocessHtml(array &$variables): void {
+    if (\Drupal::service('path.matcher')->isFrontPage()) {
+      $variables['head_title'] = ['name' => \Drupal::config('system.site')->get('name')];
+    }
+  }
+
+  /**
+   * Implements hook_preprocess_HOOK() for menu templates.
+   *
+   * In the main menu, flags the link for the section the current page is in,
+   * by path: on /get-involved/share-an-idea, the link to /get-involved. Pages
+   * below a section are not in the menu, so Drupal's active trail can't find
+   * the section. Drupal itself marks a link to the current page.
+   *
+   * @see components/main-navigation
+   */
+  #[Hook('preprocess_menu')]
+  public function preprocessMenu(array &$variables): void {
+    if (($variables['menu_name'] ?? NULL) !== 'main' || empty($variables['items'])) {
+      return;
+    }
+
+    $variables['#cache']['contexts'][] = 'url.path';
+    $alias_manager = \Drupal::service('path_alias.manager');
+    $current = $alias_manager->getAliasByPath(\Drupal::service('path.current')->getPath());
+    foreach ($variables['items'] as &$item) {
+      $url = $item['url'] ?? NULL;
+      // A route with an empty path would match every page: <front>, and
+      // <nolink> for a heading-only item.
+      if (!$url instanceof Url || !$url->isRouted() || $url->getInternalPath() === '') {
+        continue;
+      }
+      $section = $alias_manager->getAliasByPath('/' . $url->getInternalPath());
+      $item['in_section'] = str_starts_with($current, rtrim($section, '/') . '/');
+    }
   }
 
   /**

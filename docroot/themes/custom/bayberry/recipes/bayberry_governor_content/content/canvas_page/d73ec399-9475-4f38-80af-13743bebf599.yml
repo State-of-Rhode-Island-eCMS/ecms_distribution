@@ -1,0 +1,68 @@
+_meta:
+  version: '1.0'
+  entity_type: canvas_page
+  uuid: d73ec399-9475-4f38-80af-13743bebf599
+  default_langcode: en
+default:
+  status:
+    -
+      value: true
+  owner:
+    -
+      target_id: 0
+  title:
+    -
+      value: 'Share an idea'
+  components:
+    -
+      uuid: 521d3f4b-8cb4-4966-95dc-e8e002740960
+      component_id: sdc.bayberry.page-title
+      inputs:
+        lead: 'What could the state fix quickly? Tell us the problem and your idea to help Rhode Island work better for everyone.'
+        eyebrow: 'Get involved'
+        heading: 'Share an idea'
+        eyebrow_url: /get-involved
+    -
+      uuid: f2282477-969f-4b62-a6f3-81ecbc265228
+      component_id: sdc.bayberry.dynamic-section
+      inputs:
+        width: narrow
+        surface: default
+        cell_align: top
+        accent_rule: false
+        column_count: 1
+        two_column_split: 50-50
+    -
+      parent_uuid: f2282477-969f-4b62-a6f3-81ecbc265228
+      slot: cell_1
+      uuid: b2cce0ae-1081-4841-800f-13b1efb09255
+      component_id: sdc.bayberry.form-container
+      inputs: {  }
+    -
+      parent_uuid: b2cce0ae-1081-4841-800f-13b1efb09255
+      slot: form
+      uuid: 7f918f16-81b8-4269-8321-181b2ab93943
+      component_id: sdc.bayberry.heading
+      inputs:
+        text: 'Share your idea'
+        level: h2
+        style: section
+        visually_hidden: false
+    -
+      parent_uuid: b2cce0ae-1081-4841-800f-13b1efb09255
+      slot: form
+      uuid: d5935f05-5740-47d0-a3c6-3325e4500df4
+      component_id: block.ecms_fillout_form
+      inputs:
+        label: 'Share an idea'
+        media: 2a0ba686-696c-4cfa-9d47-1954cb03cfa5
+        height: 600
+        extra_room: 0
+        label_display: '0'
+  path:
+    -
+      alias: /get-involved/share-an-idea
+      langcode: en
+  revision_translation_affected:
+    -
+      value: true

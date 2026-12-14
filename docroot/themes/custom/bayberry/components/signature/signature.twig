@@ -1,0 +1,21 @@
+{#
+/**
+ * @file
+ * Signature: a name in the script face, with an optional title under it.
+ *
+ * Props:
+ * - name: the name as signed.
+ * - title: the signer's full name and title.
+ *
+ * Screen readers hear "Signed, <name>", since the script face carries the
+ * meaning visually.
+ */
+#}
+<div{{ attributes.addClass('mt-6').setAttribute('data-slot', 'signature') }}>
+  <p class="text-signature text-heading" data-slot="name">
+    <span class="sr-only">{{ 'Signed,'|t }} </span>{{ name }}
+  </p>
+  {% if title|default('') %}
+    <p class="text-body mt-1 font-bold" data-slot="title">{{ title }}</p>
+  {% endif %}
+</div>

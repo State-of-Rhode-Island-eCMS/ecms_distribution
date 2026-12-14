@@ -144,6 +144,28 @@ The list hands off to components hidden from editors, as the blocks above do:
 - Drupal renders the filter's label, select and button, so their styles are in `src/css/base/elements.css`, scoped to the News List. The theme has no site-wide form styles yet.
 - `BayberryHooks::formViewsExposedFormAlter()` labels the dropdown's empty choice "All types" in place of Views' "- Any -". It also adds the `taxonomy_term_list:news_type` cache tag, which core's term filter leaves out, so cached News lists drop when a type is added or renamed.
 
+### The Governor's pages
+
+`bayberry_governor_content` holds the site's starting Canvas pages, built to match the prototype with no content entry. Each one is a page in its own right, and editors change it in Canvas like any other.
+
+- **Home** (`/home`, the front page): the Hero, with the Governor's photo and two buttons, then two Dynamic Sections of three Icon Cards each ("How can we help you?" and "Get involved", on the subtle surface).
+- **About** (`/about`): a Page Title, then a two-column Dynamic Section with two photos beside the Governor's letter and her Signature. The letter is the prototype's draft, written for the Governor and her communications team to review.
+- **How Can We Help You** (`/how-can-we-help`): three Icon Cards, then a "Call us" box with the Office hours block (`#problem`), then "Find state services" (`#find-help`): an Accordion of ten agencies, each listing its links.
+- **Invite the Governor** (`/how-can-we-help/invite-the-governor`): the event request form and a "Questions?" box.
+- **News** (`/news`): see "News" above.
+- **Get Involved** (`/get-involved`) and its three pages, **Share an idea**, **Be part of the team** and **Join a board or commission** (`/get-involved/share-an-idea`, `/join-the-team`, `/boards-and-commissions`). Each of the three holds its form.
+- **Page not found** (`/page-not-found`): the 404 page, with links to Home and How can we help you.
+
+The recipe sets `/home` as the front page and `/page-not-found` as the 404 page by alias, since a page's ID differs from site to site. `BayberryHooks::preprocessHtml()` drops "Home" from the front page's browser tab, so it reads "Governor Helena Foulkes".
+
+The main menu underlines the link for the current page, and for the section a page sits in: on Share an idea, "Get Involved". Drupal marks a link to the current page with `aria-current="page"`. Pages below a section aren't in the menu, so `BayberryHooks::preprocessMenu()` matches the section by path, and the link gets `aria-current="true"`. A page joins a section by its path, as `/get-involved/share-an-idea` does.
+
+The photos come from the prototype, which is public.
+
+Each form is a Form Container holding a heading and the Fillout form block, which points at a Fillout form media item in `content/media`. The prototype's "Have a problem" form, under "Call us", is not built: it has no Fillout form yet.
+
+The Signature component writes a name in the script face (Allura, `text-signature`), with an optional title under it. Screen readers hear "Signed, Helena Foulkes".
+
 ### The logo
 
 `logo.svg` is the Rhode Island anchor and stars with the HOPE banner. Each fill is a surface role with a fallback, such as `var(--accent, #a87a00)`. Site Branding inlines the file, so the logo takes the colors of the band it sits on, in light and dark mode. Loaded as an image, as Drupal's logo setting does, it falls back to the colors for a white background.
@@ -186,7 +208,7 @@ Things Canvas is particular about. These were found on 1.12, and the templates a
 | `bayberry_news`                   | The News content type, its type and action vocabularies, the News list, and its Canvas template.        |
 | `bayberry_office_hours`           | The Office hours block type and one block, which Site Admin edits.                                      |
 | `bayberry_governor_page_template` | The Canvas page template (header, main content, "Need help?" band, footer), the menu links, the slogan. |
-| `bayberry_governor_content`       | Starting pages, media and sample news.                                                                  |
+| `bayberry_governor_content`       | The starting pages and their photos, sample news, and the front page and 404 page settings.             |
 
 `bayberry_governor_site` also sets the site's time zone to America/New_York, which the office hours follow.
 
@@ -218,7 +240,7 @@ ddev governor-drush content:export canvas_page <id> --with-dependencies \
   --dir=themes/custom/bayberry/recipes/bayberry_governor_content/content
 ```
 
-`--with-dependencies` brings the media and files a page uses. Use `node` in place of `canvas_page` for a news item, `menu_link_content` for a menu link (menu links go in `bayberry_governor_page_template/content`), and `taxonomy_term` for a News type or Governor's action term (terms go in `bayberry_news/content`). On a news item, `--with-dependencies` also copies its terms. Delete those copies: the terms belong to `bayberry_news`.
+`--with-dependencies` brings the media and files a page uses. Check what it writes: an image file exports under a month folder (`public://2026-12/`); change its `uri` to `public://images/`. A media item's name can come out as its file name; give it a readable one. Use `node` in place of `canvas_page` for a news item, `menu_link_content` for a menu link (menu links go in `bayberry_governor_page_template/content`), and `taxonomy_term` for a News type or Governor's action term (terms go in `bayberry_news/content`). On a news item, `--with-dependencies` also copies its terms. Delete those copies: the terms belong to `bayberry_news`.
 
 The exporter leaves out a node's created time, so every imported item would get the same second. The sample news items have `created` added by hand, a minute apart, which keeps the list in the mockup's order. Add it again after re-exporting one.
 

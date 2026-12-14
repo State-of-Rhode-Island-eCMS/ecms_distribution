@@ -143,27 +143,30 @@
  *
  * Below the xl breakpoint the navigation is a panel under the header row,
  * shown while the Menu button's aria-expanded is "true" (page-header.js sets
- * it). Without JavaScript (html.no-js) the button is hidden and the navigation
+ * it). The open panel is part of the header, so it pushes the page down: laid
+ * over the page, it would leave the end of whatever it covers showing under
+ * it. Without JavaScript (html.no-js) the button is hidden and the navigation
  * is always shown, on a row of its own.
  *
  * These sit in the components layer so utilities can still override them.
  */
 @layer components {
+  /* Last, so the tools stay in the header row beside the Menu button. */
   [data-slot="page-header"] [data-slot="navigation"] {
     @variant max-xl {
+      order: 1;
       flex-basis: 100%;
       padding-bottom: 1rem;
     }
   }
 
+  /* The panel's top border runs past the gutters to the edges of the page. */
   :root.js [data-slot="page-header"] [data-slot="navigation"] {
     @variant max-xl {
-      position: absolute;
-      inset-inline: 0;
-      top: 100%;
+      flex-basis: calc(100% + 2 * var(--bayberry-width-gutter));
+      margin-inline: calc(-1 * var(--bayberry-width-gutter));
       padding: 0.25rem var(--bayberry-width-gutter) 1rem;
       border-top: 1px solid var(--border);
-      background-color: var(--surface);
     }
   }
 
@@ -179,8 +182,18 @@
     display: none;
   }
 
-  /* The current page's link. Drupal adds aria-current="page" to it. */
-  [data-slot="main-navigation"] a[aria-current="page"] {
+  /*
+   * The links have no underline, except the current page's or section's.
+   * Drupal adds aria-current="page" to a link to the current page; the
+   * component adds aria-current="true" to the link for the section the page is
+   * in. Both rules are here, not a no-underline utility on the link, which
+   * would win over the current link's rule.
+   */
+  [data-slot="main-navigation"] a {
+    text-decoration-line: none;
+  }
+
+  [data-slot="main-navigation"] a[aria-current] {
     text-decoration-line: underline;
     text-decoration-thickness: 3px;
     text-underline-offset: 0.3em;

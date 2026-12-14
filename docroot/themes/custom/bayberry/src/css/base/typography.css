@@ -142,3 +142,11 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
+
+/* A handwritten signature, in the script face. */
+@utility text-signature {
+  font-family: var(--bayberry-font-script);
+  font-weight: var(--bayberry-weight-regular);
+  font-size: calc(var(--bayberry-text-signature) * var(--fs));
+  line-height: calc(1 * var(--lh));
+}
