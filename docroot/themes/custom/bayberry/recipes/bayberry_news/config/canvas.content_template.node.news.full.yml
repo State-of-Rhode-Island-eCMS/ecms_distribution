@@ -2,6 +2,7 @@ langcode: en
 status: true
 dependencies:
   config:
+    - canvas.component.sdc.bayberry.cta
     - canvas.component.sdc.bayberry.dynamic-section
     - canvas.component.sdc.bayberry.news-details
     - canvas.component.sdc.bayberry.page-title
@@ -18,12 +19,15 @@ dependencies:
     - filter.format.full_html
     - media.type.document
     - node.type.news
+    - taxonomy.vocabulary.news_action
+    - taxonomy.vocabulary.news_type
   module:
     - file
     - link
     - media
     - node
     - options
+    - taxonomy
 id: node.news.full
 content_entity_type_id: node
 content_entity_type_bundle: news
@@ -41,7 +45,7 @@ component_tree:
       eyebrow_url: /news
       eyebrow_detail:
         sourceType: entity-field
-        expression: 'ℹ︎␜entity:node:news␝field_news_type␞␟label'
+        expression: 'ℹ︎␜entity:node:news␝field_news_type␞␟entity␜␜entity:taxonomy_term␝name␞␟value'
       date:
         sourceType: entity-field
         expression: 'ℹ︎␜entity:node:news␝field_news_date␞␟value'
@@ -78,12 +82,26 @@ component_tree:
         expression: 'ℹ︎␜entity:node:news␝field_news_number␞␟value'
       action:
         sourceType: entity-field
-        expression: 'ℹ︎␜entity:node:news␝field_news_action␞␟value'
+        expression: 'ℹ︎␜entity:node:news␝field_news_action␞␟entity␜␜entity:taxonomy_term␝name␞␟value'
       document:
         sourceType: entity-field
         expression: 'ℹ︎␜entity:node:news␝field_news_document␞␟entity␜␜entity:media:document␝field_media_document␞␟{src↝entity␜␜entity:file␝uri␞␟url,filename↝entity␜␜entity:file␝filename␞␟value,filesize↝entity␜␜entity:file␝filesize␞␟value,mimetype↝entity␜␜entity:file␝filemime␞␟value}'
+      document_label:
+        sourceType: entity-field
+        expression: 'ℹ︎␜entity:node:news␝field_news_document␞␟entity␜␜entity:media␝name␞␟value'
       contact:
         sourceType: entity-field
         expression: 'ℹ︎␜entity:node:news␝field_news_contact␞␟value'
+  '1:cell_1:2:44444444-4444-4444-8444-444444444445':
+    parent_uuid: 44444444-4444-4444-8444-444444444442
+    slot: cell_1
+    uuid: 44444444-4444-4444-8444-444444444445
+    component_id: sdc.bayberry.cta
+    component_version: a265f690b5621a6b
+    inputs:
+      text: 'All news'
+      url: /news
+      variant: link
+      direction: back
 exposed_slots: {  }
 page_variant: null

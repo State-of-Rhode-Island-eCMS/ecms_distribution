@@ -9,7 +9,7 @@ field_name: field_news_summary
 entity_type: node
 bundle: news
 label: Summary
-description: ''
+description: 'One or two plain sentences, shown in the News list.'
 required: true
 translatable: true
 default_value: {  }

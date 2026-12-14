@@ -4,15 +4,24 @@ dependencies:
   config:
     - field.storage.node.field_news_action
     - node.type.news
+    - taxonomy.vocabulary.news_action
 id: node.news.field_news_action
 field_name: field_news_action
 entity_type: node
 bundle: news
-label: Action
-description: ''
+label: "Governor's action"
+description: 'Legislative transmittal messages only: what the Governor did with the bill.'
 required: false
 translatable: true
 default_value: {  }
 default_value_callback: ''
-settings: {  }
-field_type: string
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      news_action: news_action
+    sort:
+      field: weight
+      direction: asc
+    auto_create: false
+field_type: entity_reference

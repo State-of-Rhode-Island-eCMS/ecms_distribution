@@ -3,14 +3,13 @@ status: true
 dependencies:
   module:
     - node
+    - taxonomy
 id: node.field_news_action
 field_name: field_news_action
 entity_type: node
-type: string
+type: entity_reference
 settings:
-  max_length: 255
-  case_sensitive: false
-  is_ascii: false
+  target_type: taxonomy_term
 module: core
 locked: false
 cardinality: 1
