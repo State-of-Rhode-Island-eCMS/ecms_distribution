@@ -1,0 +1,37 @@
+{#
+/**
+ * @file
+ * News Teaser: one row of the News list.
+ *
+ * Props:
+ * - title: the item's title, linked to the item.
+ * - url: the item's page.
+ * - date: an ISO date (2027-01-05), shown as "Jan 5, 2027".
+ * - type: the kind of news item, shown as a tag.
+ * - summary: a sentence or two.
+ * - heading_level: h2 | h3 | h4, the title's element. Defaults to h3.
+ *
+ * The date sits in its own column from the md breakpoint, and above the rest
+ * on small screens.
+ */
+#}
+{% set tag = heading_level|default('h3') in ['h2', 'h3', 'h4'] ? heading_level|default('h3') : 'h3' %}
+<article{{ attributes.addClass('grid', 'gap-1.5', 'md:grid-cols-[10rem_1fr]', 'md:gap-7').setAttribute('data-slot', 'news-teaser') }}>
+  {% if date|default('') %}
+    <p class="text-h3 text-heading uppercase" data-slot="date">
+      {# format_date translates the month name. Twig's own date filter is always English. #}
+      <time datetime="{{ date|date('Y-m-d') }}">{{ date|date('U')|format_date('custom', 'M j, Y') }}</time>
+    </p>
+  {% endif %}
+  <div data-slot="body">
+    {% if type|default('') %}
+      <p class="text-overline bg-tag text-on-tag mb-2 inline-block px-2 py-0.5" data-slot="type">{{ type }}</p>
+    {% endif %}
+    <{{ tag }} class="text-title text-on-surface mb-1.5" data-slot="title">
+      <a href="{{ url }}" class="text-on-surface hover:text-on-surface no-underline hover:underline">{{ title }}</a>
+    </{{ tag }}>
+    {% if summary|default('') %}
+      <p class="text-body text-on-surface-muted" data-slot="summary">{{ summary }}</p>
+    {% endif %}
+  </div>
+</article>

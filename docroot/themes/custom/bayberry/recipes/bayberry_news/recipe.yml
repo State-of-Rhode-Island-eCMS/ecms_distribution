@@ -1,5 +1,5 @@
 name: "Bayberry news"
-description: "The News content type: press releases, executive orders and legislative transmittal messages."
+description: "The News content type for press releases, executive orders and legislative transmittal messages, with its type and action vocabularies, the News list and its Canvas template."
 type: "Bayberry"
 recipes:
   - bayberry_roles
@@ -11,6 +11,12 @@ install:
   - datetime
   - options
   - text
+  - taxonomy
+  - views
+  # News items get paths such as /news/<title>.
+  - pathauto
+# The terms of both vocabularies are default content in content/, with fixed
+# UUIDs, so recipes and sample content can refer to them.
 config:
   strict:
     # Field storages set the database layout, so they must match exactly.
@@ -49,3 +55,13 @@ config:
         - "view own unpublished content"
         - "view news revisions"
         - "revert news revisions"
+        # Site Admin adds and renames news types and Governor's actions.
+        # Deleting a term would leave the items that use it without one, so
+        # only Drupal_Admin deletes terms.
+        - "access taxonomy overview"
+        - "create terms in news_type"
+        - "edit terms in news_type"
+        - "view term revisions in news_type"
+        - "create terms in news_action"
+        - "edit terms in news_action"
+        - "view term revisions in news_action"

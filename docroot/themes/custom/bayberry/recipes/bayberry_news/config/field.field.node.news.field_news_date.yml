@@ -11,10 +11,13 @@ field_name: field_news_date
 entity_type: node
 bundle: news
 label: Date
-description: ''
+description: 'The date it was issued or signed. The News list is sorted by it, newest first.'
 required: true
 translatable: true
-default_value: {  }
+default_value:
+  -
+    default_date_type: now
+    default_date: now
 default_value_callback: ''
 settings: {  }
 field_type: datetime

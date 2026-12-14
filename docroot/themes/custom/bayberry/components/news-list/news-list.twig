@@ -1,0 +1,34 @@
+{#
+/**
+ * @file
+ * News List: news items between rules, newest first.
+ *
+ * Props:
+ * - heading: a visually hidden h2 naming the list, so the items' h3 titles
+ *   sit under a heading.
+ *
+ * Slots:
+ * - filter: a form above the list. Its selects and buttons are styled in
+ *   src/css/base/elements.css.
+ * - items: li elements, one per item, each holding a News Teaser. They go
+ *   straight inside the ul.
+ * - empty: shown in place of the list when items is empty.
+ * - pager: below the list.
+ */
+#}
+<div{{ attributes.setAttribute('data-slot', 'news-list') }}>
+  {% if heading|default('') %}
+    <h2 class="sr-only" data-slot="heading">{{ heading }}</h2>
+  {% endif %}
+  {% if filter|default('') is not empty %}
+    <div class="mb-8" data-slot="filter">{{ filter }}</div>
+  {% endif %}
+  {% if items|default('') is not empty %}
+    <ul class="border-border border-t" data-slot="items">
+      {{ items }}
+    </ul>
+  {% elseif empty|default('') is not empty %}
+    <div class="text-body border-border border-t pt-6" data-slot="empty">{{ empty }}</div>
+  {% endif %}
+  {{ pager|default('') }}
+</div>

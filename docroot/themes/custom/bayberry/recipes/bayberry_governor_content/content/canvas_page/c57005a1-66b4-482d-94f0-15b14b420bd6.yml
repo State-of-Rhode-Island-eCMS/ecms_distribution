@@ -1,0 +1,50 @@
+_meta:
+  version: '1.0'
+  entity_type: canvas_page
+  uuid: c57005a1-66b4-482d-94f0-15b14b420bd6
+  default_langcode: en
+default:
+  status:
+    -
+      value: true
+  owner:
+    -
+      target_id: 0
+  title:
+    -
+      value: News
+  components:
+    -
+      uuid: 55555555-5555-4555-8555-555555555551
+      component_id: sdc.bayberry.page-title
+      inputs:
+        lead: 'Press Releases, Executive Orders, and Legislative Transmittal Messages'
+        eyebrow: News
+        heading: 'From the Office of the Governor'
+    -
+      uuid: 55555555-5555-4555-8555-555555555552
+      component_id: sdc.bayberry.dynamic-section
+      inputs:
+        width: default
+        surface: inherit
+        cell_align: top
+        accent_rule: false
+        column_count: 1
+        two_column_split: 50-50
+    -
+      parent_uuid: 55555555-5555-4555-8555-555555555552
+      slot: cell_1
+      uuid: 55555555-5555-4555-8555-555555555553
+      component_id: block.views_block.news-block_1
+      inputs:
+        label: 'News list'
+        views_label: ''
+        label_display: '0'
+        items_per_page: null
+  path:
+    -
+      alias: /news
+      langcode: en
+  revision_translation_affected:
+    -
+      value: true

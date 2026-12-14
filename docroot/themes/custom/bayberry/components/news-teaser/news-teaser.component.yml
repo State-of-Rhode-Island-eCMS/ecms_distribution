@@ -1,0 +1,53 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: News Teaser
+status: stable
+group: Internal
+description: |
+  One news item in the News list: its date, its type, its title as a link and
+  its summary.
+# The News teaser template (templates/content/node--news--teaser.html.twig)
+# renders this from the node. Editors place the News list, not single teasers.
+noUi: true
+props:
+  type: object
+  required:
+    - title
+    - url
+  properties:
+    title:
+      type: string
+      title: Title
+      examples:
+        - "Sample press release: headline goes here"
+    url:
+      type: string
+      format: uri-reference
+      title: Link
+      examples:
+        - /news/sample-press-release
+    date:
+      type: string
+      format: date
+      title: Date
+      # No example on purpose: see the Page Title component.
+    type:
+      type: string
+      title: Type
+      description: The kind of news item, shown as a tag.
+      examples:
+        - Press Release
+    summary:
+      type: string
+      title: Summary
+      examples:
+        - Placeholder text. Shows how a press release looks on the new site.
+    heading_level:
+      type: string
+      title: Heading level
+      description: The title's element. The News list has its own h2, so its items are h3.
+      enum:
+        - h2
+        - h3
+        - h4
+      examples:
+        - h3

@@ -12,7 +12,7 @@ field_name: field_news_body
 entity_type: node
 bundle: news
 label: Body
-description: ''
+description: 'Press releases open with a dateline. Executive orders and transmittal messages give a short plain-language summary.'
 required: true
 translatable: true
 default_value: {  }
