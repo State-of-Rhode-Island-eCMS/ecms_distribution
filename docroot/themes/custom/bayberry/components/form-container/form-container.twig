@@ -4,13 +4,14 @@
  * Form Container: the box around a form.
  *
  * Slots:
- * - form: the form.
+ * - form: the form, with any heading or text that goes with it. They stack
+ *   with a gap between them.
  *
  * The form itself comes from another component or block. This sets the
  * default surface so the form's fields and text have a white background to
  * sit on wherever the container is placed.
  */
 #}
-<div{{ attributes.addClass('border-border', 'border-2', 'p-5.5').setAttribute('data-surface', 'default').setAttribute('data-slot', 'form-container') }}>
+<div{{ attributes.addClass('border-border', 'flex', 'flex-col', 'gap-4', 'border-2', 'p-5.5').setAttribute('data-surface', 'default').setAttribute('data-slot', 'form-container') }}>
   {% block form %}{% endblock %}
 </div>

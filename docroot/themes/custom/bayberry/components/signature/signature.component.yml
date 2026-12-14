@@ -1,0 +1,24 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Signature
+status: stable
+group: Text
+description: |
+  A name written in a script face, as a signature, with an optional title under
+  it. Use it at the end of a letter, such as the Governor's on the About page.
+props:
+  type: object
+  required:
+    - name
+  properties:
+    name:
+      type: string
+      title: Name
+      description: The name as signed.
+      examples:
+        - Helena Foulkes
+    title:
+      type: string
+      title: Title
+      description: The signer's full name and title, under the signature.
+      examples:
+        - Governor Helena Foulkes

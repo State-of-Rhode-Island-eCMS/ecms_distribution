@@ -1,0 +1,68 @@
+_meta:
+  version: '1.0'
+  entity_type: canvas_page
+  uuid: c1d9317c-6b71-4453-9c1d-9289b0f23a64
+  default_langcode: en
+default:
+  status:
+    -
+      value: true
+  owner:
+    -
+      target_id: 0
+  title:
+    -
+      value: 'Join a board or commission'
+  components:
+    -
+      uuid: ad47caf2-1bf0-4987-bff5-57b069538de7
+      component_id: sdc.bayberry.page-title
+      inputs:
+        lead: "Rhode Island's boards and commissions shape decisions in every community. Tell us where you'd like to serve."
+        eyebrow: 'Get involved'
+        heading: 'Join a board or commission'
+        eyebrow_url: /get-involved
+    -
+      uuid: 5529d15b-4c10-452c-8a67-ac8ae97f8423
+      component_id: sdc.bayberry.dynamic-section
+      inputs:
+        width: narrow
+        surface: default
+        cell_align: top
+        accent_rule: false
+        column_count: 1
+        two_column_split: 50-50
+    -
+      parent_uuid: 5529d15b-4c10-452c-8a67-ac8ae97f8423
+      slot: cell_1
+      uuid: 757784aa-b89c-4cc1-ba03-d7df1bb09e46
+      component_id: sdc.bayberry.form-container
+      inputs: {  }
+    -
+      parent_uuid: 757784aa-b89c-4cc1-ba03-d7df1bb09e46
+      slot: form
+      uuid: 1eaf3a76-9b3f-4ddb-a6f6-42cff4d96079
+      component_id: sdc.bayberry.heading
+      inputs:
+        text: 'Apply to serve'
+        level: h2
+        style: section
+        visually_hidden: false
+    -
+      parent_uuid: 757784aa-b89c-4cc1-ba03-d7df1bb09e46
+      slot: form
+      uuid: a890e0f9-0285-4da9-bd8b-233428da69c7
+      component_id: block.ecms_fillout_form
+      inputs:
+        label: 'Apply to serve on a board or commission'
+        media: 262d6259-b513-4d43-bce6-46a2551cf643
+        height: 600
+        extra_room: 0
+        label_display: '0'
+  path:
+    -
+      alias: /get-involved/boards-and-commissions
+      langcode: en
+  revision_translation_affected:
+    -
+      value: true

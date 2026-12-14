@@ -1,0 +1,21 @@
+_meta:
+  version: '1.0'
+  entity_type: file
+  uuid: babfe47f-8d11-4559-87da-fc607bd20d23
+  default_langcode: en
+default:
+  filename:
+    -
+      value: governor-foulkes-at-a-park.webp
+  uri:
+    -
+      value: 'public://images/governor-foulkes-at-a-park.webp'
+  filemime:
+    -
+      value: image/webp
+  filesize:
+    -
+      value: 122510
+  status:
+    -
+      value: true

@@ -1,0 +1,91 @@
+_meta:
+  version: '1.0'
+  entity_type: canvas_page
+  uuid: 7e327ef4-a86a-4231-8317-3bd1b401ff51
+  default_langcode: en
+default:
+  status:
+    -
+      value: true
+  owner:
+    -
+      target_id: 0
+  title:
+    -
+      value: 'Invite the Governor'
+  components:
+    -
+      uuid: d8a271c1-09df-439a-8d82-5a1fb2af480c
+      component_id: sdc.bayberry.page-title
+      inputs:
+        lead: 'Ask Governor Foulkes to attend or speak at your event. Please send requests 4 to 6 weeks ahead, one request per event.'
+        eyebrow: 'How can we help you'
+        heading: 'Invite the Governor'
+        eyebrow_url: /how-can-we-help
+    -
+      uuid: f4b04f98-3a35-4779-9f0d-af103299376f
+      component_id: sdc.bayberry.dynamic-section
+      inputs:
+        width: narrow
+        surface: default
+        cell_align: top
+        accent_rule: false
+        column_count: 1
+        two_column_split: 50-50
+    -
+      parent_uuid: f4b04f98-3a35-4779-9f0d-af103299376f
+      slot: cell_1
+      uuid: 27f57575-0a43-4745-b109-f151baaed03b
+      component_id: sdc.bayberry.form-container
+      inputs: {  }
+    -
+      parent_uuid: 27f57575-0a43-4745-b109-f151baaed03b
+      slot: form
+      uuid: 28c02394-3a09-4a9f-92b0-07354e737095
+      component_id: sdc.bayberry.heading
+      inputs:
+        text: 'Event request'
+        level: h2
+        style: section
+        visually_hidden: false
+    -
+      parent_uuid: 27f57575-0a43-4745-b109-f151baaed03b
+      slot: form
+      uuid: 8c4f83b1-c9b2-4ddd-9304-cfc365e147ac
+      component_id: block.ecms_fillout_form
+      inputs:
+        label: 'Invite the Governor: event request'
+        media: 97d07841-7a69-4ef3-9a90-460053c31ac7
+        height: 600
+        extra_room: 0
+        label_display: '0'
+    -
+      parent_uuid: f4b04f98-3a35-4779-9f0d-af103299376f
+      slot: cell_1
+      uuid: 2daf1272-cb3e-4f6e-b61f-b00887c99c0d
+      component_id: sdc.bayberry.form-container
+      inputs: {  }
+    -
+      parent_uuid: 2daf1272-cb3e-4f6e-b61f-b00887c99c0d
+      slot: form
+      uuid: 6b188cca-026a-4be6-9668-3ad96ae25d97
+      component_id: sdc.bayberry.heading
+      inputs:
+        text: 'Questions?'
+        level: h2
+        style: section
+        visually_hidden: false
+    -
+      parent_uuid: 2daf1272-cb3e-4f6e-b61f-b00887c99c0d
+      slot: form
+      uuid: 01f53705-a47b-4ff4-8cb3-9645a3ccecfd
+      component_id: sdc.bayberry.text
+      inputs:
+        text: '<p>Call the Governor''s Scheduling Office at <a href="tel:+14012222080">(401) 222-2080</a>.</p><p>Please don''t list the Governor on event materials until the Scheduling Office confirms and the Communications Office approves.</p>'
+  path:
+    -
+      alias: /how-can-we-help/invite-the-governor
+      langcode: en
+  revision_translation_affected:
+    -
+      value: true

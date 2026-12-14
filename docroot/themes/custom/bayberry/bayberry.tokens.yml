@@ -98,6 +98,9 @@ bayberry:
     site-slogan:
       $description: "The slogan under the site name."
       $value: { value: 0.62, unit: rem }
+    signature:
+      $description: "A handwritten signature, such as the Governor's under the About letter."
+      $value: { value: 3.2, unit: rem }
 
   leading:
     $type: number
