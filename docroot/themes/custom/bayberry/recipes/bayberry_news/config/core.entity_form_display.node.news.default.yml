@@ -28,12 +28,10 @@ content:
     settings: {  }
     third_party_settings: {  }
   field_news_action:
-    type: string_textfield
+    type: options_select
     weight: 6
     region: content
-    settings:
-      size: 60
-      placeholder: ''
+    settings: {  }
     third_party_settings: {  }
   field_news_body:
     type: text_textarea

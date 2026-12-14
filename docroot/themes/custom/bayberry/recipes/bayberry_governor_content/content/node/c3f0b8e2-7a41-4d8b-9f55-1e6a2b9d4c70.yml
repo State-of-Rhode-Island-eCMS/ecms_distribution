@@ -1,0 +1,53 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: c3f0b8e2-7a41-4d8b-9f55-1e6a2b9d4c70
+  bundle: news
+  default_langcode: en
+  depends:
+    a4e973b6-681b-4f26-96a8-28a2148d97dd: taxonomy_term
+default:
+  revision_uid:
+    -
+      target_id: 0
+  status:
+    -
+      value: true
+  uid:
+    -
+      target_id: 0
+  title:
+    -
+      value: 'Sample press release: headline goes here'
+  created:
+    -
+      value: 1799157720
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      alias: /news/sample-press-release-headline-goes-here
+      langcode: en
+  field_news_body:
+    -
+      value: '<p>Placeholder text. This is a sample press release so reviewers can see the layout. It is not a real announcement.</p><p>Releases open with a dateline and a short summary, then the full text. Each release can include a quote, links and contact details for the press office.</p>'
+      format: full_html
+  field_news_contact:
+    -
+      value: 'Governor’s Communications Office'
+  field_news_date:
+    -
+      value: '2027-01-05'
+  field_news_summary:
+    -
+      value: 'Placeholder text. Shows how a press release looks on the new site.'
+  field_news_type:
+    -
+      entity: a4e973b6-681b-4f26-96a8-28a2148d97dd

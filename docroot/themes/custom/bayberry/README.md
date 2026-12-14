@@ -118,6 +118,29 @@ The Office hours block comes from `bayberry_office_hours`. Its hours field is th
 
 The module's own display is not used. `src/Hook/BayberryHooks.php` turns the field into data for the `office-hours` component, and `office-hours.js` works out in the browser whether the office is open, in the site's time zone. Pages can stay cached all day that way. Without JavaScript the component shows the weekly hours ("Open Monday to Friday, 8am to 5pm"). `tests/office-hours.test.mjs` runs the script against a fixed clock.
 
+### News
+
+`bayberry_news` sets up one News content type for all three kinds of news: press releases, executive orders and legislative transmittal messages. The kinds share a date, a summary and a body, so one Canvas template, one teaser and one list serve them all.
+
+- **Type and Governor's action are terms** in the News type and Governor's action vocabularies. The terms ship as default content in `bayberry_news/content`, with fixed UUIDs. Site Admin adds and renames terms at Structure → Taxonomy, and a new type shows up in the list's dropdown at once. Only Drupal_Admin deletes terms, because deleting one leaves the items that use it without a type.
+- **An item's page** is the Canvas content template `node.news.full`: the Page Title ("News · Executive Order", then the date), the body, News Details (number, Governor's action, signed document, press contact) and an "All news" link. News Details drops any empty row, so each kind shows only its own facts. The document's link text is the media item's name.
+- **Paths** come from pathauto: `news/[node:title]`.
+- **The News list** is the `news` view's block, "News list", placed in Canvas. The Governor's News page (`/news`) is a Canvas page in `bayberry_governor_content`: a Page Title, then a Dynamic Section holding the block. Another site builds its own News page around the same block. It shows published items, newest date first (then the newest created), 10 to a page, with a Type dropdown above it (`?type=<term ID>`). The dropdown sends with its Filter button, not on change: a select that reloads the page when it changes fails WCAG 3.2.2 for keyboard and screen reader users.
+
+The list hands off to components hidden from editors, as the blocks above do:
+
+| Part           | Template                                                 | Renders with                                       |
+| -------------- | -------------------------------------------------------- | -------------------------------------------------- |
+| The view       | `templates/views/views-view--news.html.twig`             | `news-list`: filter, items, empty text, pager      |
+| Its rows       | `templates/views/views-view-unformatted--news.html.twig` | one `<li>` per item                                |
+| Each item      | `templates/content/node--news--teaser.html.twig`         | `news-teaser`                                      |
+| The filter     | `templates/views/views-exposed-form--news.html.twig`     | the label, select and button in a row              |
+| Any full pager | `templates/navigation/pager.html.twig`                   | numbered links, 44px square, `aria-current` marked |
+
+- The teaser display (Manage display → Teaser) shows no fields on purpose. `BayberryHooks::preprocessNode()` reads the fields for `news-teaser` and adds the type term's cache tags, so renaming a type updates every cached teaser.
+- Drupal renders the filter's label, select and button, so their styles are in `src/css/base/elements.css`, scoped to the News List. The theme has no site-wide form styles yet.
+- `BayberryHooks::formViewsExposedFormAlter()` labels the dropdown's empty choice "All types" in place of Views' "- Any -".
+
 ### The logo
 
 `logo.svg` is the Rhode Island anchor and stars with the HOPE banner. Each fill is a surface role with a fallback, such as `var(--accent, #a87a00)`. Site Branding inlines the file, so the logo takes the colors of the band it sits on, in light and dark mode. Loaded as an image, as Drupal's logo setting does, it falls back to the colors for a white background.
@@ -143,7 +166,8 @@ Things Canvas is particular about. These were found on 1.12, and the templates a
 - **Don't give a `format: date` prop an example.** Canvas stores it in a form its own config schema rejects, and the next recipe that touches the component fails.
 - **A required prop only binds to a required field.** In a content template, Canvas offers a field for a required prop only if the field is required too. This is why the News body field is required.
 - **For a file, use Canvas's own prop shapes**, such as `$ref: json-schema-definitions://canvas.module/document` or `.../image`. A plain URL prop will not bind to a media field.
-- **A list field binds by its label**, so "Executive Order" reaches the component, not `executive_order`.
+- **A list field binds by its label**, so a component gets "Executive Order", not `executive_order`.
+- **A reference binds through the entity it points to.** For a term, pick "Type → Taxonomy term → Name"; for a media item's name, "Document → Media → Name". The News template does both.
 - **Changing how a prop is stored strands saved instances.** Each instance keeps the component version it was saved with. If a new version stores the prop in a different field type, such as an `enum` dropdown becoming the icon picker, Canvas cannot move the instance forward, and its settings form fails. The page still renders. Pages exported into recipes are fine, because they take the current version on import. Pages saved on a site need moving by hand.
 
 ## Recipes
@@ -156,7 +180,7 @@ Things Canvas is particular about. These were found on 1.12, and the templates a
 | `bayberry_theme`                  | Installs Bayberry and makes it the default theme.                                                       |
 | `bayberry_media`                  | Image and document media types.                                                                         |
 | `bayberry_canvas`                 | Canvas, limited to Bayberry's components, and the icon picker limited to the `bayberry` pack.           |
-| `bayberry_news`                   | The News content type and its Canvas template.                                                          |
+| `bayberry_news`                   | The News content type, its type and action vocabularies, the News list, and its Canvas template.        |
 | `bayberry_office_hours`           | The Office hours block type and one block, which Site Admin edits.                                      |
 | `bayberry_governor_page_template` | The Canvas page template (header, main content, "Need help?" band, footer), the menu links, the slogan. |
 | `bayberry_governor_content`       | Starting pages, media and sample news.                                                                  |
@@ -191,7 +215,9 @@ ddev governor-drush content:export canvas_page <id> --with-dependencies \
   --dir=themes/custom/bayberry/recipes/bayberry_governor_content/content
 ```
 
-`--with-dependencies` brings the media and files a page uses. Use `node` in place of `canvas_page` for a news item, and `menu_link_content` for a menu link (menu links go in `bayberry_governor_page_template/content`).
+`--with-dependencies` brings the media and files a page uses. Use `node` in place of `canvas_page` for a news item, `menu_link_content` for a menu link (menu links go in `bayberry_governor_page_template/content`), and `taxonomy_term` for a News type or Governor's action term (terms go in `bayberry_news/content`). On a news item, `--with-dependencies` also copies its terms. Delete those copies: the terms belong to `bayberry_news`.
+
+The exporter leaves out a node's created time, so every imported item would get the same second. The sample news items have `created` added by hand, a minute apart, which keeps the list in the mockup's order. Add it again after re-exporting one.
 
 ## Design tokens and the core patch
 

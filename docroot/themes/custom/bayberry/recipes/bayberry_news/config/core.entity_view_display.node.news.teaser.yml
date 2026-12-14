@@ -1,0 +1,29 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.teaser
+    - field.field.node.news.field_news_action
+    - field.field.node.news.field_news_body
+    - field.field.node.news.field_news_contact
+    - field.field.node.news.field_news_date
+    - field.field.node.news.field_news_document
+    - field.field.node.news.field_news_number
+    - field.field.node.news.field_news_summary
+    - field.field.node.news.field_news_type
+    - node.type.news
+id: node.news.teaser
+targetEntityType: node
+bundle: news
+mode: teaser
+content: {  }
+hidden:
+  field_news_action: true
+  field_news_body: true
+  field_news_contact: true
+  field_news_date: true
+  field_news_document: true
+  field_news_number: true
+  field_news_summary: true
+  field_news_type: true
+  links: true
