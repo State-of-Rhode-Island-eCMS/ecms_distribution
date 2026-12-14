@@ -109,7 +109,11 @@ A menu block with "Display title" on shows its label as a heading that names the
 
 The GTranslate block comes from the `ecms_gtranslate` recipe in Project Browser. Place it in the Page Header's Tools slot. It shows a select of greetings, one for each language in the GTranslate settings. `src/Hook/BayberryHooks.php` passes those languages to the `language-select` component. `language-select.js` calls GTranslate's own script to translate the page.
 
-The Page Header's Menu button opens the navigation below the xl breakpoint. `page-header.js` toggles the button's `aria-expanded`, and `src/css/base/elements.css` shows or hides the navigation from it. Without JavaScript the button is hidden and the navigation is always shown.
+Below the xl breakpoint the Page Header's Menu button opens a full-screen menu. The header itself grows to fill the screen: the branding and the button (now "Close") stay at the top, with the navigation, the Menu footer slot and the Tools slot under them. In the Governor page template the Menu footer holds the phone number and Office Hours. `page-header.js` toggles the button's `aria-expanded` and makes the rest of the page inert while the menu is open, as a modal dialog would; `src/css/base/elements.css` lays the menu out from `aria-expanded` and locks the page's scrolling. Escape, a click on a menu link, or widening the window past xl closes it. Without JavaScript the button and the Menu footer are hidden, and the navigation is always shown.
+
+The open menu isn't a `<dialog>`. A modal dialog would cover the header, so it would need a second copy of the branding and of the Tools slot's blocks.
+
+The header's z-index and the Menu footer's layout are set in `elements.css`, not with utilities: a utility would win over the open and no-JavaScript states.
 
 ### Office hours and the "Need help?" band
 

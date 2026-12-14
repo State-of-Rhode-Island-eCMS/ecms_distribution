@@ -5,7 +5,8 @@ group: Layout
 description: |
   The blue band at the top of every page: site branding, the main navigation
   and tools such as the language switcher. Below the xl breakpoint the
-  navigation folds into a Menu button. Place it once, in the page template.
+  navigation folds into a Menu button that opens a full-screen menu. Place it
+  once, in the page template.
 props:
   type: object
   properties:
@@ -15,6 +16,12 @@ props:
       description: The text of the button that opens the navigation on small screens.
       examples:
         - Menu
+    close_label:
+      type: string
+      title: Close button label
+      description: The same button's text while the menu is open.
+      examples:
+        - Close
 slots:
   branding:
     title: Branding
@@ -22,6 +29,9 @@ slots:
   navigation:
     title: Navigation
     description: Put the Main navigation block here. It folds into the Menu button on small screens.
+  menu_footer:
+    title: Menu footer
+    description: Shown under the navigation in the open menu on small screens only, such as the phone number and office hours.
   tools:
     title: Tools
     description: Controls at the end of the row, such as the language switcher.
