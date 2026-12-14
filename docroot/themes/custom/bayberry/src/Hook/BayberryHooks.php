@@ -122,6 +122,19 @@ class BayberryHooks {
   }
 
   /**
+   * Implements hook_preprocess_HOOK() for html templates.
+   *
+   * The front page's browser tab shows the site name alone, as in "Governor
+   * Helena Foulkes", not "Home | Governor Helena Foulkes".
+   */
+  #[Hook('preprocess_html')]
+  public function preprocessHtml(array &$variables): void {
+    if (\Drupal::service('path.matcher')->isFrontPage()) {
+      unset($variables['head_title']['title']);
+    }
+  }
+
+  /**
    * Implements hook_preprocess_HOOK() for node templates.
    *
    * Hands a News item in the teaser view mode to the news-teaser component.

@@ -1,0 +1,166 @@
+_meta:
+  version: '1.0'
+  entity_type: canvas_page
+  uuid: 8fba7d98-7fc8-4b6b-91a5-05b3e0a797db
+  default_langcode: en
+  depends:
+    48811a75-fb24-4cbe-8cc7-e6b6547abe13: file
+    1582d97a-e33f-4c6a-8fe2-32228fbbf576: media
+default:
+  status:
+    -
+      value: true
+  owner:
+    -
+      target_id: 0
+  title:
+    -
+      value: Home
+  components:
+    -
+      uuid: 1fde8db3-a701-4903-bd43-6ce1b0e42036
+      component_id: sdc.bayberry.hero
+      inputs:
+        image:
+          CANVAS_ENTITY_REFERENCE:
+            target_uuid: 1582d97a-e33f-4c6a-8fe2-32228fbbf576
+            target_type: media
+        heading: "Let's get to work."
+        description: "We're here to make state government work for you. Tell us what you need, share an idea, or join us."
+    -
+      parent_uuid: 1fde8db3-a701-4903-bd43-6ce1b0e42036
+      slot: buttons
+      uuid: bf26bfcb-db9d-4eb9-9b6b-f2f1f29eb669
+      component_id: sdc.bayberry.cta
+      inputs:
+        url: /how-can-we-help
+        text: 'How can we help you?'
+        variant: outline
+        direction: none
+    -
+      parent_uuid: 1fde8db3-a701-4903-bd43-6ce1b0e42036
+      slot: buttons
+      uuid: a2bfd241-9dd4-45e5-8386-6fe634f5e0cf
+      component_id: sdc.bayberry.cta
+      inputs:
+        url: /get-involved
+        text: 'Get involved'
+        variant: outline
+        direction: none
+    -
+      uuid: dfbc0151-af61-4675-9e95-0e232c91ecad
+      component_id: sdc.bayberry.dynamic-section
+      inputs:
+        width: default
+        surface: default
+        cell_align: top
+        accent_rule: false
+        column_count: 3
+        two_column_split: 50-50
+    -
+      parent_uuid: dfbc0151-af61-4675-9e95-0e232c91ecad
+      slot: header
+      uuid: c2ab3142-ce2b-447a-af2b-963c24800a58
+      component_id: sdc.bayberry.section-title
+      inputs:
+        intro: 'Have a problem, or want the Governor at your event? Start here.'
+        level: h2
+        heading: 'How can we help you?'
+    -
+      parent_uuid: dfbc0151-af61-4675-9e95-0e232c91ecad
+      slot: cell_1
+      uuid: 0d8e4764-3ff3-415d-b2e1-45f0787bedfc
+      component_id: sdc.bayberry.icon-card
+      inputs:
+        icon: 'bayberry:chat'
+        title: 'I have a problem'
+        link_url: '/how-can-we-help#problem'
+        link_label: 'Get help'
+        description: "Call or let us know what's going on and we'll get back to you."
+        heading_level: h3
+    -
+      parent_uuid: dfbc0151-af61-4675-9e95-0e232c91ecad
+      slot: cell_2
+      uuid: 37cc066f-eb04-413c-a8ca-7afec47777a9
+      component_id: sdc.bayberry.icon-card
+      inputs:
+        icon: 'bayberry:compass'
+        title: 'Find state services'
+        link_url: '/how-can-we-help#find-help'
+        link_label: 'See services'
+        description: 'Quick links to unemployment, SNAP, the DMV, housing help and more.'
+        heading_level: h3
+    -
+      parent_uuid: dfbc0151-af61-4675-9e95-0e232c91ecad
+      slot: cell_3
+      uuid: 6848a6ee-a0c0-495d-b38a-dee145032d04
+      component_id: sdc.bayberry.icon-card
+      inputs:
+        icon: 'bayberry:calendar'
+        title: 'Invite the Governor'
+        link_url: /how-can-we-help/invite-the-governor
+        link_label: 'Request the Governor'
+        description: 'Ask the Governor to attend or speak at your event.'
+        heading_level: h3
+    -
+      uuid: 840db1ca-1aa8-46a5-91d6-3c8b5c89cc2b
+      component_id: sdc.bayberry.dynamic-section
+      inputs:
+        width: default
+        surface: subtle
+        cell_align: top
+        accent_rule: false
+        column_count: 3
+        two_column_split: 50-50
+    -
+      parent_uuid: 840db1ca-1aa8-46a5-91d6-3c8b5c89cc2b
+      slot: header
+      uuid: 5f203294-6d40-4668-9987-9582d9a0322a
+      component_id: sdc.bayberry.section-title
+      inputs:
+        intro: 'Rhode Island works better when more of us pitch in.'
+        level: h2
+        heading: 'Get involved'
+    -
+      parent_uuid: 840db1ca-1aa8-46a5-91d6-3c8b5c89cc2b
+      slot: cell_1
+      uuid: ebacd451-9cfc-4140-9e0c-77ec6ff19804
+      component_id: sdc.bayberry.icon-card
+      inputs:
+        icon: 'bayberry:idea'
+        title: 'Share an idea'
+        link_url: /get-involved/share-an-idea
+        link_label: 'Share your idea'
+        description: 'What could the state fix or do better? Tell us.'
+        heading_level: h3
+    -
+      parent_uuid: 840db1ca-1aa8-46a5-91d6-3c8b5c89cc2b
+      slot: cell_2
+      uuid: 7aa4953e-267d-4942-b377-920c08d2800f
+      component_id: sdc.bayberry.icon-card
+      inputs:
+        icon: 'bayberry:team'
+        title: 'Be part of the team'
+        link_url: /get-involved/join-the-team
+        link_label: 'Learn more'
+        description: "Interested in a role in a state agency or the Governor's Office?"
+        heading_level: h3
+    -
+      parent_uuid: 840db1ca-1aa8-46a5-91d6-3c8b5c89cc2b
+      slot: cell_3
+      uuid: 633db6c8-caf5-42bf-af60-cbe67cef024d
+      component_id: sdc.bayberry.icon-card
+      inputs:
+        icon: 'bayberry:capitol'
+        title: 'Join a board or commission'
+        link_url: /get-involved/boards-and-commissions
+        link_label: 'Learn more'
+        description: "Serve your community on one of the state's boards or commissions."
+        heading_level: h3
+  path:
+    -
+      alias: /home
+      langcode: en
+  revision_translation_affected:
+    -
+      value: true

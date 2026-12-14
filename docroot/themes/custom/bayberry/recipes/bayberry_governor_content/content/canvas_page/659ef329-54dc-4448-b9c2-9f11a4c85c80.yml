@@ -1,0 +1,46 @@
+_meta:
+  version: '1.0'
+  entity_type: canvas_page
+  uuid: 659ef329-54dc-4448-b9c2-9f11a4c85c80
+  default_langcode: en
+default:
+  status:
+    -
+      value: true
+  owner:
+    -
+      target_id: 0
+  title:
+    -
+      value: 'Page not found'
+  components:
+    -
+      uuid: f0ea2f91-a281-4406-91b4-76b62b53b1de
+      component_id: sdc.bayberry.page-title
+      inputs:
+        lead: "That page isn't here."
+        heading: 'Page not found'
+    -
+      uuid: 61fd1e9c-e999-45a4-90fd-fdc1faa465c4
+      component_id: sdc.bayberry.dynamic-section
+      inputs:
+        width: default
+        surface: default
+        cell_align: top
+        accent_rule: false
+        column_count: 1
+        two_column_split: 50-50
+    -
+      parent_uuid: 61fd1e9c-e999-45a4-90fd-fdc1faa465c4
+      slot: cell_1
+      uuid: 3430bdf6-f090-4cbd-a128-0731a884f0b1
+      component_id: sdc.bayberry.text
+      inputs:
+        text: '<p>Try the <a href="/">home page</a> or <a href="/how-can-we-help">How can we help you</a>.</p>'
+  path:
+    -
+      alias: /page-not-found
+      langcode: en
+  revision_translation_affected:
+    -
+      value: true
