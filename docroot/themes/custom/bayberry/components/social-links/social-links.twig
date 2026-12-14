@@ -1,0 +1,56 @@
+{#
+/**
+ * @file
+ * Social Links: the social media menu, each link with its network's mark.
+ *
+ * Props:
+ * - items: the menu tree's items, keyed by menu link ID. Each has a title and
+ *   a url (a Drupal Url object). Child items are not shown.
+ *
+ * The mark is picked by the link's host, from the networks below; any other
+ * address gets a globe. The marks are in assets/social (see its README). Each
+ * is inlined so it takes the link's color, and hidden from assistive
+ * technology: the link's title names it, so give each link the network's name.
+ */
+#}
+{% set networks = {
+  'facebook.com': 'facebook',
+  'instagram.com': 'instagram',
+  'x.com': 'x',
+  'twitter.com': 'x',
+  'youtube.com': 'youtube',
+  'youtu.be': 'youtube',
+  'bsky.app': 'bluesky',
+  'threads.com': 'threads',
+  'threads.net': 'threads',
+  'tiktok.com': 'tiktok',
+  'flickr.com': 'flickr',
+} %}
+{% if items|default([]) is not empty %}
+  <ul{{ attributes.setAttribute('data-slot', 'social-links') }}>
+    {% for item in items %}
+      {#- Only an absolute address has a host. Cut it at the path, query,
+          fragment or port: https://youtube.com?sub_confirmation=1 is YouTube. -#}
+      {%- set href = item.url.toString()|lower -%}
+      {%- set host = '' -%}
+      {%- if href starts with 'https://' or href starts with 'http://' or href starts with '//' -%}
+        {%- set host = href|split('//', 2)|last|split('/')|first|split('?')|first|split('#')|first|split(':')|first -%}
+      {%- endif -%}
+      {%- set mark = 'website' -%}
+      {%- for domain, network in networks -%}
+        {%- if host == domain or host ends with '.' ~ domain -%}
+          {%- set mark = network -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- set label -%}
+        <span class="size-5 flex-none *:size-full" aria-hidden="true" data-slot="mark">
+          {{- source(componentMetadata.path ~ '/../../assets/social/' ~ mark ~ '.svg', ignore_missing = true) -}}
+        </span>
+        <span data-slot="title">{{ item.title }}</span>
+      {%- endset -%}
+      <li class="py-1" data-slot="item" data-network="{{ mark }}">
+        {{- link(label, item.url, { class: ['flex', 'w-fit', 'items-center', 'gap-2.5'], 'data-slot': 'link' }) -}}
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

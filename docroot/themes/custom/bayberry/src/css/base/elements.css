@@ -139,20 +139,23 @@
 }
 
 /*
- * Page Header: the mobile menu.
+ * Page Header: the phone menu.
  *
- * Below the xl breakpoint the navigation is a panel under the header row,
- * shown while the Menu button's aria-expanded is "true" (page-header.js sets
- * it). The open panel is part of the header, so it pushes the page down: laid
- * over the page, it would leave the end of whatever it covers showing under
- * it. Without JavaScript (html.no-js) the button is hidden and the navigation
- * is always shown, on a row of its own.
+ * Below the xl breakpoint the menu opens while the Menu button's aria-expanded
+ * is "true" (page-header.js sets it). The header's row then fills the screen:
+ * the branding and the button stay where they were, and the menu and the tools
+ * wrap onto full-width rows under them. page-header.js makes the rest of the
+ * page inert and holds the header's place in the page.
+ *
+ * Without JavaScript (html.no-js) the button and the menu footer are hidden,
+ * and the navigation is always shown, on a row of its own.
  *
  * These sit in the components layer so utilities can still override them.
  */
 @layer components {
-  /* Last, so the tools stay in the header row beside the Menu button. */
-  [data-slot="page-header"] [data-slot="navigation"] {
+  /* After the button in the source, but last on screen, so the tools stay in
+     the header row beside the Menu button. */
+  [data-slot="page-header"] [data-slot="menu"] {
     @variant max-xl {
       order: 1;
       flex-basis: 100%;
@@ -160,26 +163,112 @@
     }
   }
 
-  /* The panel's top border runs past the gutters to the edges of the page. */
-  :root.js [data-slot="page-header"] [data-slot="navigation"] {
-    @variant max-xl {
-      flex-basis: calc(100% + 2 * var(--bayberry-width-gutter));
-      margin-inline: calc(-1 * var(--bayberry-width-gutter));
-      padding: 0.25rem var(--bayberry-width-gutter) 1rem;
-      border-top: 1px solid var(--border);
-    }
+  :root.no-js [data-slot="page-header"] [data-slot="menu-button"],
+  :root.no-js [data-slot="page-header"] [data-slot="menu-footer"] {
+    display: none;
   }
 
   :root.js
     [data-slot="page-header"]:not(:has([data-slot="menu-button"][aria-expanded="true"]))
-    [data-slot="navigation"] {
+    [data-slot="menu"] {
     @variant max-xl {
       display: none;
     }
   }
 
-  :root.no-js [data-slot="page-header"] [data-slot="menu-button"] {
+  /* The button names what it does: Menu while closed, Close while open. */
+  [data-slot="menu-button"][aria-expanded="true"] > [data-slot="menu-label"],
+  [data-slot="menu-button"]:not([aria-expanded="true"]) > [data-slot="close-label"] {
     display: none;
+  }
+
+  /* No scrolling the page behind the open menu. */
+  :root:has([data-slot="page-header"] [data-slot="menu-button"][aria-expanded="true"]) {
+    @variant max-xl {
+      overflow: hidden;
+    }
+  }
+
+  /*
+   * Above the page. When open, also above the sticky help link (z-30) and
+   * Drupal's admin toolbars (Toolbar's bar is up to 1250 on narrow screens,
+   * Navigation's control bar 499), which would cover the Close button; they
+   * are inert while the menu is open. Set here, not with a z-* utility, which
+   * would win over the open state.
+   */
+  [data-slot="page-header"] {
+    z-index: 20;
+  }
+
+  [data-slot="page-header"]:has([data-slot="menu-button"][aria-expanded="true"]) {
+    @variant max-xl {
+      z-index: 1300;
+    }
+  }
+
+  /* The open header's row fills the screen and scrolls on its own. */
+  [data-slot="page-header"]:has([data-slot="menu-button"][aria-expanded="true"])
+    > [data-slot="container"] {
+    @variant max-xl {
+      position: fixed;
+      inset: 0;
+      max-width: none;
+      align-content: flex-start;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+      background-color: var(--surface);
+    }
+  }
+
+  /* The menu's top border runs past the gutters to the edges of the screen. */
+  [data-slot="page-header"]:has([data-slot="menu-button"][aria-expanded="true"])
+    [data-slot="menu"] {
+    @variant max-xl {
+      flex-basis: calc(100% + 2 * var(--bayberry-width-gutter));
+      margin-inline: calc(-1 * var(--bayberry-width-gutter));
+      padding: 0.5rem var(--bayberry-width-gutter) 0;
+      border-top: 1px solid var(--border);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="page-header"]:has([data-slot="menu-button"][aria-expanded="true"])
+      [data-slot="menu"] {
+      @variant max-xl {
+        transition:
+          opacity 200ms ease-out,
+          translate 200ms ease-out;
+
+        @starting-style {
+          opacity: 0;
+          translate: 0 -0.75rem;
+        }
+      }
+    }
+  }
+
+  /* Set here, not with utilities, which would win over the no-js rule above. */
+  [data-slot="page-header"] [data-slot="menu-footer"] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-top: 2rem;
+
+    @variant xl {
+      display: none;
+    }
+  }
+
+  /* In the open menu the tools come last, on a row of their own. */
+  [data-slot="page-header"]:has([data-slot="menu-button"][aria-expanded="true"])
+    [data-slot="tools"] {
+    @variant max-xl {
+      order: 2;
+      flex-basis: 100%;
+      margin-top: 1.5rem;
+    }
   }
 
   /*
