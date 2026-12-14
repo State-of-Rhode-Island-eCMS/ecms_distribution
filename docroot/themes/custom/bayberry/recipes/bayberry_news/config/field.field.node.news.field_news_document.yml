@@ -10,7 +10,7 @@ field_name: field_news_document
 entity_type: node
 bundle: news
 label: Document
-description: ''
+description: 'Executive orders and transmittal messages: the signed PDF. Its link text is the media item’s name.'
 required: false
 translatable: true
 default_value: {  }

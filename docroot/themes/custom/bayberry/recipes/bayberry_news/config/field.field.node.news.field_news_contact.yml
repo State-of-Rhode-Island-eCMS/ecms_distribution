@@ -9,7 +9,7 @@ field_name: field_news_contact
 entity_type: node
 bundle: news
 label: 'Press contact'
-description: ''
+description: 'Press releases only: who reporters should contact.'
 required: false
 translatable: true
 default_value: {  }

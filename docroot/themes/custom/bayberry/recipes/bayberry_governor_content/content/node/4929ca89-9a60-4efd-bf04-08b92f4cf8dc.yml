@@ -6,6 +6,7 @@ _meta:
   default_langcode: en
   depends:
     ebbde5fe-c1a7-47aa-9adb-68e164e9338e: media
+    7ba8c585-5527-43ae-89e3-abc3252b44c5: taxonomy_term
 default:
   revision_uid:
     -
@@ -19,6 +20,9 @@ default:
   title:
     -
       value: 'Sample executive order: title goes here'
+  created:
+    -
+      value: 1799157660
   promote:
     -
       value: false
@@ -30,15 +34,12 @@ default:
       value: true
   path:
     -
+      alias: /news/sample-executive-order-title-goes-here
       langcode: en
-      alias: null
   field_news_body:
     -
-      value: '<p>This is a <strong>sample</strong> executive order.</p><h2>Why</h2><ul><li>One</li><li>Two</li></ul>'
+      value: '<p>Placeholder text. This is a sample executive order page so reviewers can see the layout. It is not a real order.</p><p>Each order shows its number, title and date, a short plain-language summary, and a link to the signed PDF.</p>'
       format: full_html
-  field_news_contact:
-    -
-      value: 'Press Office, 401-222-2080'
   field_news_date:
     -
       value: '2027-01-05'
@@ -50,7 +51,7 @@ default:
       value: 27-01
   field_news_summary:
     -
-      value: 'Placeholder text.'
+      value: 'Placeholder text. Shows how an executive order looks on the new site.'
   field_news_type:
     -
-      value: executive_order
+      entity: 7ba8c585-5527-43ae-89e3-abc3252b44c5

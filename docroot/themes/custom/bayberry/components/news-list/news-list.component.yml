@@ -1,0 +1,31 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: News List
+status: stable
+group: Internal
+description: |
+  A list of news items, newest first, each one a News Teaser, with an optional
+  filter above it and a pager below.
+# The news view renders this (templates/views/views-view--news.html.twig).
+# Editors place the view's block in Canvas.
+noUi: true
+props:
+  type: object
+  properties:
+    heading:
+      type: string
+      title: Heading
+      description: Names the list for screen readers. It is not shown.
+      examples:
+        - Latest news
+slots:
+  filter:
+    title: Filter
+    description: A form that narrows the list, such as the view's exposed filters.
+  items:
+    title: Items
+    description: One li element per news item.
+  empty:
+    title: Empty text
+    description: Shown in place of the list when there are no items.
+  pager:
+    title: Pager

@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {  }
+name: "Governor's action"
+vid: news_action
+description: 'What the Governor did with a bill, for legislative transmittal messages.'
+weight: 0
+new_revision: true
