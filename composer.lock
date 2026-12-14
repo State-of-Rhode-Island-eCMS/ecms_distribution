@@ -17927,14 +17927,15 @@
         },
         {
             "name": "rhodeislandecms/ecms_canvas_editing",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "dist": {
                 "type": "path",
                 "url": "recipes/ecms_canvas_editing",
-                "reference": "e02e7e158394b361938a5c6cc8dfe61f91004b83"
+                "reference": "59cf192edbd2c48dd3008c0b83a3268bc3e54e00"
             },
             "require": {
                 "drupal/canvas": "^1.12",
+                "drupal/canvas_icon_picker": "^1.0.3",
                 "drupal/core": "^11.2"
             },
             "type": "drupal-recipe",
