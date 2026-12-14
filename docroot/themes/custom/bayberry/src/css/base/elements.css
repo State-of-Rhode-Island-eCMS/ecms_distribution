@@ -151,8 +151,10 @@
  * These sit in the components layer so utilities can still override them.
  */
 @layer components {
+  /* Last, so the tools stay in the header row beside the Menu button. */
   [data-slot="page-header"] [data-slot="navigation"] {
     @variant max-xl {
+      order: 1;
       flex-basis: 100%;
       padding-bottom: 1rem;
     }
