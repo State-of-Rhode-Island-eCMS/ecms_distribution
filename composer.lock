@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5c72dd0ce39d1c81608fa66326a0b40d",
+    "content-hash": "004432fae2d693e9c527a90418e2eaae",
     "packages": [
         {
             "name": "acquia/http-hmac-php",
@@ -17455,6 +17455,26 @@
                 "GPL-2.0-or-later"
             ],
             "description": "Drupal Canvas page building for eCMS sites.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "rhodeislandecms/ecms_fillout_media",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_fillout_media",
+                "reference": "a612e2a9ee95c6a6a16cf3b277f9f798dd3d816a"
+            },
+            "require": {
+                "drupal/core": "^11.4"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "A Fillout form media type that editors place on pages.",
             "transport-options": {
                 "relative": true
             }

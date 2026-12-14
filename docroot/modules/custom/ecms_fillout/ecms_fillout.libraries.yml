@@ -1,0 +1,7 @@
+embed:
+  js:
+    js/fillout-embed.js: {}
+    js/fillout-room.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
