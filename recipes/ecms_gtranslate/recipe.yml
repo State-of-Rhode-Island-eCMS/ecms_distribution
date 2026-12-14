@@ -1,5 +1,5 @@
-name: 'eCMS Google Translate'
-description: 'Adds the GTranslate block, which translates pages with Google Translate. Editors place it in the Page Header Tools slot in Canvas.'
+name: 'eCMS GTranslate'
+description: 'Adds the GTranslate block, which translates pages. Editors place it in the Page Header Tools slot in Canvas.'
 type: 'Language'
 install:
   - gtranslate

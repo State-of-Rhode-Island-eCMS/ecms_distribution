@@ -4,7 +4,7 @@ status: stable
 group: Internal
 description: |
   A select of greetings, one for each language, that translates the page with
-  Google Translate. It sits in the Page Header's Tools slot.
+  GTranslate. It sits in the Page Header's Tools slot.
 # Rendered by templates/block/gtranslate.html.twig. Editors place the
 # GTranslate block (from the ecms_gtranslate recipe) in the page template
 # instead.

@@ -132,7 +132,7 @@ assert_eq "1" \
   "$("${drush[@]}" php:eval '$c = \Drupal::entityTypeManager()->getStorage("component")->load("block.ecms_fillout_form"); echo (int) ($c && $c->status());')" \
   "Canvas has the Fillout form block component, enabled"
 
-echo "# Apply Google Translate from Project Browser"
+echo "# Apply GTranslate from Project Browser"
 assert_eq "applied" "$(activate ecms_gtranslate)" "ecms_gtranslate applied"
 assert_eq "1" "$(module_enabled gtranslate)" "gtranslate is enabled"
 assert_eq "lang_names" "$("${drush[@]}" config:get gtranslate.settings widget_look --format=string)" "GTranslate uses the language names widget"
@@ -162,7 +162,7 @@ echo "# Recipes apply again without errors"
 "${drush[@]}" recipe ../site-recipes/bayberry_site
 pass "bayberry_site applies again"
 
-echo "# Reinstall and apply SSO, Fillout forms and Google Translate before Canvas"
+echo "# Reinstall and apply SSO, Fillout forms and GTranslate before Canvas"
 install_site
 assert_eq "applied" "$(activate ecms_sso)" "ecms_sso applied first"
 assert_eq "applied" "$(activate ecms_fillout_media)" "ecms_fillout_media applied second"

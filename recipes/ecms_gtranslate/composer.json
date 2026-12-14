@@ -1,6 +1,6 @@
 {
     "name": "rhodeislandecms/ecms_gtranslate",
-    "description": "A Google Translate language select for eCMS sites.",
+    "description": "A GTranslate language select for eCMS sites.",
     "type": "drupal-recipe",
     "license": "GPL-2.0-or-later",
     "version": "1.0.0",

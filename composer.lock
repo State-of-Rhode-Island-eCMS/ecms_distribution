@@ -17485,7 +17485,7 @@
             "dist": {
                 "type": "path",
                 "url": "recipes/ecms_gtranslate",
-                "reference": "63f6e32a9c7034fe55f54dc88bd12a53831236f5"
+                "reference": "4951eb63d392574de6f9fdb34d09f46298007e28"
             },
             "require": {
                 "drupal/core": "^11.4",
@@ -17495,7 +17495,7 @@
             "license": [
                 "GPL-2.0-or-later"
             ],
-            "description": "A Google Translate language select for eCMS sites.",
+            "description": "A GTranslate language select for eCMS sites.",
             "transport-options": {
                 "relative": true
             }
