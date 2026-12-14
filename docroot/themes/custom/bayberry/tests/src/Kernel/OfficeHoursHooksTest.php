@@ -112,6 +112,8 @@ class OfficeHoursHooksTest extends BayberryKernelTestBase {
       'timezone' => 'America/New_York',
       'summary' => 'Open Monday and Tuesday, 8am to 5pm; Saturday, 24 hours',
     ], $variables['office_hours']);
+    // A change of time zone must reach cached copies.
+    $this->assertContains('config:system.date', $variables['#cache']['tags']);
   }
 
   /**

@@ -6,6 +6,7 @@ namespace Drupal\bayberry\Hook;
 
 use Drupal\bayberry\OfficeHours;
 use Drupal\Component\Datetime\TimeInterface;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\StringTranslation\TranslationInterface;
@@ -34,6 +35,9 @@ class OfficeHoursHooks {
    * Hands an Office Hours field to the office-hours component as data: the
    * weekly hours, the exception days, the time zone, and a sentence of the
    * weekly hours that shows when JavaScript is off.
+   *
+   * The time zone comes from the site's regional settings, so they are a cache
+   * dependency: changing the time zone updates every cached copy.
    *
    * @see templates/field/field--office-hours.html.twig
    * @see components/office-hours
@@ -69,12 +73,16 @@ class OfficeHoursHooks {
       }
     }
 
+    $date_config = $this->configFactory->get('system.date');
     $variables['office_hours'] = [
       'week' => $week,
       'exceptions' => $exceptions,
-      'timezone' => $this->configFactory->get('system.date')->get('timezone.default') ?: date_default_timezone_get(),
+      'timezone' => $date_config->get('timezone.default') ?: date_default_timezone_get(),
       'summary' => $this->officeHours->summary($week),
     ];
+    CacheableMetadata::createFromRenderArray($variables)
+      ->addCacheableDependency($date_config)
+      ->applyTo($variables);
   }
 
 }
