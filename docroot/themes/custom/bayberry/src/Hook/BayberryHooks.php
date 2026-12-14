@@ -11,6 +11,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\Url;
 
 /**
  * Hook implementations for the Bayberry theme.
@@ -131,6 +132,35 @@ class BayberryHooks {
   public function preprocessHtml(array &$variables): void {
     if (\Drupal::service('path.matcher')->isFrontPage()) {
       unset($variables['head_title']['title']);
+    }
+  }
+
+  /**
+   * Implements hook_preprocess_HOOK() for menu templates.
+   *
+   * In the main menu, flags the link for the section the current page is in,
+   * by path: on /get-involved/share-an-idea, the link to /get-involved. Pages
+   * below a section are not in the menu, so Drupal's active trail can't find
+   * the section. Drupal itself marks a link to the current page.
+   *
+   * @see components/main-navigation
+   */
+  #[Hook('preprocess_menu')]
+  public function preprocessMenu(array &$variables): void {
+    if (($variables['menu_name'] ?? NULL) !== 'main' || empty($variables['items'])) {
+      return;
+    }
+
+    $variables['#cache']['contexts'][] = 'url.path';
+    $alias_manager = \Drupal::service('path_alias.manager');
+    $current = $alias_manager->getAliasByPath(\Drupal::service('path.current')->getPath());
+    foreach ($variables['items'] as &$item) {
+      $url = $item['url'] ?? NULL;
+      if (!$url instanceof Url || !$url->isRouted() || $url->getRouteName() === '<front>') {
+        continue;
+      }
+      $section = $alias_manager->getAliasByPath('/' . $url->getInternalPath());
+      $item['in_section'] = str_starts_with($current, rtrim($section, '/') . '/');
     }
   }
 
