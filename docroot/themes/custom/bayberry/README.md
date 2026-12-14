@@ -241,11 +241,7 @@ A scope other than `:root`, such as `#need-help`, changes only the elements that
 
 The `bayberry.space` tokens set the padding of a Dynamic Section band and the space between the items in its cells, so one band can be tightened this way without a component setting.
 
-The patch is `patches/drupal-core-3531854-design-tokens-api-mr17039.patch`. It is the 11.x merge request trimmed for 11.4: tests are left out, and so is the update hook that installs the `design_token` entity type. A site installed after the patch gets the entity type automatically. A site that already existed reports "mismatched entity definitions" on its status page until a deploy step installs it:
-
-```sh
-drush php:eval '$m = \Drupal::entityDefinitionUpdateManager(); if (!$m->getEntityType("design_token")) { $m->installEntityType(\Drupal::entityTypeManager()->getDefinition("design_token")); }'
-```
+The patch is `patches/drupal-core-3531854-design-tokens-api-mr17039.patch`. It is the 11.x merge request trimmed for 11.4: tests are left out, and so is the update hook `system_update_11501()`. A site installed after the patch gets the `design_token` entity type automatically. On a site that already existed, `drush updatedb` installs it through `system_post_update_install_design_token_entity_type()`, which the patch adds. The ACSF deploy hook runs `drush updatedb` on every site.
 
 Remove the patch when the distribution moves to core 11.5, which includes the API.
 
