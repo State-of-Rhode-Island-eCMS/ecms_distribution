@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\bayberry\Hook;
 
-use Drupal\Core\Cache\Cache;
+use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
@@ -33,6 +34,11 @@ class PaletteHooks {
    */
   private const DIRECTORY = 'src/css/palettes';
 
+  public function __construct(
+    protected readonly ConfigFactoryInterface $configFactory,
+    protected readonly CacheTagsInvalidatorInterface $cacheTagsInvalidator,
+  ) {}
+
   /**
    * Implements hook_library_info_alter().
    *
@@ -51,7 +57,7 @@ class PaletteHooks {
     if ($extension !== 'bayberry' || !isset($libraries['global'])) {
       return;
     }
-    $libraries['global']['css']['theme'][self::DIRECTORY . '/' . self::activePalette() . '.css'] = [];
+    $libraries['global']['css']['theme'][self::DIRECTORY . '/' . $this->activePalette() . '.css'] = [];
   }
 
   /**
@@ -73,13 +79,15 @@ class PaletteHooks {
         '#type' => 'select',
         '#title' => $this->t('Palette'),
         '#options' => $options,
-        '#default_value' => self::activePalette(),
+        '#default_value' => $this->activePalette(),
         '#required' => TRUE,
         '#description' => $this->t('The colors of every page, in light and dark mode. A developer adds new palettes to the theme.'),
       ],
     ];
 
-    $form['#submit'][] = [self::class, 'savePalette'];
+    // A service:method callback, so core calls this object from the container
+    // rather than a static method.
+    $form['#submit'][] = self::class . ':savePalette';
   }
 
   /**
@@ -91,20 +99,20 @@ class PaletteHooks {
    * adds last, so it saves the palette first. Clearing the cache before the
    * new palette is stored could let another request cache the old one again.
    */
-  public static function savePalette(array &$form, FormStateInterface $form_state): void {
-    $config = \Drupal::configFactory()->getEditable('bayberry.settings');
+  public function savePalette(array &$form, FormStateInterface $form_state): void {
+    $config = $this->configFactory->getEditable('bayberry.settings');
     $palette = $form_state->getValue('palette');
     if ($config->get('palette') !== $palette) {
       $config->set('palette', $palette)->save();
-      Cache::invalidateTags(['library_info']);
+      $this->cacheTagsInvalidator->invalidateTags(['library_info']);
     }
   }
 
   /**
    * The palette the site uses.
    */
-  public static function activePalette(): string {
-    $palette = \Drupal::config('bayberry.settings')->get('palette');
+  public function activePalette(): string {
+    $palette = $this->configFactory->get('bayberry.settings')->get('palette');
     return in_array($palette, self::palettes(), TRUE) ? $palette : self::DEFAULT_PALETTE;
   }
 
