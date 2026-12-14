@@ -1,0 +1,7 @@
+name: 'eCMS Fillout'
+type: module
+description: 'Adds a Fillout form media source, an embed formatter and a Fillout form block.'
+package: eCMS
+core_version_requirement: ^11.4
+dependencies:
+  - drupal:media
