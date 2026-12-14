@@ -4,8 +4,8 @@
 #
 #   1. Install the site and run the Site Factory hook.
 #   2. Check that Project Browser lists only the eCMS recipes.
-#   3. Apply ecms_canvas_editing, ecms_fillout_media, ecms_gtranslate and
-#      ecms_sso through Project Browser.
+#   3. Apply ecms_canvas_editing, ecms_fillout_media, ecms_gtranslate,
+#      ecms_office_hours and ecms_sso through Project Browser.
 #
 # Run it from the project root. It reinstalls the site and drops all its
 # tables. Outside CI, pass --yes to confirm:
@@ -107,7 +107,7 @@ assert_eq "h2" \
   "the heading falls back to h2 for an unknown level"
 
 echo "# Project Browser catalog"
-assert_eq "ecms_canvas_editing,ecms_fillout_media,ecms_gtranslate,ecms_sso" "$(catalog)" "Project Browser lists only the eCMS recipes"
+assert_eq "ecms_canvas_editing,ecms_fillout_media,ecms_gtranslate,ecms_office_hours,ecms_sso" "$(catalog)" "Project Browser lists only the eCMS recipes"
 
 echo "# Apply Canvas from Project Browser"
 assert_eq "applied" "$(activate ecms_canvas_editing)" "ecms_canvas_editing applied"
@@ -140,6 +140,16 @@ assert_eq "lang_names" "$("${drush[@]}" config:get gtranslate.settings widget_lo
 assert_eq "1" \
   "$("${drush[@]}" php:eval '$c = \Drupal::entityTypeManager()->getStorage("component")->load("block.gtranslate_block"); echo (int) ($c && $c->status());')" \
   "Canvas has the GTranslate block component, enabled"
+
+echo "# Apply Office hours from Project Browser"
+assert_eq "applied" "$(activate ecms_office_hours)" "ecms_office_hours applied"
+assert_eq "1" "$(module_enabled office_hours)" "office_hours is enabled"
+assert_eq "office_hours" \
+  "$("${drush[@]}" php:eval 'echo (\Drupal::service("entity_field.manager")->getFieldDefinitions("block_content", "office_hours")["field_office_hours"] ?? NULL)?->getType();')" \
+  "the Office hours block type has its hours field"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval 'echo (int) \Drupal\user\Entity\Role::load("site_admin")->hasPermission("create office_hours block content");')" \
+  "Site Admin can add an Office hours block"
 
 echo "# Apply SSO from Project Browser"
 assert_eq "applied" "$(activate ecms_sso)" "ecms_sso applied"

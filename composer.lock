@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "224b17f08d7e69b8e304d8035302f043",
+    "content-hash": "43fc1981451d2bea00218ada2a141f8f",
     "packages": [
         {
             "name": "acquia/http-hmac-php",
@@ -17497,6 +17497,27 @@
                 "GPL-2.0-or-later"
             ],
             "description": "A GTranslate language select for eCMS sites.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "rhodeislandecms/ecms_office_hours",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_office_hours",
+                "reference": "003d5727f5b4f6fca3fbc7fdd2cf47cb47de427b"
+            },
+            "require": {
+                "drupal/core": "^11.4",
+                "drupal/office_hours": "^1.11"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "An Office hours block type for eCMS sites.",
             "transport-options": {
                 "relative": true
             }
