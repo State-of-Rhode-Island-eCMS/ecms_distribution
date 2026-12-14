@@ -15,6 +15,14 @@ config:
     # A field storage sets the database layout, so it must match exactly.
     - field.storage.block_content.field_office_hours
   actions:
+    # A config action, not the type's config file: a recipe skips config that
+    # already exists, and actions also update a block type from an earlier
+    # recipe, such as bayberry_office_hours.
+    block_content.type.office_hours:
+      setThirdPartySetting:
+        module: ecms_canvas_components
+        key: enable_component
+        value: true
     # The Bayberry Site Admin role. The label matches bayberry_roles, which
     # Entra group names map to, so the role is the same if this recipe runs
     # first. Site Admin adds a block, then edits the hours and adds exception

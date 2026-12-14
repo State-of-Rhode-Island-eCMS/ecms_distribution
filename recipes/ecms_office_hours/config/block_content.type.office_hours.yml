@@ -1,11 +1,6 @@
 langcode: en
 status: true
-dependencies:
-  module:
-    - ecms_canvas_components
-third_party_settings:
-  ecms_canvas_components:
-    enable_component: true
+dependencies: {  }
 id: office_hours
 label: 'Office hours'
 revision: true

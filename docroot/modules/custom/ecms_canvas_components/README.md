@@ -12,19 +12,9 @@ off.
 ## Content block types
 
 A recipe marks a block type, and each new block of that type gets a component
-that is switched on. List the module under `install:`, then set the flag in
-the type's config file:
-
-```yaml
-dependencies:
-  module:
-    - ecms_canvas_components
-third_party_settings:
-  ecms_canvas_components:
-    enable_component: true
-```
-
-Or set it with a config action:
+that is switched on. List the module under `install:`, then set the flag. A
+config action also updates a block type that already exists, because a recipe
+skips config that is already there:
 
 ```yaml
 config:
@@ -36,7 +26,19 @@ config:
         value: true
 ```
 
-`recipes/ecms_office_hours` uses the config file.
+A block type that only a new recipe creates can carry the flag in its config
+file instead:
+
+```yaml
+dependencies:
+  module:
+    - ecms_canvas_components
+third_party_settings:
+  ecms_canvas_components:
+    enable_component: true
+```
+
+`recipes/ecms_office_hours` uses the config action.
 
 ## Other components
 
