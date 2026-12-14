@@ -87,6 +87,15 @@ class FilloutMediaTest extends KernelTestBase {
     $this->assertStringContainsString('data-fillout-inherit-parameters', $html);
     $this->assertContains('ecms_fillout/embed', $build['#attached']['library']);
 
+    // A block for a media item that does not exist yet renders nothing. Its
+    // output is cleared when any media item is created.
+    $missing = $this->container->get('plugin.manager.block')->createInstance('ecms_fillout_form', [
+      'media' => '8f1f6a3c-5d1e-4c2b-9b8a-0e7d6c5b4a39',
+    ]);
+    $missing_build = $missing->build();
+    $this->assertArrayNotHasKey('#theme', $missing_build);
+    $this->assertContains('media_list', $missing_build['#cache']['tags']);
+
     // The block shows the media item it references by UUID.
     $block = $this->container->get('plugin.manager.block')->createInstance('ecms_fillout_form', [
       'media' => $media->uuid(),

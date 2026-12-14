@@ -147,6 +147,11 @@ class FilloutFormBlock extends BlockBase implements ContainerFactoryPluginInterf
         );
       }
     }
+    elseif ($this->configuration['media']) {
+      // The media item may not exist yet, for example when a page template is
+      // imported before its content. Creating it must clear this output.
+      $cacheability->addCacheTags(['media_list']);
+    }
     $cacheability->applyTo($build);
     return $build;
   }
