@@ -1,0 +1,55 @@
+{#
+/**
+ * @file
+ * Language Select: greetings that translate the page with Google Translate.
+ *
+ * Props:
+ * - label: the select's name for screen readers. Defaults to "Translate this
+ *   page".
+ * - default_language: the pages' own language. Defaults to "en".
+ * - languages: the GTranslate codes to offer.
+ *
+ * Slots: widget.
+ *
+ * Each option shows a greeting in its own language, and its title gives the
+ * language's name. The hash below sets the order. An offered code that is not
+ * in it comes last, shown as the code.
+ *
+ * The widget slot holds GTranslate's own output, hidden. Its script defines
+ * window.doGTranslate(), which language-select.js calls when the value
+ * changes. The select is marked translate="no", so the greetings stay as they
+ * are. Without JavaScript, src/css/base/elements.css hides the component.
+ */
+#}
+{% set greetings = {
+  'en': { greeting: 'Hello', name: 'English' },
+  'es': { greeting: 'Hola', name: 'Spanish (Español)' },
+  'pt-pt': { greeting: 'Olá', name: 'Portuguese (Português)' },
+  'fr': { greeting: 'Bonjour', name: 'French (Français)' },
+  'ht': { greeting: 'Bonjou', name: 'Haitian Creole (Kreyòl ayisyen)' },
+  'zh-CN': { greeting: '你好', name: 'Chinese, Simplified (简体中文)' },
+  'zh-TW': { greeting: '你好（繁體）', name: 'Chinese, Traditional (繁體中文)' },
+  'it': { greeting: 'Ciao', name: 'Italian (Italiano)' },
+  'ar': { greeting: 'مرحبا', name: 'Arabic (العربية)' },
+  'pl': { greeting: 'Cześć', name: 'Polish (Polski)' },
+  'vi': { greeting: 'Xin chào', name: 'Vietnamese (Tiếng Việt)' },
+  'km': { greeting: 'សួស្តី', name: 'Khmer (ខ្មែរ)' },
+} %}
+{% set offered = languages|default([]) %}
+{% set select_id = 'language-select'|clean_unique_id %}
+<div{{ attributes.addClass('group', 'relative', 'flex-none').setAttribute('data-slot', 'language-select').setAttribute('data-default-language', default_language|default('en')) }}>
+  <label for="{{ select_id }}" class="sr-only">{{ label|default('Translate this page'|t) }}</label>
+  <select id="{{ select_id }}" class="notranslate text-label bg-surface text-on-surface ring-on-surface hover:bg-on-surface hover:text-surface min-h-11 cursor-pointer appearance-none py-2 ps-2.5 pe-6.5 normal-case ring-2 ring-inset" translate="no" data-slot="select">
+    {%- for code, option in greetings|filter((option, code) => code in offered) %}
+      <option value="{{ code }}" lang="{{ code }}" title="{{ option.name }}">{{ option.greeting }}</option>
+    {%- endfor %}
+    {%- for code in offered|filter((code) => greetings[code] is not defined) %}
+      <option value="{{ code }}" lang="{{ code }}">{{ code }}</option>
+    {%- endfor %}
+  </select>
+  <span class="text-on-surface group-hover:text-surface pointer-events-none absolute inset-y-0 end-1.5 flex items-center *:size-4" aria-hidden="true" data-slot="chevron">
+    {#- Lucide's chevron-down. It is not in the icon pack, which editors pick from. -#}
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </span>
+  <div hidden data-slot="widget">{% block widget %}{{ widget }}{% endblock %}</div>
+</div>
