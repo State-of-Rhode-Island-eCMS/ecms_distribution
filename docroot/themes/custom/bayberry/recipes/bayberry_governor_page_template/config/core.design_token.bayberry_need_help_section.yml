@@ -2,7 +2,7 @@ langcode: en
 status: true
 dependencies: {  }
 id: bayberry_need_help_section
-path: bayberry.space.section
+path: spacing.section
 type: dimension
 scopes:
   '#need-help':

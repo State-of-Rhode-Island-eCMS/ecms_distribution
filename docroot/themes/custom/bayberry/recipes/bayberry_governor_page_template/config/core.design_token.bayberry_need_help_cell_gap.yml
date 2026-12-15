@@ -2,7 +2,7 @@ langcode: en
 status: true
 dependencies: {  }
 id: bayberry_need_help_cell_gap
-path: bayberry.space.cell-gap
+path: spacing.stack
 type: dimension
 scopes:
   '#need-help':

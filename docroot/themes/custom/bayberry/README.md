@@ -7,7 +7,7 @@ It is built on these rules:
 - **Pages are built in Drupal Canvas** from the single-directory components in `components/`. There are no Paragraphs and no Features modules.
 - **Styling is Tailwind CSS v4**, configured in CSS under `src/css/`.
 - **Site configuration ships as recipes** in `recipes/`.
-- **Design tokens** are declared in `bayberry.tokens.yml` for Drupal core's Design Tokens API.
+- **Design tokens are the source.** Values are written once, in `bayberry.tokens.yml` and `tokens/`, and the build writes the Tailwind theme from them. A token has one name: its path, its CSS variable and its class match (see "Design tokens and the core patch" below).
 
 ## Requirements
 
@@ -28,7 +28,7 @@ Run these in this directory.
 | `npm run format`       | Formats CSS, JavaScript, YAML and Markdown with Prettier.                   |
 | `npm run format:check` | Fails if anything is unformatted.                                           |
 
-`npm run dev` does not watch `bayberry.tokens.yml` or `src/css/base/surfaces.css`. After changing either, run `npm run generate`. Palettes need no build step.
+`npm run dev` does not watch `bayberry.tokens.yml`, `tokens/` or `src/css/base/surfaces.css`. After changing any of them, run `npm run generate`. Palettes need no build step.
 
 ## The local Governor site
 
@@ -45,16 +45,17 @@ ddev governor-drush uli      # drush against the Governor site
 ## Layout
 
 ```
-bayberry.tokens.yml      design tokens (fonts, weights, widths, type sizes)
+bayberry.tokens.yml      the design tokens a site may override (fonts, weights, widths, spaces, type sizes)
+tokens/                  the scales every site shares, and the type styles; core does not read these
 logo.svg                 the logo, drawn in surface roles (see "The logo" below)
 bayberry.icons.yml       the "bayberry" icon pack for core's Icon API (see "Icons" below)
 assets/icons/            the pack's icons, copied from Lucide by `npm run icons`
 assets/social/           social media marks for the social-links component (see "Social media links" below)
 src/css/palettes/        one file per palette; each site loads only its own (see "Palettes" below)
 src/css/brand/           this site's identity: fonts
-src/css/base/            the shared system: surfaces, system colors, Tailwind mapping, type, layout, elements
-src/css/generated/       built from bayberry.tokens.yml and base/surfaces.css; not committed
-components/<name>/       one folder per component: .component.yml, .twig, optional .js
+src/css/base/            the shared system: surfaces, system colors, letter spacing, User Settings, page widths, elements
+src/css/generated/       the Tailwind theme and type styles, built from the tokens and base/surfaces.css; not committed
+components/<name>/       one folder per component: .component.yml, .twig, optional .js, optional .tailwind.css
 templates/               Drupal template overrides; block and menu templates hand off to components
 recipes/                 bayberry_* are reusable; bayberry_governor_* are this site's
 scripts/                 the generators and the icon copier
@@ -70,7 +71,7 @@ Color comes from the surface a component sits on, never from a prop.
 
 - Putting `data-surface="primary"` on an element redefines every color role for everything inside it. The surfaces are `default`, `primary`, `primary-light`, `inverse` and `official`. The names match the section themes of Quahog's Dynamic Section, so Quahog pages map onto them.
 - Components use role utilities such as `bg-surface`, `text-heading` and `border-border`. Tailwind's default palette is removed, so there is no `bg-blue-500`.
-- `src/css/base/surfaces.css` defines the roles, the same on every site. Each value is written `light-dark(<light>, <dark>)`, so a role cannot have a light value without a dark one. The build expands these into rules that older browsers understand.
+- `src/css/base/surfaces.css` defines the roles, the same on every site. A role is named in Tailwind's color namespace, so `--color-heading` is the variable `text-heading` reads. Hand-written CSS uses the same name: `var(--color-heading)`. Each value is written `light-dark(<light>, <dark>)`, so a role cannot have a light value without a dark one. The build expands these into rules that older browsers understand.
 - Each role points at a primitive, such as `--bb-primary-600`. The site's palette gives the primitives their values (see "Palettes" below).
 - `npm test` fails if a surface is missing a role, or if a text, control or focus pair falls below WCAG 2.1 AA in either scheme with any palette.
 
@@ -116,7 +117,9 @@ White, the status colors (open, closed, error) and the tag color are in `src/css
 
 ## Type
 
-Use the type utilities in `src/css/base/typography.css` (`text-h1`, `text-title`, `text-lead`, `text-label`, and so on) for all text. Each one scales with the visitor's font-size and line-height settings. Tailwind's `text-sm`-style sizes are removed so a fixed size can't be used by accident.
+Use the type utilities (`text-h1`, `text-title`, `text-lead`, `text-label`, and so on) for all text. Each one scales with the visitor's font-size and line-height settings. Tailwind's `text-sm`-style sizes and `leading-` utilities are removed so a fixed size can't be used by accident.
+
+The styles are defined in `tokens/type-styles.yml`, which puts tokens together: a font, a weight, a size and a line height from `bayberry.tokens.yml`, and the text case. The build turns each style into one utility and multiplies its size and line height by the settings, so a style can't forget them. A style that only one component uses lives in that component's folder as `<name>.tailwind.css`, imported by `src/css/bayberry.css`; the site name and the signature are written that way.
 
 Every style takes its values from a short scale:
 
@@ -130,7 +133,7 @@ Every style takes its values from a short scale:
 
 ## Spacing, widths and breakpoints
 
-The scales are closed. A class for a value that isn't a step, such as `p-4.5` or `max-w-75`, produces no CSS, and `npm test` fails on it (`tests/build.test.mjs`). The steps are in `src/css/base/theme.css`.
+The scales are closed. A class for a value that isn't a step, such as `p-4.5` or `max-w-75`, produces no CSS, and `npm test` fails on it (`tests/build.test.mjs`). The steps are in `tokens/scales.yml`. The named spaces a site may tune (`gutter`, `section`, `stack`) and the page widths are in `bayberry.tokens.yml`.
 
 | Scale       | Steps                                                                                         |
 | ----------- | --------------------------------------------------------------------------------------------- |
@@ -143,7 +146,8 @@ The scales are closed. A class for a value that isn't a step, such as `p-4.5` or
 - A spacing step is 4px, as in Tailwind, so `p-4` is 16px. The same steps serve padding, margin, gap, width, height, size and inset.
 - Pick the nearest step. If a design calls for 22px, use `5` or `6`.
 - In hand-written CSS, write `var(--spacing-4)`. A half step uses an underscore there: `var(--spacing-1_5)`. Tailwind's `--spacing()` function is not available, because the scale is closed.
-- To add a step, add it to `theme.css` and say why in the pull request. A step is shared by every site.
+- Bands use `py-section` for their padding and `gap-stack` between the items in a cell. Content uses `px-gutter` from the page edge.
+- To add a step, add it to `tokens/scales.yml` and say why in the pull request. A step is shared by every site.
 
 ## Writing a component
 
@@ -162,7 +166,7 @@ The scales are closed. A class for a value that isn't a step, such as `p-4.5` or
 8. Brackets are fine for grid templates, such as `lg:grid-cols-[1fr_1.2fr]`, and for state variants, such as `group-data-[state=open]/hours:`, `has-[[aria-expanded=true]]:` and `aria-[current=page]:`. Style a new state with a variant in the component's Twig, not with a rule in `src/css/base/elements.css`. When an element can sit inside another of its kind, name the exact relation, as the Accordion Item's markers do with `[details[open]>summary>&]:hidden`; `group-open` would also match a closed row inside an open one. Brackets are refused where they would step outside the system:
    - a color that isn't a role: `bg-[#fff]`, `bg-[var(--x)]`, `[color:red]`;
    - type: `text-[1.3rem]`, `font-[…]`, `leading-[…]`. These sizes would ignore the visitor's User Settings;
-   - a breakpoint: `min-[800px]:`. Use the breakpoints in `src/css/base/theme.css`;
+   - a breakpoint: `min-[800px]:`. Use the breakpoints in `tokens/scales.yml`;
    - a length: `max-w-[40ch]`, `border-[3px]`, `mt-[1.375rem]`. Use a step of a scale. A grid template may hold one, as in `md:grid-cols-[10rem_1fr]`.
 
    `tests/components.test.mjs` checks this in components and templates.
@@ -260,7 +264,7 @@ The Signature component writes a name in the script face (Allura, `text-signatur
 
 ### The logo
 
-`logo.svg` is the Rhode Island anchor and stars with the HOPE banner. Each fill is a surface role with a fallback, such as `var(--accent, #a87a00)`. Site Branding inlines the file, so the logo takes the colors of the band it sits on, in light and dark mode. Loaded as an image, as Drupal's logo setting does, it falls back to the colors for a white background.
+`logo.svg` is the Rhode Island anchor and stars with the HOPE banner. Each fill is a surface role with a fallback, such as `var(--color-accent, #a87a00)`. Site Branding inlines the file, so the logo takes the colors of the band it sits on, in light and dark mode. Loaded as an image, as Drupal's logo setting does, it falls back to the colors for a white background.
 
 ### Social media links
 
@@ -348,22 +352,34 @@ The exporter leaves out a node's created time, so every imported item would get 
 
 ## Design tokens and the core patch
 
-`bayberry.tokens.yml` holds the tokens the core API can type today: font families, weights, dimensions and numbers. A token's path is its CSS variable, so `bayberry.font.display` is `--bayberry-font-display`. The API has no color type yet, which is why colors live in the palettes and `src/css/base/surfaces.css`.
+`bayberry.tokens.yml` holds the tokens a site may override, of the types the core API can serialize today: font families, weights, dimensions and numbers. The API has no color type yet, which is why colors live in the palettes and `src/css/base/surfaces.css`. `tokens/scales.yml` holds the closed scales every site shares; core does not read it.
+
+A token has one name. Its path is its CSS variable with the dots as hyphens, which is the rule core uses, and the first part of the path is the Tailwind namespace:
+
+| Path                      | Variable                      | Used by                                               |
+| ------------------------- | ----------------------------- | ----------------------------------------------------- |
+| `font.display`            | `--font-display`              | `font-display`, and the display type styles           |
+| `font-weight.extrabold`   | `--font-weight-extrabold`     | `font-extrabold`, and the heading and label styles    |
+| `spacing.section`         | `--spacing-section`           | `py-section`, and any other spacing utility           |
+| `text.h3`, `leading.body` | `--text-h3`, `--leading-body` | the type styles only (`text-h3`, `text-body`)         |
+| `page-width`              | `--page-width`                | the `page-width` utility in `src/css/base/layout.css` |
+
+So a site's override reaches the class with nothing in between. Token paths carry no provider name, because a Bayberry site runs no other theme that declares tokens. A key in `bayberry.tokens.yml` has no underscore: core writes `_` as `-`, and Tailwind uses `_` as a decimal point (`--spacing-1_5` is `p-1.5`), so the half steps stay in `tokens/scales.yml`. The build fails on either mistake, and on a token declared in both files.
 
 The build writes every token's default into the stylesheet, so the theme renders the same with or without the patch. With the patch, a site can override a token through a `design_token` config entity, and `src/Hook/DesignTokenHooks.php` attaches the overrides to the page:
 
 ```yaml
-# config: core.design_token.bayberry_weight_heavy
-id: bayberry_weight_heavy
-path: bayberry.weight.heavy
+# config: core.design_token.font_weight_extrabold
+id: font_weight_extrabold
+path: font-weight.extrabold
 type: fontWeight
 scopes:
   ":root": 900
 ```
 
-A scope other than `:root`, such as `#need-help`, changes only the elements that carry a utility reading the token, such as `text-h1` or `font-heavy`. Body text inherits its font, weight, size and line height from `<body>`, so override `bayberry.font.body`, `bayberry.weight.regular`, `bayberry.text.body` and `bayberry.leading.body` at `:root`.
+A scope other than `:root`, such as `#need-help`, changes only the elements that carry a utility reading the token, such as `text-h1` or `font-extrabold`. Body text inherits its font, weight, size and line height from `<body>`, so override `font.body`, `font-weight.normal`, `text.body` and `leading.body` at `:root`.
 
-The `bayberry.space` tokens set the padding of a Dynamic Section band and the space between the items in its cells, so one band can be tightened this way without a component setting.
+The `spacing.section` and `spacing.stack` tokens set the padding of a Dynamic Section band and the space between the items in its cells, so one band can be tightened this way without a component setting. `npm test` fails if a `core.design_token` file in a recipe names a path that isn't in `bayberry.tokens.yml`, because that override would do nothing.
 
 The patch is `patches/drupal-core-3531854-design-tokens-api-mr17039.patch`. It is the 11.x merge request trimmed for 11.4: tests are left out, and so is the update hook `system_update_11501()`. A site installed after the patch gets the `design_token` entity type automatically. On a site that already existed, `drush updatedb` installs it through `system_post_update_install_design_token_entity_type()`, which the patch adds. The ACSF deploy hook runs `drush updatedb` on every site.
 
