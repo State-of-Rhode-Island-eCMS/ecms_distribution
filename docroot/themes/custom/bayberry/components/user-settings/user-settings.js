@@ -49,10 +49,33 @@
           return;
         }
         const isOpen = () => button.getAttribute("aria-expanded") === "true";
+
+        // The page width and the bar height grow with the settings, so the
+        // panel would move under the pointer while a slider is dragged. The
+        // slider would then read a new value, and the panel would move again.
+        // Hold the panel where it is on screen until it closes.
+        let shiftX = 0;
+        let shiftY = 0;
+        const unpin = () => {
+          shiftX = 0;
+          shiftY = 0;
+          panel.style.removeProperty("translate");
+        };
+        const pinWhile = (change) => {
+          const before = panel.getBoundingClientRect();
+          change();
+          const after = panel.getBoundingClientRect();
+          shiftX += before.left - after.left;
+          shiftY += before.top - after.top;
+          panel.style.translate = `${shiftX}px ${shiftY}px`;
+        };
+        window.addEventListener("resize", unpin);
+
         const close = ({ focusButton = false } = {}) => {
           if (!isOpen()) {
             return;
           }
+          unpin();
           button.setAttribute("aria-expanded", "false");
           if (focusButton) {
             button.focus();
@@ -60,7 +83,11 @@
         };
 
         button.addEventListener("click", () => {
-          button.setAttribute("aria-expanded", String(!isOpen()));
+          if (isOpen()) {
+            close();
+          } else {
+            button.setAttribute("aria-expanded", "true");
+          }
         });
 
         settings.addEventListener("keydown", (event) => {
@@ -104,10 +131,10 @@
           }
           // Apply while dragging; save once the value is chosen.
           slider.addEventListener("input", () => {
-            root.style.setProperty(`--${name}`, slider.value);
+            pinWhile(() => root.style.setProperty(`--${name}`, slider.value));
           });
           slider.addEventListener("change", () => {
-            root.style.setProperty(`--${name}`, slider.value);
+            pinWhile(() => root.style.setProperty(`--${name}`, slider.value));
             save(name, slider.value);
           });
         });
