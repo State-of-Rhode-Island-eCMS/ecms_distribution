@@ -23,8 +23,8 @@
 
 /*
  * The case of H1, H2 and the site name: uppercase, or none to show them as
- * written. This is the default. The site's brand and its theme settings
- * choose the value, which BrandHooks loads after this stylesheet.
+ * written. This is the fallback. The site's brand setting chooses the
+ * value, which BrandHooks loads after this stylesheet.
  */
 @layer theme {
   :root {

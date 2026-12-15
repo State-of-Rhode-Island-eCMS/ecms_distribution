@@ -2,11 +2,11 @@
 # (the signature). Each gives Tailwind a utility: font-display, font-body and
 # font-script.
 #
-# The values here are fallbacks only. The site's brand and theme settings
-# choose each role's font from the approved list in bayberry.fonts.yml, and
-# BrandHooks loads that choice after the stylesheet (see
-# scripts/brands-to-css.mjs). The roles are not in bayberry.tokens.yml, so a
-# design token override can't set a font that isn't on the list.
+# The values here are fallbacks only. The site's brand settings choose each
+# role's font from the approved list in bayberry.fonts.yml, and BrandHooks
+# loads that choice after the stylesheet (see scripts/brand-to-css.mjs). The
+# roles are not in bayberry.tokens.yml, so a design token override can't set
+# a font that isn't on the list.
 #
 # Drupal core does not read this file; only scripts/tokens-to-css.mjs does.
 

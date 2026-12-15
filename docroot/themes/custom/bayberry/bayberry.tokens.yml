@@ -19,9 +19,9 @@
 #   page-width, prose-width      the utilities of the same name in
 #                                src/css/base/layout.css
 #
-# Fonts and colors are not here. A site's brand and its theme settings choose
-# them (bayberry.brands.yml, bayberry.fonts.yml), so a site can only use an
-# approved font. The API has no color type yet in any case.
+# Fonts and colors are not here. A site's palette and its brand settings
+# choose them (src/css/palettes/, bayberry.fonts.yml), so a site can only use
+# an approved font. The API has no color type yet in any case.
 #
 # scripts/tokens-to-css.mjs writes these values into the built stylesheet, so
 # the theme renders the same with or without the core patch. With the patch, a

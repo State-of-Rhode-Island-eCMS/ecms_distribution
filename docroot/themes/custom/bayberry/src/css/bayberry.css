@@ -9,7 +9,7 @@
  * A type style only one component uses lives in that component's folder, as
  * <name>.tailwind.css, and is imported at the end.
  *
- * A site's brand colors (src/css/brands/) and its font and heading case
+ * A site's palette (src/css/palettes/) and its brand's font and heading case
  * choices (dist/settings/) are not imported here. Each site loads only its
  * own, as separate files the theme adds to its global library. See
  * BrandHooks::libraryInfoAlter().

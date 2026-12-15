@@ -28,7 +28,7 @@ Run these in this directory.
 | `npm run format`       | Formats CSS, JavaScript, YAML and Markdown with Prettier.                   |
 | `npm run format:check` | Fails if anything is unformatted.                                           |
 
-`npm run dev` does not watch `bayberry.tokens.yml`, `tokens/` or `src/css/base/surfaces.css`. After changing any of them, or `bayberry.fonts.yml` or `bayberry.brands.yml`, run `npm run generate`. A brand's color file needs no build step.
+`npm run dev` does not watch `bayberry.tokens.yml`, `tokens/` or `src/css/base/surfaces.css`. After changing any of them, or `bayberry.fonts.yml`, run `npm run generate`. Palettes need no build step.
 
 ## The local Governor site
 
@@ -51,16 +51,15 @@ logo.svg                 the logo, drawn in surface roles (see "The logo" below)
 bayberry.icons.yml       the "bayberry" icon pack for core's Icon API (see "Icons" below)
 assets/icons/            the pack's icons, copied from Lucide by `npm run icons`
 assets/social/           social media marks for the social-links component (see "Social media links" below)
-bayberry.brands.yml      the brands: each one's default fonts and heading case (see "Brands" below)
-bayberry.fonts.yml       the approved fonts a brand or a site can choose
-src/css/brands/          one color file per brand; each site loads only its own
+bayberry.fonts.yml       the approved fonts a site's brand can choose (see "Palettes and brand" below)
+src/css/palettes/        one file per palette; each site loads only its own
 src/css/base/            the shared system: surfaces, system colors, letter spacing, User Settings, page widths, elements
 src/css/generated/       the Tailwind theme, type styles and font faces, built from the tokens, the fonts and base/surfaces.css; not committed
 components/<name>/       one folder per component: .component.yml, .twig, optional .js, optional .tailwind.css
 templates/               Drupal template overrides; block and menu templates hand off to components
 recipes/                 bayberry_* are reusable; bayberry_governor_* are this site's
 scripts/                 the generators and the icon copier
-src/Hook/                hook classes: brand, design tokens, page, menu, office hours, news, GTranslate
+src/Hook/                hook classes: palette and brand, design tokens, page, menu, office hours, news, GTranslate
 src/OfficeHours.php      converts Office Hours values for the office-hours component
 tests/                   Node tests; PHP unit and kernel tests in tests/src/
 dist/                    built CSS, and dist/settings/: one small file per font and heading case choice; not committed
@@ -73,34 +72,73 @@ Color comes from the surface a component sits on, never from a prop.
 - Putting `data-surface="primary"` on an element redefines every color role for everything inside it. The surfaces are `default`, `primary`, `primary-light`, `inverse` and `official`. The names match the section themes of Quahog's Dynamic Section, so Quahog pages map onto them.
 - Components use role utilities such as `bg-surface`, `text-heading` and `border-border`. Tailwind's default palette is removed, so there is no `bg-blue-500`.
 - `src/css/base/surfaces.css` defines the roles, the same on every site. A role is named in Tailwind's color namespace, so `--color-heading` is the variable `text-heading` reads. Hand-written CSS uses the same name: `var(--color-heading)`. Each value is written `light-dark(<light>, <dark>)`, so a role cannot have a light value without a dark one. The build expands these into rules that older browsers understand.
-- Each role points at a primitive, such as `--bb-primary-600`. The site's brand gives the primitives their values (see "Brands" below).
-- `npm test` fails if a surface is missing a role, or if a text, control or focus pair falls below WCAG 2.1 AA in either scheme with any brand.
+- Each role points at a primitive, such as `--bb-primary-600`. The site's palette gives the primitives their values (see "Palettes and brand" below).
+- `npm test` fails if a surface is missing a role, or if a text, control or focus pair falls below WCAG 2.1 AA in either scheme with any palette.
 
 With no class on `<html>` the page follows the operating system's color scheme. The User Settings menu forces one with `html.light` or `html.dark`.
 
-## Brands
+## Palettes and brand
 
-Bayberry is one design system. Each agency gets its own brand, not its own look. A brand is its colors, its fonts and the case of its largest headings. Everything else is the same on every site: the scales, the type styles, the color roles, the breakpoints and the components.
+Bayberry is one design system. A site's look has two layers:
 
-A brand has two parts:
+- **Its palette**, the starting place: the colors, chosen from the palettes developers add to the theme.
+- **Its brand**, the site's own choices on top of the palette: today its heading font, its body font and its heading case.
 
-- **An entry in `bayberry.brands.yml`**: its label, its default display, body and script fonts, and its heading case (`uppercase`, or `none` to show headings as written).
-- **A color file in `src/css/brands/<name>.css`**: the color primitives' values. It holds nothing else: no roles, no rules for a surface.
+Everything else is the same on every site: the scales, the type styles, the color roles, the breakpoints and the components.
 
-| Brand       | Fonts (display, body)             | Heading case | Used by                                       |
-| ----------- | --------------------------------- | ------------ | --------------------------------------------- |
-| `evergreen` | System, System                    | As written   | New sites, until they get their own. Default. |
-| `governor`  | Barlow Semi Condensed, Montserrat | Uppercase    | The Office of the Governor.                   |
+The goal is an editor that customizes the brand in a UI, starting from a palette, with a check in the backend that no choice breaks contrast. That UI doesn't exist yet. The palettes are meant to be the same starting places the ecms (Quahog) sites have today.
 
-**Choosing one.** The `bayberry.settings:brand` setting names the brand. A site recipe sets it with a config action, as `bayberry_governor_site` does. A setting that names no brand falls back to `evergreen`.
+### Palettes
 
-**The site's own choices.** At Appearance → Bayberry → Brand, Drupal_Admin can also swap the heading font or the body font for another approved font, and change the heading case. Empty settings (the default) follow the brand. The script font, used only by the Signature, always comes from the brand.
+A palette is a file in `src/css/palettes/` that gives the color primitives their values. It holds nothing else: no roles, no rules for a surface. The shared stylesheet doesn't include any palette; each site loads only its own (see "How it loads" below).
 
-**How it loads.** `BrandHooks::libraryInfoAlter()` adds the brand's color file and one small file per choice from `dist/settings/` (such as `font-display-montserrat.css`) to the `bayberry/global` library, after the shared stylesheet. So the page and the Canvas previews both get them, and a site downloads only its own. `BrandHooks` also preloads the display and body fonts. The theme caches library definitions, and only the settings form clears them, so after changing a setting any other way (a recipe, `drush cset`, a config import) run `drush cr`.
+| Palette     | Used by                                       |
+| ----------- | --------------------------------------------- |
+| `evergreen` | New sites, until they get their own. Default. |
+| `governor`  | The Office of the Governor.                   |
+
+**Choosing one.** The `bayberry.settings:palette` setting names the palette. Drupal_Admin changes it at Appearance → Bayberry → Palette; a site recipe sets it with a config action, as `bayberry_governor_site` does. A setting that names no palette falls back to `evergreen`.
+
+**The primitives.** Every palette defines exactly these, as hex values. The steps are lightness: 100 is near white, 950 near black.
+
+| Primitive                    | What it's for                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `primary-600`, `primary-700` | The main color: headings, links and buttons on light surfaces, and the primary surface (600 in light mode, 700 in dark). |
+| `primary-300`                | Headings, links and buttons on dark surfaces.                                                                            |
+| `primary-400`                | Borders on the primary surface.                                                                                          |
+| `secondary-500`, `-200`      | The footer's button, and its hover.                                                                                      |
+| `accent`                     | Card rules, icon discs, the hero underline and the focus halo.                                                           |
+| `ink-900`                    | Text on light surfaces, and the dark-mode page.                                                                          |
+| `ink-950`, `ink-800`         | The darker footer and fields in dark mode, and the primary-light surface in dark mode.                                   |
+| `ink-600`                    | Borders in dark mode and on the inverse surfaces.                                                                        |
+| `neutral-100` to `-400`      | The primary-light surface (100), borders (200, 300) and strong borders in dark mode (400).                               |
+| `neutral-600`                | Muted text, strong borders and field borders in light mode.                                                              |
+
+White, the status colors (open, closed, error) and the tag color are in `src/css/base/colors.css`. They mean the same thing on every site, so a palette can't change them. Choose a palette's colors so that they work with them: `npm test` checks every pair.
+
+**Adding a palette.**
+
+1. Copy `src/css/palettes/evergreen.css` to `src/css/palettes/<name>.css`. The name is lowercase letters, digits and underscores, starting with a letter.
+2. Set every primitive. Keep each step at about the same lightness as in the other palettes; the roles assume it.
+3. Run `npm test`. It fails if a primitive is missing or extra, or if any text, control or focus pair falls below WCAG 2.1 AA on any surface in either scheme. A failure names the pair, its ratio and the minimum.
+4. Check it in a browser: set the palette at Appearance → Bayberry, then look at the home page in light and dark mode.
+5. Set it from the site's recipe (`bayberry.settings: simpleConfigUpdate: palette: <name>`).
+
+### Brand
+
+The brand settings, at Appearance → Bayberry → Brand:
+
+| Setting        | Values                                         | Theme default |
+| -------------- | ---------------------------------------------- | ------------- |
+| `font_display` | An approved heading font (see below)           | `system`      |
+| `font_body`    | An approved body font                          | `system`      |
+| `heading_case` | `uppercase`, or `none` to show them as written | `none`        |
+
+A site recipe sets them with the same config action as the palette. `bayberry_governor_site` sets Barlow Semi Condensed, Montserrat and `uppercase`. A setting that isn't valid for its role falls back to the theme default (`BrandHooks::DEFAULTS`, the same values as the install config). The heading case applies to `text-h1`, `text-h2` and the site name; labels, eyebrows and the slogan are uppercase on every site. The script font, used only by the Signature, is Allura on every site.
 
 ### Approved fonts
 
-`bayberry.fonts.yml` lists the fonts a brand or a site can use. Each is served from the theme, so no visitor data goes to a font service.
+`bayberry.fonts.yml` lists the fonts a site's brand can use. Each is served from the theme, so no visitor data goes to a font service.
 
 | Font                  | Roles         | License    | Notes                                       |
 | --------------------- | ------------- | ---------- | ------------------------------------------- |
@@ -115,31 +153,9 @@ Every approved font's `@font-face` rules are in the shared stylesheet (`npm run 
 
 **Adding a font.** Put its Latin and Latin Extended `woff2` files and its license in `assets/fonts` ([Fontsource](https://fontsource.org/)'s variable packages have both), add an entry to `bayberry.fonts.yml`, and run `npm test`. A display font needs the extrabold weight (800); a body font needs 400 to 800. The tests check the weights, the files and the licenses.
 
-**The primitives.** Every brand's color file defines exactly these, as hex values. The steps are lightness: 100 is near white, 950 near black.
+### How it loads
 
-| Primitive                    | What it's for                                                                                                             |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `primary-600`, `primary-700` | The brand color: headings, links and buttons on light surfaces, and the primary surface (600 in light mode, 700 in dark). |
-| `primary-300`                | Headings, links and buttons on dark surfaces.                                                                             |
-| `primary-400`                | Borders on the primary surface.                                                                                           |
-| `secondary-500`, `-200`      | The footer's button, and its hover.                                                                                       |
-| `accent`                     | Card rules, icon discs, the hero underline and the focus halo.                                                            |
-| `ink-900`                    | Text on light surfaces, and the dark-mode page.                                                                           |
-| `ink-950`, `ink-800`         | The darker footer and fields in dark mode, and the primary-light surface in dark mode.                                    |
-| `ink-600`                    | Borders in dark mode and on the inverse surfaces.                                                                         |
-| `neutral-100` to `-400`      | The primary-light surface (100), borders (200, 300) and strong borders in dark mode (400).                                |
-| `neutral-600`                | Muted text, strong borders and field borders in light mode.                                                               |
-
-White, the status colors (open, closed, error) and the tag color are in `src/css/base/colors.css`. They mean the same thing on every site, so a brand can't change them. Choose a brand's colors so that they work with them: `npm test` checks every pair.
-
-**Adding a brand.**
-
-1. Copy `src/css/brands/evergreen.css` to `src/css/brands/<name>.css`. The name is lowercase letters, digits and underscores, starting with a letter.
-2. Set every primitive. Keep each step at about the same lightness as in the other brands; the roles assume it.
-3. Add the brand to `bayberry.brands.yml` with its fonts and heading case.
-4. Run `npm test`. It fails if a primitive is missing or extra, if a font isn't approved for its role, or if any text, control or focus pair falls below WCAG 2.1 AA on any surface in either scheme. A failure names the pair, its ratio and the minimum.
-5. Check it in a browser: set the brand at Appearance → Bayberry, then look at the home page in light and dark mode.
-6. Set it from the site's recipe (`bayberry.settings: simpleConfigUpdate: brand: <name>`).
+`BrandHooks::libraryInfoAlter()` adds the site's palette and one small file per brand choice from `dist/settings/` (such as `font-display-montserrat.css`) to the `bayberry/global` library, after the shared stylesheet. So the page and the Canvas previews both get them, and a site downloads only its own. `BrandHooks` also preloads the heading and body fonts. The theme caches library definitions, and only the settings form clears them, so after changing a setting any other way (a recipe, `drush cset`, a config import) run `drush cr`.
 
 ## Type
 
@@ -378,7 +394,7 @@ The exporter leaves out a node's created time, so every imported item would get 
 
 ## Design tokens and the core patch
 
-`bayberry.tokens.yml` is the site contract: the tokens a site may override, of the types the core API can serialize today. Fonts and colors are not in it: the brand and the theme settings choose them, so a site can only use an approved font, and the API has no color type yet. `tokens/fonts.yml` declares the three font roles with fallbacks only. `tokens/scales.yml` holds the closed scales every site shares; core does not read it.
+`bayberry.tokens.yml` is the site contract: the tokens a site may override, of the types the core API can serialize today. Fonts and colors are not in it: the palette and the brand settings choose them, so a site can only use an approved font, and the API has no color type yet. `tokens/fonts.yml` declares the three font roles with fallbacks only. `tokens/scales.yml` holds the closed scales every site shares; core does not read it.
 
 A token has one name. Its path is its CSS variable with the dots as hyphens, which is the rule core uses, and the first part of the path is the Tailwind namespace:
 
