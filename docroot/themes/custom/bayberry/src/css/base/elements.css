@@ -121,24 +121,6 @@
 }
 
 /*
- * Accordion rows draw their own plus and minus, so hide the browser's
- * disclosure triangle. list-none covers every browser but older Safari.
- *
- * Each row shows the marker for its own state. The child combinators matter:
- * a group-open variant also matches a closed row inside an open one.
- */
-@layer base {
-  [data-slot="accordion-item"] > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  [data-slot="accordion-item"]:not([open]) > summary > [data-slot="marker-open"],
-  [data-slot="accordion-item"][open] > summary > [data-slot="marker-closed"] {
-    display: none;
-  }
-}
-
-/*
  * Page Header: the phone menu.
  *
  * Below the xl breakpoint the menu opens while the Menu button's aria-expanded
