@@ -403,3 +403,74 @@
     display: none;
   }
 }
+
+/*
+ * Tabs: Drupal's primary and secondary tabs (menu-local-tasks.html.twig).
+ * Drupal renders the links, so they are styled here. The current tab has an
+ * accent bar under it, over the list's bottom border.
+ */
+@layer components {
+  [data-slot="tabs"] a {
+    @apply text-label text-on-surface hover:text-link-hover -mb-0.5 inline-flex min-h-11 items-center border-b-4 border-transparent no-underline hover:underline;
+  }
+
+  [data-slot="tabs"] [data-active="true"] a {
+    @apply border-accent text-heading;
+  }
+
+  [data-slot="tabs"][data-level="secondary"] a {
+    @apply mb-0 min-h-9 border-b-2;
+  }
+}
+
+/*
+ * User account forms: log in, password reset and registration
+ * (form--user-account.html.twig). Drupal renders the fields, so they are
+ * styled here. The theme has no site-wide form styles yet; these apply inside
+ * this slot only.
+ */
+@layer components {
+  [data-slot="user-account"] {
+    .form-item {
+      @apply flex flex-col gap-1.5;
+    }
+
+    label {
+      @apply text-label text-on-surface;
+    }
+
+    .form-required::after {
+      @apply text-error ml-1;
+      content: "*";
+    }
+
+    :is(input[type="text"], input[type="email"], input[type="password"]) {
+      @apply text-body bg-field text-on-field border-field-border min-h-11 w-full border-2 px-3 py-2;
+    }
+
+    :is(input.error, [aria-invalid="true"]) {
+      @apply border-error;
+    }
+
+    .form-item--error-message,
+    .form-item .error:not(input) {
+      @apply text-small text-error font-bold;
+    }
+
+    .description {
+      @apply text-small text-on-surface-muted;
+    }
+
+    .form-type-checkbox {
+      @apply flex-row items-center gap-2;
+    }
+
+    .form-actions {
+      @apply flex flex-wrap gap-4;
+    }
+
+    [type="submit"] {
+      @apply text-label bg-action text-on-action border-action hover:bg-action-hover hover:text-on-action-hover hover:border-action-hover min-h-11 cursor-pointer border-2 px-6;
+    }
+  }
+}

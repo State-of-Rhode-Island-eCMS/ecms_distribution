@@ -1,0 +1,27 @@
+{#
+/**
+ * @file
+ * The log in, password reset and registration forms, on their own pages.
+ * With single sign-on, the Azure AD log in button stands in for the log in
+ * form.
+ *
+ * Variables:
+ * - title: the Page Title band, with the page's h1.
+ * - tabs: the primary tabs, which link the three pages.
+ * - attributes, children: as in form.html.twig.
+ *
+ * Fields and buttons are styled in src/css/base/elements.css, scoped to the
+ * user-account slot.
+ *
+ * @see \Drupal\bayberry\Hook\UserFormHooks
+ */
+#}
+{{ title }}
+<div class="page-width section-spacing" data-slot="user-account">
+  <div class="prose-width flex flex-col gap-8">
+    {{ tabs }}
+    <form{{ attributes.addClass('flex', 'flex-col', 'gap-6') }}>
+      {{ children }}
+    </form>
+  </div>
+</div>
