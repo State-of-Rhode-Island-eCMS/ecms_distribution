@@ -379,7 +379,7 @@ describe("components", () => {
         const source = twig(name).replace(/\{#[\s\S]*?#\}/g, "");
         const problems = [
           ...(source.match(/#[0-9a-f]{3,8}\b/gi) ?? []).map((value) => `hex color ${value}`),
-          ...(source.match(/--bb-[\w-]+/g) ?? []).map((value) => `palette variable ${value}`),
+          ...(source.match(/--bb-[\w-]+/g) ?? []).map((value) => `color primitive ${value}`),
           ...classProblems(source),
           ...(source.match(/[a-z][\w:-]*-\(--[\w-]+\)/g) ?? []).map(
             (value) => `variable shorthand ${value}`,

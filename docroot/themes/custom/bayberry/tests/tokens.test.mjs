@@ -353,20 +353,33 @@ describe("design tokens", () => {
     assert.deepEqual(missing, []);
   });
 
-  it("are the only paths the site's token overrides name", () => {
-    // A core.design_token entity whose path matches no token writes a
-    // variable nothing reads, and the override silently does nothing.
+  describe("the site contract: a recipe's token overrides", () => {
+    // bayberry.tokens.yml is the contract: the only tokens a site may
+    // override, and only for the whole page. A core.design_token entity whose
+    // path matches no token writes a variable nothing reads, and the override
+    // silently does nothing. Fonts and colors are not tokens a site overrides:
+    // the palette and the brand settings choose them.
     const recipesDir = new URL("../recipes/", import.meta.url);
-    const overrides = readdirSync(recipesDir, { recursive: true }).filter((file) =>
-      /(^|\/)core\.design_token\.[\w]+\.yml$/.test(file),
-    );
-    assert.ok(overrides.length > 0);
+    const overrides = readdirSync(recipesDir, { recursive: true })
+      .filter((file) => /(^|\/)core\.design_token\.[\w]+\.yml$/.test(file))
+      .map((file) => [file, parse(readFileSync(new URL(file, recipesDir), "utf8"))]);
     const byPath = new Map(siteTokens.map((token) => [token.path, token]));
-    const wrong = overrides
-      .map((file) => [file, parse(readFileSync(new URL(file, recipesDir), "utf8"))])
-      .filter(([, config]) => byPath.get(config.path)?.type !== config.type)
-      .map(([file, config]) => `${file}: ${config.path} (${config.type})`);
-    assert.deepEqual(wrong, []);
+
+    it("name a token in bayberry.tokens.yml, with its type", () => {
+      const wrong = overrides
+        .filter(([, config]) => byPath.get(config.path)?.type !== config.type)
+        .map(([file, config]) => `${file}: ${config.path} (${config.type})`);
+      assert.deepEqual(wrong, []);
+    });
+
+    it("apply to the whole page, at :root", () => {
+      // To change one band, use a component option, such as the Dynamic
+      // Section's Spacing.
+      const wrong = overrides
+        .filter(([, config]) => Object.keys(config.scopes ?? {}).some((scope) => scope !== ":root"))
+        .map(([file, config]) => `${file}: ${Object.keys(config.scopes).join(", ")}`);
+      assert.deepEqual(wrong, []);
+    });
   });
 });
 

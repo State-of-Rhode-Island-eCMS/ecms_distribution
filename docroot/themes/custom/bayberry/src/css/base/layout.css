@@ -6,8 +6,7 @@
  * gets a proportionally wider column and the same line length.
  *
  * The spacing inside a band comes from Tailwind: py-section and gap-stack read
- * the spacing tokens of those names, so a design token override scoped to one
- * band changes the spacing of that band alone.
+ * the spacing tokens of those names.
  */
 
 /* Centered page content with a gutter on each side. */
@@ -29,4 +28,19 @@
 /* A comfortable line length for running text. */
 @utility prose-width {
   max-width: calc(var(--prose-width) * var(--fs));
+}
+
+/*
+ * A compact Dynamic Section: less space above and below, and between the
+ * items in a cell, and H2 headings at the H3 size. The band redefines the
+ * tokens for itself and everything inside, so a nested band is compact too.
+ * Set with the component's Spacing option.
+ */
+@layer base {
+  [data-density="compact"] {
+    --spacing-section: var(--spacing-8);
+    --spacing-stack: var(--spacing-2);
+    --text-h2-min: var(--text-h3);
+    --text-h2-max: var(--text-h3);
+  }
 }

@@ -1,0 +1,81 @@
+# The approved fonts. A site's brand chooses its heading font and body font
+# from this list, at Appearance → Bayberry or in its site recipe
+# (bayberry.settings: font_display, font_body). The theme's default is System.
+# Nothing outside this list can be chosen.
+#
+# Every font is served from the theme, so no visitor data goes to a font
+# service. The files are the Latin and Latin Extended subsets, which cover
+# English, Spanish, Portuguese, French, Italian and Haitian Creole. Other
+# scripts (Chinese, Arabic) use the visitor's system font. Each license is in
+# assets/fonts.
+#
+# Keys:
+#   label    the name in the theme settings
+#   stack    the font-family value: the font, then its fallbacks
+#   roles    what the font may be used for: display (headings), body (all
+#            other text), script (the signature). Display text is extrabold
+#            (800), and body text uses 400 to 800, so a font needs those
+#            weights for its roles.
+#   faces    the font files in assets/fonts, each with its weight range and
+#            subset (latin or latin-ext). The first face is preloaded when the
+#            font is the site's display or body font. A font with no faces is
+#            already on the visitor's device.
+#   license  the license file in assets/fonts
+#
+# scripts/brand-to-css.mjs writes the @font-face rules into the stylesheet.
+# A browser downloads a face only when text on the page uses it, so the
+# fonts a site doesn't use cost nothing. To add a font, put its files and
+# license in assets/fonts, add it here, and run npm test.
+
+system:
+  label: System
+  stack: [system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif]
+  roles: [display, body]
+
+barlow_semi_condensed:
+  label: Barlow Semi Condensed
+  stack: ["Barlow Semi Condensed", "Arial Narrow", sans-serif]
+  # Only the extrabold weight ships, so it can only set headings.
+  roles: [display]
+  faces:
+    - { file: barlow-semi-condensed-latin-800-normal.woff2, weight: "800", subset: latin }
+    - { file: barlow-semi-condensed-latin-ext-800-normal.woff2, weight: "800", subset: latin-ext }
+  license: LICENSE-barlow-semi-condensed.txt
+
+montserrat:
+  label: Montserrat
+  stack: [Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif]
+  roles: [display, body]
+  faces:
+    - { file: montserrat-latin-wght-normal.woff2, weight: "100 900", subset: latin }
+    - { file: montserrat-latin-ext-wght-normal.woff2, weight: "100 900", subset: latin-ext }
+  license: LICENSE-montserrat.txt
+
+# The ecms (Quahog) theme's two fonts, so an existing site keeps its type when
+# it moves to Bayberry.
+roboto_slab:
+  label: Roboto Slab
+  stack: ["Roboto Slab", Georgia, "Times New Roman", serif]
+  roles: [display, body]
+  faces:
+    - { file: roboto-slab-latin-wght-normal.woff2, weight: "100 900", subset: latin }
+    - { file: roboto-slab-latin-ext-wght-normal.woff2, weight: "100 900", subset: latin-ext }
+  license: LICENSE-roboto-slab.txt
+
+work_sans:
+  label: Work Sans
+  stack: ["Work Sans", "Helvetica Neue", Helvetica, Arial, sans-serif]
+  roles: [display, body]
+  faces:
+    - { file: work-sans-latin-wght-normal.woff2, weight: "100 900", subset: latin }
+    - { file: work-sans-latin-ext-wght-normal.woff2, weight: "100 900", subset: latin-ext }
+  license: LICENSE-work-sans.txt
+
+allura:
+  label: Allura
+  stack: [Allura, "Brush Script MT", cursive]
+  roles: [script]
+  faces:
+    - { file: allura-latin-400-normal.woff2, weight: "400", subset: latin }
+    - { file: allura-latin-ext-400-normal.woff2, weight: "400", subset: latin-ext }
+  license: LICENSE-allura.txt

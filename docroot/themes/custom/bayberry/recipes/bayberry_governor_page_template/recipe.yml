@@ -20,10 +20,6 @@ recipes:
 # module.
 install:
   - menu_link_content
-# config/core.design_token.bayberry_need_help_*.yml shrink the heading and the
-# spacing of the "Need help?" band (#need-help) to the mockup's. They need the
-# Design Tokens core patch: if it is ever removed, delete those four files, or
-# this recipe fails. The band then has the default spacing and heading size.
 config:
   strict: false
   actions:

@@ -12,7 +12,8 @@
   font-size: calc(1rem * var(--fs));
   line-height: calc(var(--leading-heading) * var(--lh));
   letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  /* The site's heading case, as H1 and H2 have. */
+  text-transform: var(--heading-case);
 
   @variant lg {
     font-size: calc(1.5rem * var(--fs));

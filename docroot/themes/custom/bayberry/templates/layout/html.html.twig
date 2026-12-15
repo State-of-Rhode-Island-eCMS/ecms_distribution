@@ -3,7 +3,8 @@
  * @file
  * The document shell for every page.
  *
- * Available variables are listed in core's html.html.twig.
+ * Available variables are listed in core's html.html.twig. The font preloads
+ * come from BrandHooks::pageAttachmentsAlter(), for the site's own fonts.
  *
  * The inline script runs before the first paint so a visitor's User Settings
  * apply without a flash. It reads the cookies the settings menu writes. The
@@ -23,9 +24,6 @@
     <head-placeholder token="{{ placeholder_token }}">
     <title>{{ head_title|safe_join(' | ') }}</title>
     <meta name="color-scheme" content="light dark">
-    {# The two font files every page uses. The rest load when their text appears. #}
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ file_url(directory ~ '/assets/fonts/montserrat-latin-wght-normal.woff2') }}">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ file_url(directory ~ '/assets/fonts/barlow-semi-condensed-latin-800-normal.woff2') }}">
     <script>
       (function (root) {
         root.classList.replace('no-js', 'js');

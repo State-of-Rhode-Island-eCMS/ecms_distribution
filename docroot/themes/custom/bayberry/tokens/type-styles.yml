@@ -15,6 +15,9 @@
 # Letter spacing uses the two steps in src/css/base/theme.css: the token format
 # has no em unit.
 #
+# H1 and H2 take the site's heading case, --heading-case (uppercase, or none),
+# a brand setting. See src/css/base/typography.css.
+#
 # A style only one component uses lives in that component, as the site name
 # does in components/site-branding/.
 
@@ -23,7 +26,7 @@ h1:
   font-weight: "{font-weight.extrabold}"
   font-size: { min: "{text.h1-min}", max: "{text.h1-max}" }
   line-height: "{leading.heading}"
-  text-transform: uppercase
+  text-transform: var(--heading-case)
   text-wrap: balance
 
 h2:
@@ -31,7 +34,7 @@ h2:
   font-weight: "{font-weight.extrabold}"
   font-size: { min: "{text.h2-min}", max: "{text.h2-max}" }
   line-height: "{leading.heading}"
-  text-transform: uppercase
+  text-transform: var(--heading-case)
   text-wrap: balance
 
 h3:
