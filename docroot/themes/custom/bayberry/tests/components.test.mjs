@@ -75,7 +75,7 @@ const isColor = (value) =>
  * Tailwind styles state: data-[state=open]:, has-[[aria-expanded=true]]:,
  * group-data-[…]/name:. They are not allowed where they would step outside
  * the design system: a color that isn't a role, a type size that ignores the
- * User Settings, a breakpoint that isn't in theme.css, or a length that isn't
+ * User Settings, a breakpoint that isn't in tokens/scales.yml, or a length that isn't
  * a step of a scale.
  */
 function bracketProblem(name) {
@@ -249,17 +249,17 @@ describe("the bracket rule", () => {
   it("refuses colors that aren't roles, type that ignores the settings, breakpoints and lengths", () => {
     const refused = [
       "bg-[#fff]",
-      "hover:bg-[var(--surface)]",
+      "hover:bg-[var(--color-surface)]",
       "border-t-[oklch(70%_0.1_200)]",
       "bg-[red]",
       "shadow-[0_0_0_2px_#000]",
       "ring-[color:var(--x)]",
       "text-[1.3rem]",
-      "text-[var(--on-surface)]",
+      "text-[var(--color-on-surface)]",
       "font-[Inter]",
       "leading-[1.2]",
       "[color:red]",
-      "[--surface:white]",
+      "[--color-surface:white]",
       "[font-size:2rem]",
       "min-[800px]:flex",
       "max-[40rem]:hidden",

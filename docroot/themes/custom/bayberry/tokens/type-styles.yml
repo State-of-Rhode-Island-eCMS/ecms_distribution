@@ -1,0 +1,83 @@
+# Type styles. scripts/tokens-to-css.mjs turns each one into a single utility,
+# text-<name>: text-h1, text-title, text-label, and so on. Use them for all
+# text.
+#
+# A style is not a token of its own: it puts tokens together. Its values are
+# CSS property names and values, and a value in braces is a token, as in the
+# DTCG format: "{font.display}" becomes var(--font-display).
+#
+# Every style needs font-size and line-height, and the script multiplies them
+# by the visitor's User Settings (--fs and --lh, see typography.css), so a
+# style can't forget them. font-size is a size token, or a min and a max for a
+# fluid style, which grows from its min at a 20rem viewport to its max at
+# 60rem.
+#
+# Letter spacing uses the two steps in src/css/base/theme.css: the token format
+# has no em unit.
+#
+# A style only one component uses lives in that component, as the site name
+# does in components/site-branding/.
+
+h1:
+  font-family: "{font.display}"
+  font-weight: "{font-weight.extrabold}"
+  font-size: { min: "{text.h1-min}", max: "{text.h1-max}" }
+  line-height: "{leading.heading}"
+  text-transform: uppercase
+  text-wrap: balance
+
+h2:
+  font-family: "{font.display}"
+  font-weight: "{font-weight.extrabold}"
+  font-size: { min: "{text.h2-min}", max: "{text.h2-max}" }
+  line-height: "{leading.heading}"
+  text-transform: uppercase
+  text-wrap: balance
+
+h3:
+  font-family: "{font.display}"
+  font-weight: "{font-weight.extrabold}"
+  font-size: "{text.h3}"
+  line-height: "{leading.heading}"
+  text-wrap: balance
+
+# Titles in the body font: news items, accordion rows.
+title:
+  font-family: "{font.body}"
+  font-weight: "{font-weight.extrabold}"
+  font-size: "{text.title}"
+  line-height: "{leading.title}"
+
+title-sm:
+  font-family: "{font.body}"
+  font-weight: "{font-weight.extrabold}"
+  font-size: "{text.title-sm}"
+  line-height: "{leading.title}"
+
+# Running text.
+lead:
+  font-size: "{text.lead}"
+  line-height: "{leading.body}"
+
+body:
+  font-size: "{text.body}"
+  line-height: "{leading.body}"
+
+small:
+  font-size: "{text.small}"
+  line-height: "{leading.body}"
+
+# Uppercase labels.
+eyebrow:
+  font-weight: "{font-weight.extrabold}"
+  font-size: "{text.eyebrow}"
+  line-height: "{leading.label}"
+  letter-spacing: var(--tracking-caps)
+  text-transform: uppercase
+
+label:
+  font-weight: "{font-weight.extrabold}"
+  font-size: "{text.label}"
+  line-height: "{leading.label}"
+  letter-spacing: var(--tracking-wide)
+  text-transform: uppercase

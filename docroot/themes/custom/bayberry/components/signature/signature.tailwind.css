@@ -1,0 +1,15 @@
+/*
+ * A handwritten signature, in the script face: a type style only this
+ * component uses.
+ *
+ * Tailwind source, imported by src/css/bayberry.css. It is not a component
+ * stylesheet, and Drupal does not attach it: SDC attaches only signature.css.
+ * The size is this component's own, on the size scale. Like the shared type
+ * styles, it multiplies the User Settings.
+ */
+@utility text-signature {
+  font-family: var(--font-script);
+  font-weight: var(--font-weight-normal);
+  font-size: calc(3rem * var(--fs));
+  line-height: calc(1 * var(--lh));
+}
