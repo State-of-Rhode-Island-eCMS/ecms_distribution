@@ -3,12 +3,32 @@
  * @file
  * Card: a box that holds other components.
  *
- * Slots:
- * - content: the card's content.
+ * Props:
+ * - surface: inherit | default | primary | primary-light | inverse. Sets
+ *   data-surface, which recolors everything inside. "inherit" sets nothing.
+ * - border: none | border | accent-top.
  *
- * A card sets the default surface, so it looks the same wherever it sits.
+ * Slots:
+ * - content: the card's content. Items stack with a gap between them.
+ *
+ * The border map pairs a prop value with whole class names. Tailwind finds
+ * classes by scanning this file as text, so never build one from parts.
  */
 #}
-<div{{ attributes.addClass('border-border', 'border-t-accent', 'flex', 'grow', 'flex-col', 'items-start', 'gap-4', 'border-2', 'border-t-4', 'p-6').setAttribute('data-surface', 'default').setAttribute('data-slot', 'card') }}>
+{% set border_classes = {
+  none: [],
+  border: ['border-border', 'border-2'],
+  'accent-top': ['border-border', 'border-t-accent', 'border-2', 'border-t-4'],
+} %}
+
+{% set card_attributes = attributes
+  .addClass('flex', 'grow', 'flex-col', 'gap-4', 'p-6')
+  .addClass(border_classes[border|default('border')]|default(border_classes.border))
+  .setAttribute('data-slot', 'card') %}
+{% if surface|default('default') in ['default', 'primary', 'primary-light', 'inverse'] %}
+  {% set card_attributes = card_attributes.setAttribute('data-surface', surface|default('default')) %}
+{% endif %}
+
+<div{{ card_attributes }}>
   {% block content %}{% endblock %}
 </div>
