@@ -288,8 +288,8 @@ The list hands off to components hidden from editors, as the blocks above do:
 
 - **Home** (`/home`, the front page): the Hero, with the Governor's photo and two buttons, then two Dynamic Sections of three Icon Cards each ("How can we help you?", then "Get involved" on the primary-light surface).
 - **About** (`/about`): a Page Title, then a two-column Dynamic Section with two photos beside the Governor's letter and her Signature. The letter is the prototype's draft, written for the Governor and her communications team to review.
-- **How Can We Help You** (`/how-can-we-help`): three Icon Cards, then a "Call us" box with the Office hours block and the "Tell us about your problem" form (`#problem`), then "Find state services" (`#find-help`): an Accordion of ten agencies, each listing its links.
-- **Invite the Governor** (`/how-can-we-help/invite-the-governor`): the event request form and a "Questions?" box.
+- **How Can We Help You** (`/how-can-we-help`): three Icon Cards, then a "Call us" Card with the Office hours block and the "Tell us about your problem" form (`#problem`), then "Find state services" (`#find-help`): an Accordion of ten agencies, each listing its links.
+- **Invite the Governor** (`/how-can-we-help/invite-the-governor`): the event request form and a "Questions?" Card.
 - **News** (`/news`): see "News" above.
 - **Get Involved** (`/get-involved`) and its three pages, **Share an idea**, **Be part of the team** and **Join a board or commission** (`/get-involved/share-an-idea`, `/join-the-team`, `/boards-and-commissions`). Each of the three holds its form.
 - **Page not found** (`/page-not-found`): the 404 page, with links to Home and How can we help you.
@@ -300,7 +300,7 @@ The main menu underlines the link for the current page, and for the section a pa
 
 The photos come from the prototype, which is public.
 
-Each form is a Form Container holding a heading and the Fillout form block, which points at a Fillout form media item in `content/media`. The prototype's "Have a problem" form, which posted to a Cloudflare Worker, is the Fillout form "Tell us about your problem" under "Call us".
+Each form is a bordered Card holding a heading and the Fillout form block, which points at a Fillout form media item in `content/media`. The Card is the form's frame, as in the prototype. Fillout draws its own gray panel and white card inside its iframe, which our CSS can't reach. The gray panel is a setting in each Fillout form's theme: make its outer background transparent and only the Card and Fillout's white card remain. Fillout forms are light-only, so that white card stays on a dark surface too. The prototype's "Have a problem" form, which posted to a Cloudflare Worker, is the Fillout form "Tell us about your problem" under "Call us".
 
 The Signature component writes a name in the script face (Allura, `text-signature`), with an optional title under it. Screen readers hear "Signed, Helena Foulkes".
 
