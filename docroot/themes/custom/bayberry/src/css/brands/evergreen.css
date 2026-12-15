@@ -1,10 +1,11 @@
 /*
- * Evergreen: the palette a new Bayberry site starts with.
+ * Evergreen: the colors of the brand a new Bayberry site starts with.
  *
  * Deep green with warm gray neutrals and an amber accent. It belongs to no
- * agency, so a site can launch on it and move to its own palette later.
+ * agency, so a site can launch on it and move to its own brand later. Its
+ * fonts and heading case are in bayberry.brands.yml.
  *
- * See README.md, "Palettes", for what each primitive is for.
+ * See README.md, "Brands", for what each primitive is for.
  */
 :root {
   --bb-primary-300: #94d4b0;

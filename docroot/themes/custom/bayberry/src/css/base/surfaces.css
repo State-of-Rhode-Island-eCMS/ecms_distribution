@@ -7,11 +7,11 @@
  * whichever surface they sit on.
  *
  * This file is shared by every site. The roles point at primitives, and the
- * site's palette (src/css/palettes/<name>.css) gives those primitives their
+ * site's brand (src/css/brands/<name>.css) gives those primitives their
  * hex values. The status colors, white and the tag come from colors.css and
  * are the same on every site.
  *
- * Rules, checked by tests/tokens.test.mjs for every palette:
+ * Rules, checked by tests/tokens.test.mjs for every brand:
  *   - Every surface defines every role, so a surface nested inside another
  *     inherits nothing by accident.
  *   - Every value is light-dark(<light>, <dark>), both primitives, so a role

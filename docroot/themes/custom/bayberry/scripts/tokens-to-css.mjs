@@ -4,6 +4,7 @@
  * Sources:
  *   bayberry.tokens.yml       the tokens a site may override (core reads it)
  *   tokens/scales.yml         the closed scales every site shares
+ *   tokens/fonts.yml          the font roles, with fallbacks only
  *   tokens/type-styles.yml    the type styles, one utility each
  *   src/css/base/surfaces.css the names of the color roles
  *
@@ -32,6 +33,8 @@ const target = new URL("src/css/generated/tokens.css", root);
 export const SOURCES = {
   // Only this script reads scales.yml. "_" is Tailwind's decimal point.
   "tokens/scales.yml": /^[a-z0-9_-]+$/,
+  // The font roles' fallbacks. The brand and theme settings choose the fonts.
+  "tokens/fonts.yml": /^[a-z0-9-]+$/,
   // Core reads this one, and writes "_" as "-", so no underscores.
   "bayberry.tokens.yml": /^[a-z0-9-]+$/,
 };

@@ -17,10 +17,12 @@ recipes:
   - bayberry_governor_content
 config:
   actions:
-    # The Governor's colors. See src/css/palettes/governor.css.
+    # The Governor's brand: its colors, fonts and uppercase headings. See
+    # bayberry.brands.yml. The fonts and heading case follow the brand, so
+    # they are left empty here; Drupal_Admin can change them later.
     bayberry.settings:
       simpleConfigUpdate:
-        palette: governor
+        brand: governor
     # The office is in Providence. Office hours are shown in this time zone.
     system.date:
       simpleConfigUpdate:

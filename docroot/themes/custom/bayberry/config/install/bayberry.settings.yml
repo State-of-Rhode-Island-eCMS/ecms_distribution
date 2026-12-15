@@ -1,3 +1,8 @@
-# The palette a new site starts with: a file in src/css/palettes/. A site
+# The brand a new site starts with: an entry in bayberry.brands.yml. A site
 # recipe chooses its own, as bayberry_governor_site does.
-palette: evergreen
+brand: evergreen
+# Empty: use the brand's font. Otherwise an approved font in bayberry.fonts.yml.
+font_display: ''
+font_body: ''
+# Empty: use the brand's heading case. Otherwise uppercase or none.
+heading_case: ''
