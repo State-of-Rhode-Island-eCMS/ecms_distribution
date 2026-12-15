@@ -28,7 +28,7 @@
   {% set dial = dial ~ ';ext=' ~ extension %}
 {% endif %}
 {% if digits %}
-  <p{{ attributes.addClass('flex', 'items-center', 'gap-2.5').setAttribute('data-slot', 'phone-link') }}>
+  <p{{ attributes.addClass('flex', 'items-center', 'gap-3').setAttribute('data-slot', 'phone-link') }}>
     {% include 'bayberry:icon' with { name: 'phone', size: 'sm' } only %}
     <a href="tel:{{ dial }}" class="text-h3 text-heading hover:text-heading no-underline hover:underline" data-slot="number">{{ number }}</a>
   </p>

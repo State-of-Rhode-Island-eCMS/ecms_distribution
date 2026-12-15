@@ -56,16 +56,16 @@
 /* The first focusable element on every page. Visible only when focused. */
 @utility skip-link {
   position: absolute;
-  top: 0.5rem;
+  top: var(--spacing-2);
   left: -9999px;
   z-index: 100;
-  padding: 0.625rem 0.875rem;
+  padding: var(--spacing-3) var(--spacing-4);
   background-color: var(--surface);
   color: var(--on-surface);
   font-weight: var(--bayberry-weight-bold);
 
   &:focus {
-    left: 0.75rem;
+    left: var(--spacing-3);
   }
 }
 
@@ -107,7 +107,7 @@
   }
 
   & :where(li + li) {
-    margin-top: 0.35em;
+    margin-top: 0.5em;
   }
 
   & :where(strong, b) {
@@ -123,7 +123,7 @@
 /*
  * Page Header: the phone menu.
  *
- * Below the xl breakpoint the menu opens while the Menu button's aria-expanded
+ * Below the lg breakpoint the menu opens while the Menu button's aria-expanded
  * is "true" (page-header.js sets it). The header's row then fills the screen:
  * the branding and the button stay where they were, and the menu and the tools
  * wrap onto full-width rows under them. page-header.js makes the rest of the
@@ -138,10 +138,10 @@
   /* After the button in the source, but last on screen, so the tools stay in
      the header row beside the Menu button. */
   [data-slot="page-header"] [data-slot="menu"] {
-    @variant max-xl {
+    @variant max-lg {
       order: 1;
       flex-basis: 100%;
-      padding-bottom: 1rem;
+      padding-bottom: var(--spacing-4);
     }
   }
 
@@ -153,7 +153,7 @@
   :root.js
     [data-slot="page-header"]:not(:has([data-slot="menu-button"][aria-expanded="true"]))
     [data-slot="menu"] {
-    @variant max-xl {
+    @variant max-lg {
       display: none;
     }
   }
@@ -166,7 +166,7 @@
 
   /* No scrolling the page behind the open menu. */
   :root:has([data-slot="page-header"] [data-slot="menu-button"][aria-expanded="true"]) {
-    @variant max-xl {
+    @variant max-lg {
       overflow: hidden;
     }
   }
@@ -183,7 +183,7 @@
   }
 
   [data-slot="page-header"]:has([data-slot="menu-button"][aria-expanded="true"]) {
-    @variant max-xl {
+    @variant max-lg {
       z-index: 1300;
     }
   }
@@ -191,14 +191,14 @@
   /* The open header's row fills the screen and scrolls on its own. */
   [data-slot="page-header"]:has([data-slot="menu-button"][aria-expanded="true"])
     > [data-slot="container"] {
-    @variant max-xl {
+    @variant max-lg {
       position: fixed;
       inset: 0;
       max-width: none;
       align-content: flex-start;
       overflow-y: auto;
       overscroll-behavior: contain;
-      padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+      padding-bottom: calc(var(--spacing-8) + env(safe-area-inset-bottom));
       background-color: var(--surface);
     }
   }
@@ -206,10 +206,10 @@
   /* The menu's top border runs past the gutters to the edges of the screen. */
   [data-slot="page-header"]:has([data-slot="menu-button"][aria-expanded="true"])
     [data-slot="menu"] {
-    @variant max-xl {
+    @variant max-lg {
       flex-basis: calc(100% + 2 * var(--bayberry-width-gutter));
       margin-inline: calc(-1 * var(--bayberry-width-gutter));
-      padding: 0.5rem var(--bayberry-width-gutter) 0;
+      padding: var(--spacing-2) var(--bayberry-width-gutter) 0;
       border-top: 1px solid var(--border);
     }
   }
@@ -217,14 +217,14 @@
   @media (prefers-reduced-motion: no-preference) {
     [data-slot="page-header"]:has([data-slot="menu-button"][aria-expanded="true"])
       [data-slot="menu"] {
-      @variant max-xl {
+      @variant max-lg {
         transition:
           opacity 200ms ease-out,
           translate 200ms ease-out;
 
         @starting-style {
           opacity: 0;
-          translate: 0 -0.75rem;
+          translate: 0 calc(var(--spacing-3) * -1);
         }
       }
     }
@@ -235,10 +235,10 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.75rem;
-    margin-top: 2rem;
+    gap: var(--spacing-3);
+    margin-top: var(--spacing-8);
 
-    @variant xl {
+    @variant lg {
       display: none;
     }
   }
@@ -246,10 +246,10 @@
   /* In the open menu the tools come last, on a row of their own. */
   [data-slot="page-header"]:has([data-slot="menu-button"][aria-expanded="true"])
     [data-slot="tools"] {
-    @variant max-xl {
+    @variant max-lg {
       order: 2;
       flex-basis: 100%;
-      margin-top: 1.5rem;
+      margin-top: var(--spacing-6);
     }
   }
 
@@ -298,7 +298,7 @@
 @layer base {
   body:has([data-slot="sticky-help-link"]) {
     @variant max-lg {
-      padding-bottom: 5rem;
+      padding-bottom: var(--spacing-20);
     }
   }
 }
@@ -315,21 +315,21 @@
     }
 
     select {
-      @apply text-body bg-field text-on-field border-field-border min-h-11 min-w-64 border-2 py-2 pr-10 pl-3;
+      @apply text-body bg-field text-on-field border-field-border min-h-target min-w-xs border-2 py-2 pr-10 pl-3;
       appearance: none;
       /* A chevron in the field's text color. */
       background-image:
         linear-gradient(45deg, transparent 50%, currentColor 50%),
         linear-gradient(135deg, currentColor 50%, transparent 50%);
       background-position:
-        calc(100% - 1.25rem) 50%,
-        calc(100% - 0.875rem) 50%;
-      background-size: 0.375rem 0.375rem;
+        calc(100% - var(--spacing-5)) 50%,
+        calc(100% - var(--spacing-5) + var(--spacing-1_5)) 50%;
+      background-size: var(--spacing-1_5) var(--spacing-1_5);
       background-repeat: no-repeat;
     }
 
     [type="submit"] {
-      @apply text-label bg-action text-on-action border-action hover:bg-action-hover hover:text-on-action-hover hover:border-action-hover min-h-11 cursor-pointer border-2 px-5;
+      @apply text-label bg-action text-on-action border-action hover:bg-action-hover hover:text-on-action-hover hover:border-action-hover min-h-target cursor-pointer border-2 px-5;
     }
   }
 }
@@ -393,7 +393,7 @@
  */
 @layer components {
   [data-slot="tabs"] a {
-    @apply text-label text-on-surface hover:text-link-hover -mb-0.5 inline-flex min-h-11 items-center border-b-4 border-transparent no-underline hover:underline;
+    @apply text-label text-on-surface hover:text-link-hover -mb-0.5 inline-flex min-h-target items-center border-b-4 border-transparent no-underline hover:underline;
   }
 
   [data-slot="tabs"] [data-active="true"] a {
@@ -401,7 +401,7 @@
   }
 
   [data-slot="tabs"][data-level="secondary"] a {
-    @apply mb-0 min-h-9 border-b-2;
+    @apply mb-0 min-h-10 border-b-2;
   }
 }
 
@@ -427,7 +427,7 @@
     }
 
     :is(input[type="text"], input[type="email"], input[type="password"]) {
-      @apply text-body bg-field text-on-field border-field-border min-h-11 w-full border-2 px-3 py-2;
+      @apply text-body bg-field text-on-field border-field-border min-h-target w-full border-2 px-3 py-2;
     }
 
     :is(input.error, [aria-invalid="true"]) {
@@ -452,7 +452,7 @@
     }
 
     [type="submit"] {
-      @apply text-label bg-action text-on-action border-action hover:bg-action-hover hover:text-on-action-hover hover:border-action-hover min-h-11 cursor-pointer border-2 px-6;
+      @apply text-label bg-action text-on-action border-action hover:bg-action-hover hover:text-on-action-hover hover:border-action-hover min-h-target cursor-pointer border-2 px-6;
     }
   }
 }

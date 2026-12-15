@@ -14,7 +14,7 @@
  */
 #}
 {% set has_name = name|default('') is not empty %}
-{% set logo_classes = has_name ? 'w-8.5 xl:w-13' : 'w-15' %}
+{% set logo_classes = has_name ? 'w-8 lg:w-12' : 'w-16' %}
 {% set logo %}
   {% if show_logo ?? true %}
     <span class="{{ logo_classes }} block flex-none *:h-auto *:w-full" data-slot="logo">
@@ -23,7 +23,7 @@
   {% endif %}
 {% endset %}
 {% if has_name %}
-  <a{{ attributes.addClass('text-on-surface', 'hover:text-on-surface', 'flex', 'min-w-0', 'items-center', 'gap-2.5', 'no-underline').setAttribute('href', url|default('/')).setAttribute('rel', 'home').setAttribute('data-slot', 'site-branding') }}>
+  <a{{ attributes.addClass('text-on-surface', 'hover:text-on-surface', 'flex', 'min-w-0', 'items-center', 'gap-3', 'no-underline').setAttribute('href', url|default('/')).setAttribute('rel', 'home').setAttribute('data-slot', 'site-branding') }}>
     {{ logo }}
     <span class="flex min-w-0 flex-col" data-slot="text">
       <span class="text-site-name" data-slot="name">{{ name }}</span>

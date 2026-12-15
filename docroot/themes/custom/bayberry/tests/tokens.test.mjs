@@ -286,3 +286,119 @@ describe("design tokens", () => {
     assert.deepEqual(missing, []);
   });
 });
+
+describe("scales", () => {
+  const tokens = Object.fromEntries(readTokens());
+  const rem = (name) => {
+    assert.match(tokens[name] ?? "", /^[\d.]+rem$/, `${name} is not a rem value`);
+    return parseFloat(tokens[name]);
+  };
+  const names = (prefix) => Object.keys(tokens).filter((name) => name.startsWith(prefix));
+
+  /** The steps theme.css gives a namespace, as { step: value }. */
+  const themeSteps = (namespace) =>
+    Object.fromEntries(
+      [
+        ...withoutComments(themeCss).matchAll(
+          new RegExp(String.raw`^\s*--${namespace}-([\w]+):\s*([^;]+);`, "gm"),
+        ),
+      ].map(([, step, value]) => [step, value.trim()]),
+    );
+  const spacing = themeSteps("spacing");
+
+  it("closes Tailwind's spacing scale and its widths", () => {
+    // Without these two lines every number is a valid step again: p-4.5, w-136.
+    assert.match(themeCss, /^\s*--spacing:\s*initial;/m);
+    assert.match(themeCss, /^\s*--container-\*:\s*initial;/m);
+  });
+
+  it("numbers each spacing step by its size: a step is 4px, so --spacing-4 is 1rem", () => {
+    const numbered = Object.entries(spacing).filter(([step]) => /^\d+(_\d+)?$/.test(step));
+    assert.ok(numbered.length > 10);
+    const wrong = numbered
+      .filter(([step, value]) => {
+        const expected = Number(step.replace("_", ".")) * 0.25;
+        return expected === 0 ? value !== "0" : value !== `${expected}rem`;
+      })
+      .map(([step, value]) => `--spacing-${step}: ${value}`);
+    assert.deepEqual(wrong, []);
+  });
+
+  it("keeps spacing steps whole: 2 and 6px at the small end, then multiples of 4px", () => {
+    const off = Object.entries(spacing)
+      .filter(([step]) => /^\d+(_\d+)?$/.test(step))
+      .map(([step]) => Number(step.replace("_", ".")) * 4)
+      .filter((px) => ![0, 2, 6].includes(px) && px % 4 !== 0);
+    assert.deepEqual(off, []);
+  });
+
+  it("names no spacing step after a width, which it would replace", () => {
+    const widths = Object.keys(themeSteps("container"));
+    assert.ok(widths.length > 0);
+    assert.deepEqual(
+      Object.keys(spacing).filter((step) => widths.includes(step)),
+      [],
+    );
+  });
+
+  it("takes every type size from the size scale, none under 12px", () => {
+    const SIZES = [12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 56, 64];
+    const off = names("--bayberry-text-")
+      .filter((name) => !SIZES.includes(rem(name) * 16))
+      .map((name) => `${name}: ${tokens[name]}`);
+    assert.deepEqual(off, []);
+  });
+
+  it("takes every line height from the line-height scale", () => {
+    const LEADING = ["1", "1.1", "1.25", "1.625"];
+    const off = names("--bayberry-leading-")
+      .filter((name) => !LEADING.includes(tokens[name]))
+      .map((name) => `${name}: ${tokens[name]}`);
+    assert.deepEqual(off, []);
+  });
+
+  it("takes letter spacing from the two steps in theme.css", () => {
+    const literal = [...withoutComments(typographyCss).matchAll(/letter-spacing:\s*([^;]+);/g)]
+      .map(([, value]) => value.trim())
+      .filter((value) => !/^var\(--tracking-(wide|caps)\)$/.test(value));
+    assert.deepEqual(literal, []);
+  });
+
+  it("sets the page widths in multiples of 4rem, and the space tokens on the spacing scale", () => {
+    const steps = Object.values(spacing);
+    assert.deepEqual(
+      ["page", "narrow", "prose"].filter((name) => rem(`--bayberry-width-${name}`) % 4 !== 0),
+      [],
+    );
+    assert.deepEqual(
+      ["--bayberry-width-gutter", ...names("--bayberry-space-")].filter(
+        (name) => !steps.includes(tokens[name]),
+      ),
+      [],
+    );
+  });
+
+  it("scales the fluid headings from a 20rem to a 60rem viewport", () => {
+    // The middle of each clamp() is the line between the two sizes. It is
+    // written out in typography.css, so it has to follow the tokens.
+    for (const style of ["h1", "h2"]) {
+      const min = rem(`--bayberry-text-${style}-min`);
+      const max = rem(`--bayberry-text-${style}-max`);
+      const slope = (max - min) / (60 - 20);
+      const middle = `calc((${min - slope * 20}rem + ${slope * 100}vw) * var(--fs))`;
+      assert.ok(typographyCss.includes(middle), `text-${style} should use ${middle}`);
+      assert.ok(max <= min * 2.5, `text-${style} grows too far for WCAG 1.4.4`);
+    }
+  });
+
+  it("writes no rem value by hand in elements.css or layout.css", () => {
+    // Spacing comes from var(--spacing-*) or a token. Em is fine: it follows
+    // the text it sits in.
+    const raw = ["base/elements.css", "base/layout.css"].flatMap((file) =>
+      [...withoutComments(read(`src/css/${file}`)).matchAll(/[\d.]+rem\b/g)].map(
+        ([value]) => `${file}: ${value}`,
+      ),
+    );
+    assert.deepEqual(raw, []);
+  });
+});

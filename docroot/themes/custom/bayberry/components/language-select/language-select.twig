@@ -44,7 +44,7 @@
 {% set offered = languages|default([]) %}
 {% set select_id = 'language-select'|clean_unique_id %}
 <div{{ attributes.addClass('group', 'relative', 'flex-none').setAttribute('data-slot', 'language-select').setAttribute('data-default-language', default_language|default('en')) }}>
-  <label for="{{ select_id }}" class="text-small text-link group-hover:text-link-hover flex min-h-11 items-center gap-1.5 underline underline-offset-2" data-slot="face">
+  <label for="{{ select_id }}" class="text-small text-link group-hover:text-link-hover flex min-h-target items-center gap-1.5 underline underline-offset-2" data-slot="face">
     <span class="text-accent flex-none *:size-5" aria-hidden="true" data-slot="icon">
       {#- Lucide's globe. It is not in the icon pack, which editors pick from. -#}
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></g></svg>

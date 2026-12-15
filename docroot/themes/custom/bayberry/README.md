@@ -18,15 +18,15 @@ It is built on these rules:
 
 Run these in this directory.
 
-| Command                | What it does                                                               |
-| ---------------------- | -------------------------------------------------------------------------- |
-| `npm ci`               | Installs the build tools.                                                  |
-| `npm run build`        | Builds `dist/bayberry.css`. CI runs this; `dist/` is not committed.        |
-| `npm run dev`          | Rebuilds the CSS when a Twig or CSS file changes.                          |
-| `npm test`             | Checks tokens, surfaces, contrast and component conventions.               |
-| `npm run icons`        | Copies the Lucide icons listed in `scripts/icons.mjs` into `assets/icons`. |
-| `npm run format`       | Formats CSS, JavaScript, YAML and Markdown with Prettier.                  |
-| `npm run format:check` | Fails if anything is unformatted.                                          |
+| Command                | What it does                                                                |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `npm ci`               | Installs the build tools.                                                   |
+| `npm run build`        | Builds `dist/bayberry.css`. CI runs this; `dist/` is not committed.         |
+| `npm run dev`          | Rebuilds the CSS when a Twig or CSS file changes.                           |
+| `npm test`             | Builds the stylesheet, then checks tokens, scales, contrast and components. |
+| `npm run icons`        | Copies the Lucide icons listed in `scripts/icons.mjs` into `assets/icons`.  |
+| `npm run format`       | Formats CSS, JavaScript, YAML and Markdown with Prettier.                   |
+| `npm run format:check` | Fails if anything is unformatted.                                           |
 
 `npm run dev` does not watch `bayberry.tokens.yml` or `src/css/base/surfaces.css`. After changing either, run `npm run generate`. Palettes need no build step.
 
@@ -118,6 +118,33 @@ White, the status colors (open, closed, error) and the tag color are in `src/css
 
 Use the type utilities in `src/css/base/typography.css` (`text-h1`, `text-title`, `text-lead`, `text-label`, and so on) for all text. Each one scales with the visitor's font-size and line-height settings. Tailwind's `text-sm`-style sizes are removed so a fixed size can't be used by accident.
 
+Every style takes its values from a short scale:
+
+| Scale          | Steps                                                                   |
+| -------------- | ----------------------------------------------------------------------- |
+| Size           | 12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 56, 64px. Nothing is under 12px |
+| Line height    | 1.1 for display headings, 1.25 for titles and labels, 1.625 for text    |
+| Letter spacing | `--tracking-wide` (0.025em) for labels, `--tracking-caps` (0.15em)      |
+
+`text-h1` and `text-h2` are fluid. Each grows from its smallest size at a 20rem viewport to its largest at 60rem.
+
+## Spacing, widths and breakpoints
+
+The scales are closed. A class for a value that isn't a step, such as `p-4.5` or `max-w-75`, produces no CSS, and `npm test` fails on it (`tests/build.test.mjs`). The steps are in `src/css/base/theme.css`.
+
+| Scale       | Steps                                                                                         |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| Spacing     | `0`, `px`, `0.5`, `1`, `1.5`, `2`, `3`, `4`, `5`, `6`, `8`, `10`, `12`, `16`, `20`, `24`      |
+| Tap target  | `target` (44px): `min-h-target`, `min-w-target`                                               |
+| Widths      | `xs` 16rem, `sm` 20rem, `md` 28rem, `lg` 36rem: `max-w-sm`, `w-xs`                            |
+| Page widths | `page-width` 72rem, `page-width-narrow` 52rem, `prose-width` 44rem. These grow with font size |
+| Breakpoints | `md` 48rem (768px), `lg` 60rem (960px, where the main navigation goes inline)                 |
+
+- A spacing step is 4px, as in Tailwind, so `p-4` is 16px. The same steps serve padding, margin, gap, width, height, size and inset.
+- Pick the nearest step. If a design calls for 22px, use `5` or `6`.
+- In hand-written CSS, write `var(--spacing-4)`. A half step uses an underscore there: `var(--spacing-1_5)`. Tailwind's `--spacing()` function is not available, because the scale is closed.
+- To add a step, add it to `theme.css` and say why in the pull request. A step is shared by every site.
+
 ## Writing a component
 
 1. Create `components/<name>/<name>.component.yml` and `<name>.twig`. Add `<name>.js` only if it needs behavior; Drupal attaches it wherever the component renders.
@@ -132,10 +159,11 @@ Use the type utilities in `src/css/base/typography.css` (`text-h1`, `text-title`
 5. Variants describe a role (`primary`, `outline`), never a color. Only components that are a band or box of their own set `data-surface`.
 6. Read optional props with `|default()`. Canvas leaves an empty optional prop undefined.
 7. Never write `hidden md:block` or `invisible md:visible`. Drupal core has its own `.hidden` and `.invisible` rules outside any cascade layer, and they beat every Tailwind utility, so the element stays hidden. Write the opposite: `max-md:hidden`.
-8. Brackets are fine for layout values, such as `lg:grid-cols-[1fr_1.2fr]`, and for state variants, such as `group-data-[state=open]/hours:`, `has-[[aria-expanded=true]]:` and `aria-[current=page]:`. Style a new state with a variant in the component's Twig, not with a rule in `src/css/base/elements.css`. When an element can sit inside another of its kind, name the exact relation, as the Accordion Item's markers do with `[details[open]>summary>&]:hidden`; `group-open` would also match a closed row inside an open one. Brackets are refused where they would step outside the system:
+8. Brackets are fine for grid templates, such as `lg:grid-cols-[1fr_1.2fr]`, and for state variants, such as `group-data-[state=open]/hours:`, `has-[[aria-expanded=true]]:` and `aria-[current=page]:`. Style a new state with a variant in the component's Twig, not with a rule in `src/css/base/elements.css`. When an element can sit inside another of its kind, name the exact relation, as the Accordion Item's markers do with `[details[open]>summary>&]:hidden`; `group-open` would also match a closed row inside an open one. Brackets are refused where they would step outside the system:
    - a color that isn't a role: `bg-[#fff]`, `bg-[var(--x)]`, `[color:red]`;
    - type: `text-[1.3rem]`, `font-[…]`, `leading-[…]`. These sizes would ignore the visitor's User Settings;
-   - a breakpoint: `min-[800px]:`. Use the breakpoints in `src/css/base/theme.css`.
+   - a breakpoint: `min-[800px]:`. Use the breakpoints in `src/css/base/theme.css`;
+   - a length: `max-w-[40ch]`, `border-[3px]`, `mt-[1.375rem]`. Use a step of a scale. A grid template may hold one, as in `md:grid-cols-[10rem_1fr]`.
 
    `tests/components.test.mjs` checks this in components and templates.
 
@@ -163,7 +191,7 @@ Canvas does not offer the Page title or Primary tabs blocks, so the page templat
 
 The GTranslate block comes from the `ecms_gtranslate` recipe in Project Browser. Once it is installed, the Official Bar shows the block on every page; there is nothing to place. It shows a globe and "Select Language", as in the ecms theme. Under them is a select of greetings, one for each language in the GTranslate settings. `src/Hook/GtranslateHooks.php` passes those languages to the `language-select` component. `language-select.js` calls GTranslate's own script to translate the page.
 
-Below the xl breakpoint the Page Header's Menu button opens a full-screen menu. The header itself grows to fill the screen: the branding and the button (now "Close") stay at the top, with the navigation, the Menu footer slot and the Tools slot under them. In the Governor page template the Menu footer holds the phone number and Office Hours. `page-header.js` toggles the button's `aria-expanded` and makes the rest of the page inert while the menu is open, as a modal dialog would; `src/css/base/elements.css` lays the menu out from `aria-expanded` and locks the page's scrolling. Escape, a click on a menu link, or widening the window past xl closes it. Without JavaScript the button and the Menu footer are hidden, and the navigation is always shown.
+Below the lg breakpoint the Page Header's Menu button opens a full-screen menu. The header itself grows to fill the screen: the branding and the button (now "Close") stay at the top, with the navigation, the Menu footer slot and the Tools slot under them. In the Governor page template the Menu footer holds the phone number and Office Hours. `page-header.js` toggles the button's `aria-expanded` and makes the rest of the page inert while the menu is open, as a modal dialog would; `src/css/base/elements.css` lays the menu out from `aria-expanded` and locks the page's scrolling. Escape, a click on a menu link, or widening the window past xl closes it. Without JavaScript the button and the Menu footer are hidden, and the navigation is always shown.
 
 The open menu isn't a `<dialog>`. A modal dialog would cover the header, so it would need a second copy of the branding and of the Tools slot's blocks.
 

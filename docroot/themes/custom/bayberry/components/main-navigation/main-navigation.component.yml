@@ -4,7 +4,7 @@ status: stable
 group: Internal
 description: |
   The links of the main menu: a stacked list in the mobile menu, a row from
-  the xl breakpoint. Shows the top level only.
+  the lg breakpoint. Shows the top level only.
 # Rendered by templates/navigation/menu--main.html.twig. Editors place the Main
 # navigation block in the page template's Page Header instead.
 noUi: true
