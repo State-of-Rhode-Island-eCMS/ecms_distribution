@@ -1,3 +1,9 @@
-# The palette a new site starts with: a file in src/css/palettes/. A site
-# recipe chooses its own, as bayberry_governor_site does.
+# The palette a new site starts from: a file in src/css/palettes/.
 palette: evergreen
+# The site's brand: its own choices on top of the palette. These are the
+# theme's defaults; a site recipe or Drupal_Admin changes them. Fonts are
+# approved fonts in bayberry.fonts.yml. The same values as
+# BrandHooks::DEFAULTS.
+font_display: system
+font_body: system
+heading_case: none

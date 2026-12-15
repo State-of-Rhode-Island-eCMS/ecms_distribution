@@ -103,13 +103,14 @@ component_tree:
     slot: content
     uuid: 44444444-4444-4444-8444-444444444441
     component_id: sdc.bayberry.dynamic-section
-    component_version: 37f1b5f93d5adc58
+    component_version: 4bc6e721a99a135d
     inputs:
       surface: default
       column_count: 2
       two_column_split: 60-40
       width: default
       cell_align: center
+      density: compact
       accent_rule: true
       anchor_id: need-help
   44444444-4444-4444-8444-444444444442:

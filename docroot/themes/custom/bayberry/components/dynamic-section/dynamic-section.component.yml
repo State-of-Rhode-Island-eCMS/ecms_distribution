@@ -85,6 +85,18 @@ props:
         stretch: Stretch (equal heights)
       examples:
         - top
+    density:
+      type: string
+      title: Spacing
+      description: Compact tightens the space around and between items, and makes an H2 heading smaller. For a short band, such as a call to action.
+      enum:
+        - default
+        - compact
+      meta:enum:
+        default: Default
+        compact: Compact
+      examples:
+        - default
     accent_rule:
       type: boolean
       title: Accent top rule

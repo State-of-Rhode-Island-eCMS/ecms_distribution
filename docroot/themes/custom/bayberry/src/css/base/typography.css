@@ -21,6 +21,17 @@
   --ws: var(--wordSpaceModifier, 0);
 }
 
+/*
+ * The case of H1, H2 and the site name: uppercase, or none to show them as
+ * written. This is the fallback. The site's brand setting chooses the
+ * value, which BrandHooks loads after this stylesheet.
+ */
+@layer theme {
+  :root {
+    --heading-case: none;
+  }
+}
+
 @layer base {
   body {
     font-family: var(--font-body);
