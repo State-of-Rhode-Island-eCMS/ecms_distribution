@@ -1,18 +1,71 @@
 /**
- * Writes src/css/generated/tokens.css from bayberry.tokens.yml.
+ * Writes src/css/generated/tokens.css, the Tailwind theme, from the tokens.
  *
- * The output mirrors what Drupal core's Design Tokens API produces: the same
- * variable names (DesignToken::getCssVariableName()) and the same value
- * serialization (each DesignTokenValue plugin's toCss()). Building the defaults
- * into the stylesheet means the theme does not depend on the core patch.
+ * Sources:
+ *   bayberry.tokens.yml       the tokens a site may override (core reads it)
+ *   tokens/scales.yml         the closed scales every site shares
+ *   tokens/type-styles.yml    the type styles, one utility each
+ *   src/css/base/surfaces.css the names of the color roles
+ *
+ * A token's variable is its path with the dots as hyphens, the rule core's
+ * Design Tokens API uses (DesignToken::getCssVariableName()), and each value
+ * is serialized as core's DesignTokenValue plugins do. So the defaults built
+ * into the stylesheet and a site's override write the same variable, and the
+ * theme renders the same with or without the core patch.
+ *
+ * The output has four parts:
+ *   @theme             Tailwind's defaults removed, then every token whose
+ *                      namespace Tailwind makes utilities from
+ *   @theme reference   the color roles, so bg-surface reads var(--color-surface)
+ *                      while surfaces.css gives the role its value
+ *   :root              the tokens that only Bayberry's own utilities read
+ *   @utility text-*    one rule per type style
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 
 const root = new URL("../", import.meta.url);
-const source = new URL("bayberry.tokens.yml", root);
 const target = new URL("src/css/generated/tokens.css", root);
+
+/** Token files, and the key pattern each allows. */
+export const SOURCES = {
+  // Only this script reads scales.yml. "_" is Tailwind's decimal point.
+  "tokens/scales.yml": /^[a-z0-9_-]+$/,
+  // Core reads this one, and writes "_" as "-", so no underscores.
+  "bayberry.tokens.yml": /^[a-z0-9-]+$/,
+};
+
+/**
+ * Parses YAML into Maps, which keep the file's order. A plain object would
+ * move keys such as "0" and "4" ahead of "px" and "0_5".
+ */
+const readYaml = (path) => parse(readFileSync(new URL(path, root), "utf8"), { mapAsMap: true });
+
+/**
+ * Tailwind namespaces whose tokens go into @theme, so Tailwind makes utilities
+ * from them, in the order the theme lists them.
+ */
+const THEME_NAMESPACES = ["breakpoint", "spacing", "container", "font", "font-weight"];
+
+/**
+ * Tailwind defaults to remove. Text sizes and line heights are removed and
+ * not put back, because Tailwind's text- and leading- utilities would ignore
+ * the User Settings. The type styles take their place.
+ */
+const RESETS = [
+  "--color-*",
+  "--text-*",
+  "--font-*",
+  "--font-weight-*",
+  "--radius-*",
+  "--leading-*",
+  "--tracking-*",
+  "--breakpoint-*",
+  "--container-*",
+  // Turns off "any number" spacing: p-4 compiles, p-4.5 does not.
+  "--spacing",
+];
 
 /** Named font weights core accepts, from its FontWeightAlias enum. */
 const FONT_WEIGHT_ALIASES = {
@@ -65,39 +118,200 @@ export function cssVariableName(path) {
   return `--${path.replace(/[_ .]/g, "-")}`;
 }
 
-/** Flattens the DTCG tree into [variable, value] pairs. A group's $type is inherited. */
-export function flatten(node, path = [], inheritedType = undefined) {
-  const type = node.$type ?? inheritedType;
-  if ("$value" in node) {
-    const serialize = SERIALIZERS[type];
-    if (!serialize) {
-      throw new Error(
-        `Token "${path.join(".")}" has type "${type}", which core cannot serialize yet.`,
-      );
-    }
-    return [[cssVariableName(path.join(".")), serialize(node.$value)]];
-  }
-  return Object.entries(node)
-    .filter(([key]) => !key.startsWith("$"))
-    .flatMap(([key, child]) => flatten(child, [...path, key], type));
+/** The variable this theme writes: core's rule, except "_" stays Tailwind's decimal point. */
+function themeVariableName(path) {
+  return `--${path.replace(/\./g, "-")}`;
 }
 
+/**
+ * Flattens a DTCG tree into tokens. A group's $type is inherited.
+ *
+ * @return {{path: string, name: string, value: string, type: string}[]}
+ */
+export function flatten(node, path = [], inheritedType = undefined, keyPattern = /^[a-z0-9_-]+$/) {
+  const plain = (value) =>
+    value instanceof Map
+      ? Object.fromEntries([...value].map(([key, child]) => [key, plain(child)]))
+      : Array.isArray(value)
+        ? value.map(plain)
+        : value;
+  const entries = node instanceof Map ? [...node] : Object.entries(node);
+  const get = (key) => (node instanceof Map ? node.get(key) : node[key]);
+  const type = get("$type") ?? inheritedType;
+  const dotted = path.join(".");
+  if (entries.some(([key]) => key === "$value")) {
+    const serialize = SERIALIZERS[type];
+    if (!serialize) {
+      throw new Error(`Token "${dotted}" has type "${type}", which core cannot serialize yet.`);
+    }
+    return [
+      {
+        path: dotted,
+        name: themeVariableName(dotted),
+        value: serialize(plain(get("$value"))),
+        type,
+      },
+    ];
+  }
+  return entries
+    .map(([key, child]) => [String(key), child])
+    .filter(([key]) => !key.startsWith("$"))
+    .flatMap(([key, child]) => {
+      if (!keyPattern.test(key)) {
+        throw new Error(`Token key "${[...path, key].join(".")}" does not match ${keyPattern}.`);
+      }
+      return flatten(child, [...path, key], type, keyPattern);
+    });
+}
+
+/**
+ * Every token in every source, each with the file it comes from.
+ *
+ * @return {{path: string, name: string, value: string, type: string, source: string}[]}
+ */
+export function loadTokens() {
+  const tokens = Object.entries(SOURCES).flatMap(([source, keyPattern]) =>
+    flatten(readYaml(source), [], undefined, keyPattern).map((token) => ({ ...token, source })),
+  );
+  const seen = new Map();
+  for (const token of tokens) {
+    if (seen.has(token.path)) {
+      throw new Error(
+        `Token "${token.path}" is in both ${seen.get(token.path)} and ${token.source}.`,
+      );
+    }
+    seen.set(token.path, token.source);
+  }
+  return tokens;
+}
+
+/** [variable, value] pairs, for tests that only need those. */
 export function readTokens() {
-  return flatten(parse(readFileSync(source, "utf8")));
+  return loadTokens().map(({ name, value }) => [name, value]);
+}
+
+/** The role names surfaces.css declares for the default surface, such as --color-surface. */
+export function readRoles() {
+  const css = readFileSync(new URL("src/css/base/surfaces.css", root), "utf8");
+  const block = css.match(/(?:^|\n):root,\s*\[data-surface="default"\]\s*\{([^}]*)\}/);
+  if (!block) {
+    throw new Error("surfaces.css has no rule for the default surface.");
+  }
+  return [...block[1].matchAll(/(--[\w-]+)\s*:/g)].map(([, name]) => name);
+}
+
+const round = (number) => Number(number.toFixed(4));
+
+/** The middle of a fluid clamp(): the line from min at 20rem to max at 60rem. */
+export function fluidMiddle(minRem, maxRem) {
+  const slope = (maxRem - minRem) / (60 - 20);
+  return `calc((${round(minRem - slope * 20)}rem + ${round(slope * 100)}vw) * var(--fs))`;
+}
+
+/**
+ * The type styles as { name: [[property, value], ...] }, each value ready for
+ * CSS, with the User Settings multipliers in place.
+ */
+export function readTypeStyles(tokens = loadTokens()) {
+  const byPath = new Map(tokens.map((token) => [token.path, token]));
+  const alias = (style, value) => {
+    const match = /^\{([^}]+)\}$/.exec(String(value).trim());
+    if (!match) {
+      return null;
+    }
+    const token = byPath.get(match[1]);
+    if (!token) {
+      throw new Error(`Type style "${style}" refers to "${value}", which is not a token.`);
+    }
+    return token;
+  };
+  const resolve = (style, value) => {
+    const token = alias(style, value);
+    return token ? `var(${token.name})` : String(value);
+  };
+  const tokenOnly = (style, property, value) => {
+    const token = alias(style, value);
+    if (!token) {
+      throw new Error(`Type style "${style}": ${property} must be a token, such as "{text.body}".`);
+    }
+    return token;
+  };
+
+  const styles = parse(readFileSync(new URL("tokens/type-styles.yml", root), "utf8"));
+  return Object.fromEntries(
+    Object.entries(styles).map(([style, properties]) => {
+      for (const required of ["font-size", "line-height"]) {
+        if (!(required in properties)) {
+          throw new Error(`Type style "${style}" has no ${required}.`);
+        }
+      }
+      const declarations = Object.entries(properties).map(([property, value]) => {
+        if (property === "font-size" && typeof value === "object") {
+          const min = tokenOnly(style, "font-size min", value.min);
+          const max = tokenOnly(style, "font-size max", value.max);
+          return [
+            property,
+            `clamp(calc(var(${min.name}) * var(--fs)), ${fluidMiddle(parseFloat(min.value), parseFloat(max.value))}, calc(var(${max.name}) * var(--fs)))`,
+          ];
+        }
+        if (property === "font-size") {
+          return [property, `calc(var(${tokenOnly(style, property, value).name}) * var(--fs))`];
+        }
+        if (property === "line-height") {
+          return [property, `calc(var(${tokenOnly(style, property, value).name}) * var(--lh))`];
+        }
+        return [property, resolve(style, value)];
+      });
+      return [style, declarations];
+    }),
+  );
+}
+
+/** The whole generated stylesheet. */
+export function generate() {
+  const tokens = loadTokens();
+  const namespace = (token) =>
+    THEME_NAMESPACES.find((name) => token.path === name || token.path.startsWith(`${name}.`));
+  const theme = THEME_NAMESPACES.flatMap((name) =>
+    tokens.filter((token) => namespace(token) === name),
+  );
+  const plain = tokens.filter((token) => !namespace(token));
+  const declarations = (list, indent) =>
+    list.map(({ name, value }) => `${indent}${name}: ${value};`).join("\n");
+
+  const utilities = Object.entries(readTypeStyles(tokens))
+    .map(
+      ([style, properties]) =>
+        `@utility text-${style} {\n${properties.map(([property, value]) => `  ${property}: ${value};`).join("\n")}\n}`,
+    )
+    .join("\n\n");
+
+  return `/* Generated by scripts/tokens-to-css.mjs from bayberry.tokens.yml, tokens/ and the roles in src/css/base/surfaces.css. Do not edit. */
+
+@theme {
+${RESETS.map((name) => `  ${name}: initial;`).join("\n")}
+
+${declarations(theme, "  ")}
+}
+
+@theme reference {
+${readRoles()
+  .map((name) => `  ${name}: currentcolor;`)
+  .join("\n")}
+}
+
+@layer theme {
+  :root {
+${declarations(plain, "    ")}
+  }
+}
+
+${utilities}
+`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const declarations = readTokens()
-    .map(([name, value]) => `    ${name}: ${value};`)
-    .join("\n");
-  const css = `/* Generated from bayberry.tokens.yml by scripts/tokens-to-css.mjs. Do not edit. */
-@layer theme {
-  :root {
-${declarations}
-  }
-}
-`;
   mkdirSync(new URL("./", target), { recursive: true });
-  writeFileSync(target, css);
+  writeFileSync(target, generate());
   console.log(`Wrote ${fileURLToPath(target)}`);
 }

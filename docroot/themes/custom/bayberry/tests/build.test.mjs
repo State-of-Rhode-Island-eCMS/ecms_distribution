@@ -1,7 +1,7 @@
 /**
  * Builds the stylesheet and checks that the classes in the Twig files exist.
  *
- * The scales in src/css/base/theme.css are closed: a class for a value that
+ * The scales in tokens/scales.yml are closed: a class for a value that
  * is off a scale (p-4.5, max-w-75), a breakpoint that isn't defined (xl:flex)
  * and a misspelled class all compile to nothing. Tailwind says nothing when
  * that happens, so this test does. Run with `npm test`, which writes the
@@ -80,7 +80,7 @@ describe("the built stylesheet", () => {
   });
 
   it("leaves out classes for values that are off the scales", () => {
-    // If one of these appears, a scale in theme.css has been opened again.
+    // If one of these appears, a scale has been opened again.
     assert.deepEqual(
       ["p-4.5", "gap-7", "max-w-75", "min-h-11", "w-136"].filter((name) => built.has(name)),
       [],
@@ -96,7 +96,7 @@ describe("the built stylesheet", () => {
       assert.deepEqual(
         missing,
         [],
-        "These classes compile to nothing. Each is off a scale in src/css/base/theme.css, uses a breakpoint that isn't defined, or is misspelled.",
+        "These classes compile to nothing. Each is off a scale in tokens/scales.yml, uses a breakpoint that isn't defined, or is misspelled.",
       );
     });
   }

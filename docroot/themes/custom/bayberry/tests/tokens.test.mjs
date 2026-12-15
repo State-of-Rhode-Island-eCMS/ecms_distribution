@@ -8,7 +8,12 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { parse } from "yaml";
-import { readTokens } from "../scripts/tokens-to-css.mjs";
+import {
+  cssVariableName,
+  loadTokens,
+  readRoles,
+  readTypeStyles,
+} from "../scripts/tokens-to-css.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const withoutComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -16,7 +21,20 @@ const withoutComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 const colorsCss = read("src/css/base/colors.css");
 const surfacesCss = read("src/css/base/surfaces.css");
 const themeCss = read("src/css/base/theme.css");
-const typographyCss = read("src/css/base/typography.css");
+// Written by `npm run generate`, which `npm test` runs first.
+const generatedCss = read("src/css/generated/tokens.css");
+const entryCss = read("src/css/bayberry.css");
+
+/** Type styles that live in a component: components/<name>/<name>.tailwind.css. */
+const componentsDir = new URL("../components/", import.meta.url);
+const COMPONENT_STYLES = readdirSync(componentsDir, { recursive: true })
+  .filter((file) => file.endsWith(".tailwind.css"))
+  .sort();
+const componentCss = COMPONENT_STYLES.map((file) =>
+  readFileSync(new URL(file, componentsDir), "utf8"),
+).join("\n");
+
+const TOKENS = loadTokens();
 
 const DEFAULT_SURFACE = "default";
 const SCHEMES = ["light", "dark"];
@@ -103,27 +121,27 @@ function contrast(a, b) {
 /** [foreground role, background role, minimum ratio]. WCAG 2.1 AA. */
 const PAIRS = [
   // Text: 4.5:1.
-  ["--on-surface", "--surface", 4.5],
-  ["--on-surface-muted", "--surface", 4.5],
-  ["--heading", "--surface", 4.5],
-  ["--link", "--surface", 4.5],
-  ["--link-hover", "--surface", 4.5],
-  ["--error", "--surface", 4.5],
-  ["--on-action", "--action", 4.5],
-  ["--on-action-hover", "--action-hover", 4.5],
-  ["--on-accent", "--accent", 4.5],
-  ["--on-tag", "--tag", 4.5],
-  ["--on-icon-disc", "--icon-disc", 4.5],
-  ["--on-field", "--field", 4.5],
+  ["--color-on-surface", "--color-surface", 4.5],
+  ["--color-on-surface-muted", "--color-surface", 4.5],
+  ["--color-heading", "--color-surface", 4.5],
+  ["--color-link", "--color-surface", 4.5],
+  ["--color-link-hover", "--color-surface", 4.5],
+  ["--color-error", "--color-surface", 4.5],
+  ["--color-on-action", "--color-action", 4.5],
+  ["--color-on-action-hover", "--color-action-hover", 4.5],
+  ["--color-on-accent", "--color-accent", 4.5],
+  ["--color-on-tag", "--color-tag", 4.5],
+  ["--color-on-icon-disc", "--color-icon-disc", 4.5],
+  ["--color-on-field", "--color-field", 4.5],
   // Controls, focus and status indicators: 3:1.
-  ["--action", "--surface", 3],
-  ["--border-strong", "--surface", 3],
+  ["--color-action", "--color-surface", 3],
+  ["--color-border-strong", "--color-surface", 3],
   // A field is found by its edge against the surface it sits on.
-  ["--field-border", "--surface", 3],
-  ["--focus-ring", "--surface", 3],
-  ["--focus-halo", "--focus-ring", 3],
-  ["--status-open", "--surface", 3],
-  ["--status-closed", "--surface", 3],
+  ["--color-field-border", "--color-surface", 3],
+  ["--color-focus-ring", "--color-surface", 3],
+  ["--color-focus-halo", "--color-focus-ring", 3],
+  ["--color-status-open", "--color-surface", 3],
+  ["--color-status-closed", "--color-surface", 3],
 ];
 
 describe("surfaces", () => {
@@ -208,26 +226,46 @@ describe("palettes", () => {
   }
 });
 
-describe("Tailwind theme mapping", () => {
-  const mapped = [...themeCss.matchAll(/--color-([\w-]+):\s*var\(--([\w-]+)\);/g)];
+describe("Tailwind theme", () => {
+  const reference = generatedCss.match(/@theme reference\s*\{([^}]*)\}/);
 
-  it("maps every role to a color utility, and nothing else", () => {
-    assert.deepEqual(mapped.map(([, utility]) => `--${utility}`).sort(), [...ROLES].sort());
-  });
-
-  it("maps each color utility to the role of the same name", () => {
+  it("names every role in Tailwind's color namespace", () => {
     assert.deepEqual(
-      mapped.filter(([, utility, role]) => utility !== role),
+      ROLES.filter((role) => !role.startsWith("--color-")),
       [],
     );
+  });
+
+  it("registers every role as a color utility, and nothing else", () => {
+    // "reference" makes bg-surface read var(--color-surface) without Tailwind
+    // writing a value of its own at :root, so surfaces.css sets every role.
+    assert.ok(reference, "The generated theme has no @theme reference block");
+    const registered = [...reference[1].matchAll(/(--[\w-]+):/g)].map(([, name]) => name);
+    assert.deepEqual(registered.sort(), [...ROLES].sort());
+    assert.deepEqual(readRoles().sort(), [...ROLES].sort());
+  });
+
+  it("removes Tailwind's own colors, sizes, fonts, radii and line heights", () => {
+    for (const reset of ["--color-*", "--text-*", "--font-*", "--radius-*", "--leading-*"]) {
+      assert.ok(
+        generatedCss.includes(`${reset}: initial;`),
+        `The generated theme does not remove ${reset}`,
+      );
+    }
   });
 });
 
 describe("type styles", () => {
-  const utilities = [...typographyCss.matchAll(/@utility (text-[\w-]+)\s*\{([^}]*)\}/g)];
+  const utilities = [
+    ...`${generatedCss}\n${componentCss}`.matchAll(/@utility (text-[\w-]+)\s*\{([\s\S]*?)\n\}/g),
+  ];
 
   it("has type styles to check", () => {
     assert.ok(utilities.length > 0);
+    assert.deepEqual(
+      Object.keys(readTypeStyles(TOKENS)).map((style) => `text-${style}`),
+      utilities.map(([, name]) => name).filter((name) => !componentCss.includes(`${name} {`)),
+    );
   });
 
   it("scale with the font-size and line-height settings", () => {
@@ -238,155 +276,225 @@ describe("type styles", () => {
   });
 
   it("never share a name with a color utility", () => {
-    const colorNames = ROLES.map((role) => `text-${role.slice(2)}`);
+    const colorNames = ROLES.map((role) => `text-${role.slice("--color-".length)}`);
     assert.deepEqual(
       utilities.map(([, name]) => name).filter((name) => colorNames.includes(name)),
       [],
     );
   });
-});
 
-describe("design tokens", () => {
-  const defined = new Set(readTokens().map(([name]) => name));
-  const cssDir = new URL("../src/css/", import.meta.url);
-  const files = readdirSync(cssDir, { recursive: true }).filter(
-    (file) => file.endsWith(".css") && !file.startsWith("generated"),
-  );
-
-  it("are read directly, not through a Tailwind theme name", () => {
-    // Tailwind writes --font-display, --color-surface and the rest once at
-    // :root, so var(--font-display) ignores a token override or a surface
-    // scoped to part of the page.
-    const aliases = [...themeCss.matchAll(/^\s*(--[\w-]+):\s*var\(/gm)].map(([, name]) => name);
-    assert.ok(aliases.length > 0);
-    const indirect = files.flatMap((file) =>
-      [
-        ...withoutComments(readFileSync(new URL(file, cssDir), "utf8")).matchAll(
-          /var\(\s*(--[\w-]+)/g,
-        ),
-      ]
-        .map(([, name]) => name)
-        .filter((name) => aliases.includes(name))
-        .map((name) => `${file}: ${name}`),
-    );
-    assert.deepEqual(indirect, []);
-  });
-
-  it("defines every --bayberry-* variable the stylesheets use", () => {
-    const missing = files.flatMap((file) =>
-      [
-        ...withoutComments(readFileSync(new URL(file, cssDir), "utf8")).matchAll(
-          /var\(\s*(--bayberry-[\w-]+)/g,
-        ),
-      ]
-        .map(([, name]) => name)
-        .filter((name) => !defined.has(name))
-        .map((name) => `${file}: ${name}`),
+  it("live in a component only when the stylesheet imports it", () => {
+    assert.ok(COMPONENT_STYLES.length > 0);
+    const missing = COMPONENT_STYLES.filter(
+      (file) => !entryCss.includes(`@import "../../components/${file}";`),
     );
     assert.deepEqual(missing, []);
   });
 });
 
-describe("scales", () => {
-  const tokens = Object.fromEntries(readTokens());
-  const rem = (name) => {
-    assert.match(tokens[name] ?? "", /^[\d.]+rem$/, `${name} is not a rem value`);
-    return parseFloat(tokens[name]);
-  };
-  const names = (prefix) => Object.keys(tokens).filter((name) => name.startsWith(prefix));
+describe("design tokens", () => {
+  const siteTokens = TOKENS.filter(({ source }) => source === "bayberry.tokens.yml");
 
-  /** The steps theme.css gives a namespace, as { step: value }. */
-  const themeSteps = (namespace) =>
-    Object.fromEntries(
-      [
-        ...withoutComments(themeCss).matchAll(
-          new RegExp(String.raw`^\s*--${namespace}-([\w]+):\s*([^;]+);`, "gm"),
-        ),
-      ].map(([, step, value]) => [step, value.trim()]),
+  it("have one name: a token's variable is the one core writes for its path", () => {
+    // Core turns font.display into --font-display, the variable the
+    // font-display class reads, so a site's override needs no mapping.
+    assert.ok(siteTokens.length > 0);
+    assert.deepEqual(
+      siteTokens
+        .filter(({ path, name }) => cssVariableName(path) !== name)
+        .map(({ path, name }) => `${path}: ${name}`),
+      [],
     );
-  const spacing = themeSteps("spacing");
+  });
+
+  it("start with no provider name, so the variable matches Tailwind's", () => {
+    assert.deepEqual(
+      TOKENS.filter(({ path }) => path.startsWith("bayberry.")).map(({ path }) => path),
+      [],
+    );
+  });
+
+  it("keep the --bb- prefix for primitives, and primitives out of the token files", () => {
+    assert.deepEqual(
+      TOKENS.filter(({ name }) => name.startsWith("--bb-")).map(({ path }) => path),
+      [],
+    );
+  });
+
+  it("define every variable the hand-written CSS and the logo read", () => {
+    const cssDir = new URL("../src/css/", import.meta.url);
+    const sources = [
+      ...readdirSync(cssDir, { recursive: true })
+        .filter((file) => file.endsWith(".css") && !file.startsWith("generated"))
+        .map((file) => [`src/css/${file}`, readFileSync(new URL(file, cssDir), "utf8")]),
+      ...COMPONENT_STYLES.map((file) => [
+        `components/${file}`,
+        readFileSync(new URL(file, componentsDir), "utf8"),
+      ]),
+      ["logo.svg", read("logo.svg")],
+    ];
+    const declared = new Set([
+      ...TOKENS.map(({ name }) => name),
+      ...ROLES,
+      // Set on <html> by the User Settings menu.
+      "--fontSizeModifier",
+      "--lineHeightModifier",
+      "--wordSpaceModifier",
+      ...sources.flatMap(([, text]) =>
+        [...withoutComments(text).matchAll(/(--[\w-]+)\s*:/g)].map(([, name]) => name),
+      ),
+    ]);
+    const missing = sources.flatMap(([file, text]) =>
+      [...withoutComments(text).matchAll(/var\(\s*(--[\w-]+)/g)]
+        .map(([, name]) => name)
+        .filter((name) => !declared.has(name) && !name.startsWith("--tw-"))
+        .map((name) => `${file}: ${name}`),
+    );
+    assert.deepEqual(missing, []);
+  });
+
+  it("are the only paths the site's token overrides name", () => {
+    // A core.design_token entity whose path matches no token writes a
+    // variable nothing reads, and the override silently does nothing.
+    const recipesDir = new URL("../recipes/", import.meta.url);
+    const overrides = readdirSync(recipesDir, { recursive: true }).filter((file) =>
+      /(^|\/)core\.design_token\.[\w]+\.yml$/.test(file),
+    );
+    assert.ok(overrides.length > 0);
+    const byPath = new Map(siteTokens.map((token) => [token.path, token]));
+    const wrong = overrides
+      .map((file) => [file, parse(readFileSync(new URL(file, recipesDir), "utf8"))])
+      .filter(([, config]) => byPath.get(config.path)?.type !== config.type)
+      .map(([file, config]) => `${file}: ${config.path} (${config.type})`);
+    assert.deepEqual(wrong, []);
+  });
+});
+
+describe("scales", () => {
+  const value = (path) => TOKENS.find((token) => token.path === path)?.value;
+  const rem = (path) => {
+    assert.match(value(path) ?? "", /^[\d.]+rem$/, `${path} is not a rem value`);
+    return parseFloat(value(path));
+  };
+  const under = (group) =>
+    TOKENS.filter(({ path }) => path.startsWith(`${group}.`)).map((token) => ({
+      ...token,
+      key: token.path.slice(group.length + 1),
+    }));
+  const STEP = /^\d+(_\d+)?$/;
+  const spacing = under("spacing");
+  const steps = spacing.filter(({ key }) => STEP.test(key));
 
   it("closes Tailwind's spacing scale and its widths", () => {
     // Without these two lines every number is a valid step again: p-4.5, w-136.
-    assert.match(themeCss, /^\s*--spacing:\s*initial;/m);
-    assert.match(themeCss, /^\s*--container-\*:\s*initial;/m);
+    assert.match(generatedCss, /^\s*--spacing:\s*initial;/m);
+    assert.match(generatedCss, /^\s*--container-\*:\s*initial;/m);
+  });
+
+  it("keeps the scales out of the file core reads, so no site changes them", () => {
+    assert.deepEqual(
+      TOKENS.filter(
+        ({ path, source }) =>
+          source === "bayberry.tokens.yml" && /^(breakpoint|container)\.|^spacing\.\d/.test(path),
+      ).map(({ path }) => path),
+      [],
+    );
   });
 
   it("numbers each spacing step by its size: a step is 4px, so --spacing-4 is 1rem", () => {
-    const numbered = Object.entries(spacing).filter(([step]) => /^\d+(_\d+)?$/.test(step));
-    assert.ok(numbered.length > 10);
-    const wrong = numbered
-      .filter(([step, value]) => {
-        const expected = Number(step.replace("_", ".")) * 0.25;
-        return expected === 0 ? value !== "0" : value !== `${expected}rem`;
+    assert.ok(steps.length > 10);
+    const wrong = steps
+      .filter(({ key, value }) => {
+        const expected = Number(key.replace("_", ".")) * 0.25;
+        return expected === 0 ? value !== "0px" : value !== `${expected}rem`;
       })
-      .map(([step, value]) => `--spacing-${step}: ${value}`);
+      .map(({ name, value }) => `${name}: ${value}`);
     assert.deepEqual(wrong, []);
   });
 
   it("keeps spacing steps whole: 2 and 6px at the small end, then multiples of 4px", () => {
-    const off = Object.entries(spacing)
-      .filter(([step]) => /^\d+(_\d+)?$/.test(step))
-      .map(([step]) => Number(step.replace("_", ".")) * 4)
+    const off = steps
+      .map(({ key }) => Number(key.replace("_", ".")) * 4)
       .filter((px) => ![0, 2, 6].includes(px) && px % 4 !== 0);
     assert.deepEqual(off, []);
   });
 
   it("names no spacing step after a width, which it would replace", () => {
-    const widths = Object.keys(themeSteps("container"));
+    const widths = under("container").map(({ key }) => key);
     assert.ok(widths.length > 0);
     assert.deepEqual(
-      Object.keys(spacing).filter((step) => widths.includes(step)),
+      spacing.map(({ key }) => key).filter((key) => widths.includes(key)),
       [],
     );
   });
 
   it("takes every type size from the size scale, none under 12px", () => {
     const SIZES = [12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 56, 64];
-    const off = names("--bayberry-text-")
-      .filter((name) => !SIZES.includes(rem(name) * 16))
-      .map((name) => `${name}: ${tokens[name]}`);
+    const tokens = under("text").map(({ name, value }) => [name, value]);
+    // A component's own sizes, written in its .tailwind.css.
+    const literal = [
+      ...withoutComments(componentCss).matchAll(/font-size:\s*calc\(([\d.]+rem)/g),
+    ].map(([, size]) => ["component", size]);
+    assert.ok(literal.length > 0);
+    const off = [...tokens, ...literal]
+      .filter(([, size]) => !SIZES.includes(parseFloat(size) * 16))
+      .map(([name, size]) => `${name}: ${size}`);
     assert.deepEqual(off, []);
   });
 
   it("takes every line height from the line-height scale", () => {
     const LEADING = ["1", "1.1", "1.25", "1.625"];
-    const off = names("--bayberry-leading-")
-      .filter((name) => !LEADING.includes(tokens[name]))
-      .map((name) => `${name}: ${tokens[name]}`);
+    const literal = [
+      ...withoutComments(componentCss).matchAll(/line-height:\s*calc\(([\d.]+) \*/g),
+    ].map(([, height]) => ["component", height]);
+    const off = [...under("leading").map(({ name, value }) => [name, value]), ...literal]
+      .filter(([, height]) => !LEADING.includes(height))
+      .map(([name, height]) => `${name}: ${height}`);
     assert.deepEqual(off, []);
   });
 
   it("takes letter spacing from the two steps in theme.css", () => {
-    const literal = [...withoutComments(typographyCss).matchAll(/letter-spacing:\s*([^;]+);/g)]
-      .map(([, value]) => value.trim())
-      .filter((value) => !/^var\(--tracking-(wide|caps)\)$/.test(value));
-    assert.deepEqual(literal, []);
-  });
-
-  it("sets the page widths in multiples of 4rem, and the space tokens on the spacing scale", () => {
-    const steps = Object.values(spacing);
+    assert.match(themeCss, /--tracking-wide:\s*0\.025em;/);
+    assert.match(themeCss, /--tracking-caps:\s*0\.15em;/);
+    const used = [
+      ...Object.values(readTypeStyles(TOKENS))
+        .flat()
+        .filter(([property]) => property === "letter-spacing")
+        .map(([, value]) => value),
+      ...[...withoutComments(componentCss).matchAll(/letter-spacing:\s*([^;]+);/g)].map(
+        ([, value]) => value.trim(),
+      ),
+    ];
+    assert.ok(used.length > 0);
     assert.deepEqual(
-      ["page", "narrow", "prose"].filter((name) => rem(`--bayberry-width-${name}`) % 4 !== 0),
+      used.filter((value) => !/^var\(--tracking-(wide|caps)\)$/.test(value)),
       [],
     );
+  });
+
+  it("sets the page widths in multiples of 4rem, and the named spaces on the spacing scale", () => {
     assert.deepEqual(
-      ["--bayberry-width-gutter", ...names("--bayberry-space-")].filter(
-        (name) => !steps.includes(tokens[name]),
-      ),
+      ["page-width", "page-width-narrow", "prose-width"].filter((path) => rem(path) % 4 !== 0),
+      [],
+    );
+    const stepValues = steps.map(({ value }) => value);
+    assert.deepEqual(
+      spacing
+        .filter(({ source, key }) => source === "bayberry.tokens.yml" && !STEP.test(key))
+        .filter(({ value }) => !stepValues.includes(value))
+        .map(({ path, value }) => `${path}: ${value}`),
       [],
     );
   });
 
   it("scales the fluid headings from a 20rem to a 60rem viewport", () => {
-    // The middle of each clamp() is the line between the two sizes. It is
-    // written out in typography.css, so it has to follow the tokens.
+    // The middle of each clamp() is the line between the two sizes.
     for (const style of ["h1", "h2"]) {
-      const min = rem(`--bayberry-text-${style}-min`);
-      const max = rem(`--bayberry-text-${style}-max`);
+      const min = rem(`text.${style}-min`);
+      const max = rem(`text.${style}-max`);
       const slope = (max - min) / (60 - 20);
-      const middle = `calc((${min - slope * 20}rem + ${slope * 100}vw) * var(--fs))`;
-      assert.ok(typographyCss.includes(middle), `text-${style} should use ${middle}`);
+      const middle = `calc((${+(min - slope * 20).toFixed(4)}rem + ${+(slope * 100).toFixed(4)}vw) * var(--fs))`;
+      assert.ok(generatedCss.includes(middle), `text-${style} should use ${middle}`);
       assert.ok(max <= min * 2.5, `text-${style} grows too far for WCAG 1.4.4`);
     }
   });
@@ -400,5 +508,17 @@ describe("scales", () => {
       ),
     );
     assert.deepEqual(raw, []);
+  });
+
+  it("keeps primitives out of everything but the color files", () => {
+    // Components and hand-written CSS use roles and system tokens. Only
+    // colors.css, the palettes and surfaces.css may name a --bb-* primitive.
+    const cssDir = new URL("../src/css/", import.meta.url);
+    const allowed = /^(base\/colors\.css|base\/surfaces\.css|palettes\/|generated\/)/;
+    const leaks = readdirSync(cssDir, { recursive: true })
+      .filter((file) => file.endsWith(".css") && !allowed.test(file))
+      .filter((file) => /var\(\s*--bb-/.test(readFileSync(new URL(file, cssDir), "utf8")))
+      .concat(/var\(\s*--bb-/.test(componentCss) ? ["components/*.tailwind.css"] : []);
+    assert.deepEqual(leaks, []);
   });
 });

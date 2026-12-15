@@ -7,7 +7,7 @@
  * Other scripts (Chinese, Arabic) use the visitor's system font.
  *
  * Montserrat is one variable file for every weight from 100 to 900.
- * Only the heavy weight of Barlow Semi Condensed is used, so only it ships.
+ * Only the extrabold weight (800) of Barlow Semi Condensed is used, so only it ships.
  *
  * URLs are relative to dist/bayberry.css.
  * html.html.twig preloads the two files every page needs.

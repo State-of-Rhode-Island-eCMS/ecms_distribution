@@ -7,18 +7,18 @@
   }
 
   body {
-    background-color: var(--surface);
-    color: var(--on-surface);
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
   }
 
   a {
-    color: var(--link);
+    color: var(--color-link);
     text-decoration-line: underline;
     text-underline-offset: 0.15em;
   }
 
   a:hover {
-    color: var(--link-hover);
+    color: var(--color-link-hover);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -42,9 +42,9 @@
  * halo wins: while an element is focused, its own ring or shadow is replaced.
  */
 :focus-visible {
-  outline: 3px solid var(--focus-ring);
+  outline: 3px solid var(--color-focus-ring);
   outline-offset: 2px;
-  box-shadow: 0 0 0 6px var(--focus-halo);
+  box-shadow: 0 0 0 6px var(--color-focus-halo);
 }
 
 /* The skip link moves focus to <main>. It is not a control, so it shows no ring. */
@@ -60,9 +60,9 @@
   left: -9999px;
   z-index: 100;
   padding: var(--spacing-3) var(--spacing-4);
-  background-color: var(--surface);
-  color: var(--on-surface);
-  font-weight: var(--bayberry-weight-bold);
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  font-weight: var(--font-weight-bold);
 
   &:focus {
     left: var(--spacing-3);
@@ -74,7 +74,7 @@
  * Styles the elements an editor can produce; colors come from the surface.
  */
 @utility rich-text {
-  max-width: calc(var(--bayberry-width-prose) * var(--fs));
+  max-width: calc(var(--prose-width) * var(--fs));
 
   & > * + * {
     margin-top: 1em;
@@ -111,11 +111,11 @@
   }
 
   & :where(strong, b) {
-    font-weight: var(--bayberry-weight-bold);
+    font-weight: var(--font-weight-bold);
   }
 
   & :where(blockquote) {
-    border-inline-start: 4px solid var(--accent);
+    border-inline-start: 4px solid var(--color-accent);
     padding-inline-start: 1em;
   }
 }
@@ -199,7 +199,7 @@
       overflow-y: auto;
       overscroll-behavior: contain;
       padding-bottom: calc(var(--spacing-8) + env(safe-area-inset-bottom));
-      background-color: var(--surface);
+      background-color: var(--color-surface);
     }
   }
 
@@ -207,10 +207,10 @@
   [data-slot="page-header"]:has([data-slot="menu-button"][aria-expanded="true"])
     [data-slot="menu"] {
     @variant max-lg {
-      flex-basis: calc(100% + 2 * var(--bayberry-width-gutter));
-      margin-inline: calc(-1 * var(--bayberry-width-gutter));
-      padding: var(--spacing-2) var(--bayberry-width-gutter) 0;
-      border-top: 1px solid var(--border);
+      flex-basis: calc(100% + 2 * var(--spacing-gutter));
+      margin-inline: calc(-1 * var(--spacing-gutter));
+      padding: var(--spacing-2) var(--spacing-gutter) 0;
+      border-top: 1px solid var(--color-border);
     }
   }
 
@@ -278,16 +278,16 @@
  */
 @layer components {
   [data-slot="office-hours"] [data-slot="dot"] {
-    background-color: var(--on-surface-muted);
+    background-color: var(--color-on-surface-muted);
   }
 
   [data-slot="office-hours"][data-state="open"] [data-slot="dot"] {
-    background-color: var(--status-open);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--status-open) 18%, transparent);
+    background-color: var(--color-status-open);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-status-open) 18%, transparent);
   }
 
   [data-slot="office-hours"][data-state="closed"] [data-slot="dot"] {
-    background-color: var(--status-closed);
+    background-color: var(--color-status-closed);
   }
 }
 
@@ -348,9 +348,9 @@
   }
 
   [data-slot="language-select"]:has([data-slot="select"]:focus-visible) [data-slot="face"] {
-    outline: 3px solid var(--focus-ring);
+    outline: 3px solid var(--color-focus-ring);
     outline-offset: 2px;
-    box-shadow: 0 0 0 6px var(--focus-halo);
+    box-shadow: 0 0 0 6px var(--color-focus-halo);
   }
 
   :root.no-js [data-slot="language-select"] {
@@ -378,7 +378,7 @@
   }
 
   [data-slot="user-settings"] [data-slot="panel"] {
-    max-width: calc(100vw - 2 * var(--bayberry-width-gutter));
+    max-width: calc(100vw - 2 * var(--spacing-gutter));
   }
 
   :root.no-js [data-slot="user-settings"] {
