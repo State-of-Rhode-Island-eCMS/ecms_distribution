@@ -20,7 +20,7 @@
  */
 #}
 <div{{ attributes.addClass('relative').setAttribute('data-surface', 'official').setAttribute('data-slot', 'official-bar') }}>
-  <div class="page-width flex min-h-11 flex-wrap items-center justify-between gap-x-3" data-slot="container">
+  <div class="page-width flex min-h-target flex-wrap items-center justify-between gap-x-3" data-slot="container">
     <p class="text-small py-1" data-slot="tagline">{{ 'Official State of Rhode Island website'|t }}</p>
     <div class="ms-auto flex items-center gap-x-4" data-slot="tools">
       {% block language %}{{ language }}{% endblock %}

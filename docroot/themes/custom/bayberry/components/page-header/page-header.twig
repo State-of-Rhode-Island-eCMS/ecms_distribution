@@ -10,11 +10,11 @@
  *
  * Slots: branding, navigation, menu_footer, tools.
  *
- * The branding sets the header row's height. Below the xl breakpoint the
+ * The branding sets the header row's height. Below the lg breakpoint the
  * branding takes only the space left, so its text wraps and the tools stay on
  * the row beside the Menu button.
  *
- * Below the xl breakpoint the Menu button opens the menu: the header grows to
+ * Below the lg breakpoint the Menu button opens the menu: the header grows to
  * fill the screen, with the branding and the button where they were, then the
  * navigation, the menu footer and the tools. page-header.js toggles the
  * button's aria-expanded and makes the rest of the page inert;
@@ -30,9 +30,9 @@
 {% set menu_footer_content %}{% block menu_footer %}{% endblock %}{% endset %}
 {% set tools_content %}{% block tools %}{% endblock %}{% endset %}
 <header{{ attributes.addClass('relative').setAttribute('data-surface', 'primary').setAttribute('data-slot', 'page-header') }}>
-  <div class="page-width min-h-19 flex flex-wrap items-center gap-x-3" data-slot="container">
-    <div class="min-h-19 me-auto flex min-w-0 items-center py-2.5 max-xl:flex-1 max-xl:basis-0" data-slot="branding">{% block branding %}{% endblock %}</div>
-    <button type="button" class="text-label text-on-surface ring-on-surface aria-expanded:bg-on-surface aria-expanded:text-surface min-h-11 cursor-pointer px-2.5 ring-2 ring-inset xl:hidden" aria-expanded="false" aria-controls="{{ menu_id }}" data-slot="menu-button">
+  <div class="page-width min-h-20 flex flex-wrap items-center gap-x-3" data-slot="container">
+    <div class="min-h-20 me-auto flex min-w-0 items-center py-2 max-lg:flex-1 max-lg:basis-0" data-slot="branding">{% block branding %}{% endblock %}</div>
+    <button type="button" class="text-label text-on-surface ring-on-surface aria-expanded:bg-on-surface aria-expanded:text-surface min-h-target cursor-pointer px-3 ring-2 ring-inset lg:hidden" aria-expanded="false" aria-controls="{{ menu_id }}" data-slot="menu-button">
       <span data-slot="menu-label">{{ menu_label|default('Menu'|t) }}</span>
       <span data-slot="close-label">{{ close_label|default('Close'|t) }}</span>
     </button>

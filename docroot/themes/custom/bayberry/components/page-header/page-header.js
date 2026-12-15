@@ -8,11 +8,11 @@
  * header, as they would in a modal dialog.
  *
  * The menu closes on Escape (focus goes back to the button), on a click on a
- * link in it, when the window grows past the xl breakpoint, and when the page
+ * link in it, when the window grows past the lg breakpoint, and when the page
  * comes back from the back-forward cache.
  */
 ((Drupal, once) => {
-  // The theme's xl breakpoint (src/css/base/theme.css). The menu exists only
+  // The theme's lg breakpoint (src/css/base/theme.css). The menu exists only
   // below it.
   const desktop = window.matchMedia("(min-width: 60rem)");
 

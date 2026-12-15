@@ -19,7 +19,7 @@
 {% set has_icon = icon|default('') not in ['', 'none'] %}
 
 <details{{ attributes.addClass('border-border', 'border-b-2').setAttribute('data-slot', 'accordion-item') }}>
-  <summary class="flex cursor-pointer list-none items-center gap-3.5 py-4 [&::-webkit-details-marker]:hidden" data-slot="summary">
+  <summary class="flex cursor-pointer list-none items-center gap-3 py-4 [&::-webkit-details-marker]:hidden" data-slot="summary">
     {% if has_icon %}
       {{ include('bayberry:icon', { name: icon|split(':')|last, size: 'sm' }, with_context = false) }}
     {% endif %}
@@ -36,7 +36,7 @@
     <span class="text-h3 text-heading px-1.5 [details[open]>summary>&]:hidden" aria-hidden="true" data-slot="marker-closed">+</span>
     <span class="text-h3 text-heading px-1.5 [details:not([open])>summary>&]:hidden" aria-hidden="true" data-slot="marker-open">&minus;</span>
   </summary>
-  <div class="{{ has_icon ? 'pl-13.5' : '' }} pb-4" data-slot="content">
+  <div class="{{ has_icon ? 'ms-10 ps-3' : '' }} pb-4" data-slot="content">
     {% block content %}{% endblock %}
   </div>
 </details>
