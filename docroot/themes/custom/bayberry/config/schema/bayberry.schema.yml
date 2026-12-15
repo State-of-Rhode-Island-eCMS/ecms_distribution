@@ -4,34 +4,32 @@ bayberry.settings:
   type: theme_settings
   label: "Bayberry settings"
   mapping:
-    brand:
+    palette:
       type: string
-      label: "Brand"
+      label: "Palette"
       constraints:
-        # An entry in bayberry.brands.yml, with a color file in src/css/brands/.
-        # tests/brands.test.mjs checks every brand against the same pattern.
+        # A file name in src/css/palettes/, without ".css". tests/tokens.test.mjs
+        # checks every palette against the same pattern.
         Regex:
           pattern: '/^[a-z][a-z0-9_]*$/'
     font_display:
       type: string
       label: "Heading font"
       constraints:
-        # Empty for the brand's font, or an approved font in bayberry.fonts.yml.
+        # An approved font in bayberry.fonts.yml.
         Regex:
-          pattern: '/^([a-z][a-z0-9_]*)?$/'
+          pattern: '/^[a-z][a-z0-9_]*$/'
     font_body:
       type: string
       label: "Body font"
       constraints:
         Regex:
-          pattern: '/^([a-z][a-z0-9_]*)?$/'
+          pattern: '/^[a-z][a-z0-9_]*$/'
     heading_case:
       type: string
       label: "Heading case"
       constraints:
-        # Empty for the brand's case.
         Choice:
           choices:
-            - ""
             - uppercase
             - none

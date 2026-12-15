@@ -16,7 +16,7 @@
 # has no em unit.
 #
 # H1 and H2 take the site's heading case, --heading-case (uppercase, or none),
-# which the brand and the theme settings choose. See src/css/base/typography.css.
+# a brand setting. See src/css/base/typography.css.
 #
 # A style only one component uses lives in that component, as the site name
 # does in components/site-branding/.

@@ -1,7 +1,7 @@
-# The approved fonts. A site's brand (bayberry.brands.yml) names its default
-# display, body and script fonts, and Drupal_Admin can swap the display or
-# body font for another one on this list at Appearance → Bayberry. Nothing
-# outside this list can be chosen.
+# The approved fonts. A site's brand chooses its heading font and body font
+# from this list, at Appearance → Bayberry or in its site recipe
+# (bayberry.settings: font_display, font_body). The theme's default is System.
+# Nothing outside this list can be chosen.
 #
 # Every font is served from the theme, so no visitor data goes to a font
 # service. The files are the Latin and Latin Extended subsets, which cover
@@ -22,7 +22,7 @@
 #            already on the visitor's device.
 #   license  the license file in assets/fonts
 #
-# scripts/brands-to-css.mjs writes the @font-face rules into the stylesheet.
+# scripts/brand-to-css.mjs writes the @font-face rules into the stylesheet.
 # A browser downloads a face only when text on the page uses it, so the
 # fonts a site doesn't use cost nothing. To add a font, put its files and
 # license in assets/fonts, add it here, and run npm test.

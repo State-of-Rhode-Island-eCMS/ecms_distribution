@@ -33,7 +33,7 @@ const target = new URL("src/css/generated/tokens.css", root);
 export const SOURCES = {
   // Only this script reads scales.yml. "_" is Tailwind's decimal point.
   "tokens/scales.yml": /^[a-z0-9_-]+$/,
-  // The font roles' fallbacks. The brand and theme settings choose the fonts.
+  // The font roles' fallbacks. The site's brand settings choose the fonts.
   "tokens/fonts.yml": /^[a-z0-9-]+$/,
   // Core reads this one, and writes "_" as "-", so no underscores.
   "bayberry.tokens.yml": /^[a-z0-9-]+$/,

@@ -15,18 +15,18 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 
 /**
- * Loads the site's brand, fonts and heading case, and offers them as settings.
+ * Loads the site's palette and brand, and offers them as theme settings.
  *
- * A brand is an entry in bayberry.brands.yml and a color file in
- * src/css/brands/. The color file gives the color primitives their values; the
- * shared stylesheet maps every color role onto them, so a site has no colors
- * until its brand loads. The entry names the brand's default fonts, from the
- * approved list in bayberry.fonts.yml, and its heading case. The theme
- * settings can swap the display and body fonts for other approved ones, and
- * change the heading case.
+ * The palette is the starting place: a file in src/css/palettes/ that gives
+ * the color primitives their values. The shared stylesheet maps every color
+ * role onto them, so a site has no colors until its palette loads.
  *
- * Each font and heading case choice is a small generated file in
- * dist/settings/ (see scripts/brands-to-css.mjs). Each site loads only its own.
+ * The brand is the site's own choices on top of the palette: today its
+ * heading font and body font, from the approved list in bayberry.fonts.yml,
+ * and its heading case. Each choice is a small generated file in
+ * dist/settings/ (see scripts/brand-to-css.mjs).
+ *
+ * Each site loads only its own palette and choices.
  *
  * @see src/css/base/surfaces.css
  */
@@ -35,33 +35,55 @@ class BrandHooks {
   use StringTranslationTrait;
 
   /**
-   * The brand a site uses when its setting names none that exists.
+   * The palette a site uses when its setting names none that exists.
    */
-  public const DEFAULT_BRAND = 'evergreen';
+  public const DEFAULT_PALETTE = 'evergreen';
 
   /**
-   * The font roles a site can change in the theme settings.
+   * The theme's default brand: what a setting falls back to when invalid.
    *
-   * The script font, used only by the signature, always comes from the brand.
+   * The same values as config/install/bayberry.settings.yml.
    */
-  public const SETTABLE_ROLES = ['display', 'body'];
+  public const DEFAULTS = [
+    'font_display' => 'system',
+    'font_body' => 'system',
+    'heading_case' => 'none',
+  ];
 
   /**
-   * The heading cases. Matches HEADING_CASES in scripts/brands-to-css.mjs.
+   * The script font, used only by the Signature. Not a site choice.
+   */
+  public const SCRIPT_FONT = 'allura';
+
+  /**
+   * The font roles a site chooses, by setting.
+   */
+  public const ROLES = [
+    'display' => 'font_display',
+    'body' => 'font_body',
+  ];
+
+  /**
+   * The heading cases. Matches HEADING_CASES in scripts/brand-to-css.mjs.
    */
   public const HEADING_CASES = ['uppercase', 'none'];
 
   /**
-   * Machine names of brands and fonts: the settings' schema pattern.
+   * Machine names of palettes and fonts: the settings' schema pattern.
    */
   private const MACHINE_NAME = '/^[a-z][a-z0-9_]*$/';
 
   /**
-   * The parsed bayberry.brands.yml and bayberry.fonts.yml, by file name.
-   *
-   * @var array<string, array>
+   * Where the palettes are, relative to the theme.
    */
-  private static array $registries = [];
+  private const PALETTES = 'src/css/palettes';
+
+  /**
+   * The parsed bayberry.fonts.yml.
+   *
+   * @var array<string, array>|null
+   */
+  private static ?array $fonts = NULL;
 
   public function __construct(
     protected readonly ConfigFactoryInterface $configFactory,
@@ -73,10 +95,10 @@ class BrandHooks {
   /**
    * Implements hook_library_info_alter().
    *
-   * Adds the site's brand colors and its font and heading case files to the
-   * global library, after the shared stylesheet. They are not a separate
-   * library attached per page because Canvas previews load only the libraries
-   * listed in bayberry.info.yml.
+   * Adds the site's palette and its brand's files to the global library,
+   * after the shared stylesheet. They are not a separate library attached per
+   * page because Canvas previews load only the libraries listed in
+   * bayberry.info.yml.
    *
    * Library definitions are cached until the library_info tag is cleared.
    * Saving the theme settings form clears it. Changing a setting any other
@@ -104,7 +126,7 @@ class BrandHooks {
   public function pageAttachmentsAlter(array &$attachments): void {
     $fonts = self::fonts();
     $preloads = [];
-    foreach (self::SETTABLE_ROLES as $role) {
+    foreach (array_keys(self::ROLES) as $role) {
       $file = $fonts[$this->activeFont($role)]['faces'][0]['file'] ?? NULL;
       if ($file) {
         $preloads[$file] = $file;
@@ -132,23 +154,33 @@ class BrandHooks {
    */
   #[Hook('form_system_theme_settings_alter')]
   public function formSystemThemeSettingsAlter(array &$form, FormStateInterface $form_state): void {
-    $settings = $this->configFactory->get('bayberry.settings');
+    $palettes = [];
+    foreach (self::palettes() as $name) {
+      $palettes[$name] = ucfirst(str_replace('_', ' ', $name));
+    }
+
+    $form['bayberry_palette'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Palette'),
+      '#open' => TRUE,
+      '#weight' => -11,
+      'palette' => [
+        '#type' => 'select',
+        '#title' => $this->t('Palette'),
+        '#options' => $palettes,
+        '#default_value' => $this->activePalette(),
+        '#required' => TRUE,
+        '#description' => $this->t('The colors the site starts from, in light and dark mode. A developer adds new palettes to the theme.'),
+      ],
+    ];
 
     $form['bayberry_brand'] = [
       '#type' => 'details',
       '#title' => $this->t('Brand'),
+      '#description' => $this->t("The site's own choices on top of its palette."),
       '#open' => TRUE,
       '#weight' => -10,
-      'brand' => [
-        '#type' => 'select',
-        '#title' => $this->t('Brand'),
-        '#options' => array_map(static fn (array $brand): string => $brand['label'], self::brands()),
-        '#default_value' => $this->activeBrand(),
-        '#required' => TRUE,
-        '#description' => $this->t('The colors of every page, in light and dark mode, and the fonts and heading case below unless you change them. A developer adds new brands to the theme.'),
-      ],
     ];
-
     $titles = [
       'display' => $this->t('Heading font'),
       'body' => $this->t('Body font'),
@@ -157,33 +189,31 @@ class BrandHooks {
       'display' => $this->t('Headings, titles, labels and the site name. Only approved fonts are listed.'),
       'body' => $this->t('All other text. Only approved fonts are listed.'),
     ];
-    foreach (self::SETTABLE_ROLES as $role) {
-      $options = ['' => $this->t("The brand's font")];
+    foreach (self::ROLES as $role => $key) {
+      $options = [];
       foreach (self::fonts() as $name => $font) {
         if (in_array($role, $font['roles'], TRUE)) {
           $options[$name] = $font['label'];
         }
       }
-      $chosen = (string) $settings->get("font_$role");
-      $form['bayberry_brand']["font_$role"] = [
+      $form['bayberry_brand'][$key] = [
         '#type' => 'select',
         '#title' => $titles[$role],
         '#options' => $options,
-        '#default_value' => isset($options[$chosen]) ? $chosen : '',
+        '#default_value' => $this->activeFont($role),
+        '#required' => TRUE,
         '#description' => $descriptions[$role],
       ];
     }
-
-    $chosen = (string) $settings->get('heading_case');
     $form['bayberry_brand']['heading_case'] = [
       '#type' => 'select',
       '#title' => $this->t('Heading case'),
       '#options' => [
-        '' => $this->t("The brand's case"),
         'uppercase' => $this->t('Uppercase'),
         'none' => $this->t('As written'),
       ],
-      '#default_value' => in_array($chosen, self::HEADING_CASES, TRUE) ? $chosen : '',
+      '#default_value' => $this->activeHeadingCase(),
+      '#required' => TRUE,
       '#description' => $this->t('How the largest headings and the site name are shown.'),
     ];
 
@@ -193,7 +223,7 @@ class BrandHooks {
   }
 
   /**
-   * Form submission handler: saves the brand settings and makes them apply.
+   * Form submission handler: saves the palette and brand, and applies them.
    *
    * Saving bayberry.settings clears the render cache, but not the cached
    * library definitions that libraryInfoAlter() added the files to, so this
@@ -204,7 +234,7 @@ class BrandHooks {
   public function saveBrand(array &$form, FormStateInterface $form_state): void {
     $config = $this->configFactory->getEditable('bayberry.settings');
     $changed = FALSE;
-    foreach (['brand', 'font_display', 'font_body', 'heading_case'] as $key) {
+    foreach (['palette', ...array_keys(self::DEFAULTS)] as $key) {
       $value = (string) $form_state->getValue($key);
       if ($config->get($key) !== $value) {
         $config->set($key, $value);
@@ -218,27 +248,28 @@ class BrandHooks {
   }
 
   /**
-   * The brand the site uses.
+   * The palette the site uses.
    */
-  public function activeBrand(): string {
-    $brand = $this->configFactory->get('bayberry.settings')->get('brand');
-    return is_string($brand) && isset(self::brands()[$brand]) ? $brand : self::DEFAULT_BRAND;
+  public function activePalette(): string {
+    $palette = $this->configFactory->get('bayberry.settings')->get('palette');
+    return in_array($palette, self::palettes(), TRUE) ? $palette : self::DEFAULT_PALETTE;
   }
 
   /**
    * The font the site uses for a role: display, body or script.
    *
-   * The theme setting, if it names an approved font for the role. Otherwise
-   * the brand's.
+   * The setting, if it names a font approved for the role. Otherwise the
+   * theme's default.
    */
   public function activeFont(string $role): string {
-    if (in_array($role, self::SETTABLE_ROLES, TRUE)) {
-      $chosen = $this->configFactory->get('bayberry.settings')->get("font_$role");
-      if (is_string($chosen) && in_array($role, self::fonts()[$chosen]['roles'] ?? [], TRUE)) {
-        return $chosen;
-      }
+    if (!isset(self::ROLES[$role])) {
+      return self::SCRIPT_FONT;
     }
-    return self::brands()[$this->activeBrand()]['fonts'][$role];
+    $key = self::ROLES[$role];
+    $chosen = $this->configFactory->get('bayberry.settings')->get($key);
+    return is_string($chosen) && in_array($role, self::fonts()[$chosen]['roles'] ?? [], TRUE)
+      ? $chosen
+      : self::DEFAULTS[$key];
   }
 
   /**
@@ -246,19 +277,17 @@ class BrandHooks {
    */
   public function activeHeadingCase(): string {
     $chosen = $this->configFactory->get('bayberry.settings')->get('heading_case');
-    return in_array($chosen, self::HEADING_CASES, TRUE)
-      ? $chosen
-      : self::brands()[$this->activeBrand()]['heading_case'];
+    return in_array($chosen, self::HEADING_CASES, TRUE) ? $chosen : self::DEFAULTS['heading_case'];
   }
 
   /**
    * The files the global library adds for this site, relative to the theme.
    *
    * @return string[]
-   *   The brand's color file, then the font and heading case files.
+   *   The palette, then the font and heading case files.
    */
   public function files(): array {
-    $files = ['src/css/brands/' . $this->activeBrand() . '.css'];
+    $files = [self::PALETTES . '/' . $this->activePalette() . '.css'];
     foreach (['display', 'body', 'script'] as $role) {
       $files[] = "dist/settings/font-$role-" . $this->activeFont($role) . '.css';
     }
@@ -267,21 +296,17 @@ class BrandHooks {
   }
 
   /**
-   * The brands the theme ships, by machine name.
+   * The machine names of the palettes the theme ships.
    *
-   * Only brands whose name matches the settings' schema and that have a color
-   * file, so a stray entry can't become part of a library path.
-   *
-   * @return array<string, array{label: string, fonts: array<string, string>, heading_case: string}>
-   *   The brands' entries in bayberry.brands.yml.
+   * @return string[]
+   *   The file names in src/css/palettes, without ".css".
    */
-  public static function brands(): array {
-    $directory = dirname(__DIR__, 2) . '/src/css/brands';
-    return array_filter(
-      self::registry('bayberry.brands.yml'),
-      static fn (array $brand, string $name): bool => preg_match(self::MACHINE_NAME, $name) === 1 && is_file("$directory/$name.css"),
-      ARRAY_FILTER_USE_BOTH,
-    );
+  public static function palettes(): array {
+    $files = glob(dirname(__DIR__, 2) . '/' . self::PALETTES . '/*.css') ?: [];
+    $names = array_map(static fn (string $file): string => basename($file, '.css'), $files);
+    // Same pattern as the setting's schema, so a stray file can't become part
+    // of a library path.
+    return array_values(preg_grep(self::MACHINE_NAME, $names));
   }
 
   /**
@@ -291,18 +316,12 @@ class BrandHooks {
    *   The fonts' entries in bayberry.fonts.yml.
    */
   public static function fonts(): array {
+    self::$fonts ??= Yaml::decode(file_get_contents(dirname(__DIR__, 2) . '/bayberry.fonts.yml')) ?? [];
     return array_filter(
-      self::registry('bayberry.fonts.yml'),
+      self::$fonts,
       static fn (string $name): bool => preg_match(self::MACHINE_NAME, $name) === 1,
       ARRAY_FILTER_USE_KEY,
     );
-  }
-
-  /**
-   * Reads one of the theme's YAML registries once per request.
-   */
-  private static function registry(string $file): array {
-    return self::$registries[$file] ??= Yaml::decode(file_get_contents(dirname(__DIR__, 2) . "/$file")) ?? [];
   }
 
 }

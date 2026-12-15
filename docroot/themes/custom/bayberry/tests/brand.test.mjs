@@ -1,7 +1,8 @@
 /**
- * Guards the approved fonts, the brands and the files a site's choices load.
+ * Guards the approved fonts, the brand settings and the files they load.
  *
- * The brands' colors and their contrast are checked in tokens.test.mjs.
+ * A site's brand is its own choices on top of its palette. The palettes and
+ * their contrast are checked in tokens.test.mjs.
  */
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -12,16 +13,14 @@ import {
   ROLES,
   SETTABLE_ROLES,
   fontFaces,
-  readBrands,
   readFonts,
   settingsFiles,
-} from "../scripts/brands-to-css.mjs";
+} from "../scripts/brand-to-css.mjs";
 import { loadTokens, readTypeStyles } from "../scripts/tokens-to-css.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 const FONTS = readFonts();
-const BRANDS = readBrands(FONTS);
 const brandHooks = read("src/Hook/BrandHooks.php");
 
 /** The weights a face covers, from "800" or "100 900". */
@@ -122,35 +121,80 @@ describe("settings files", () => {
   });
 });
 
-describe("brands", () => {
-  it("name an approved font for every role, and a heading case", () => {
-    // readBrands() throws otherwise; this states the rule.
-    for (const brand of Object.values(BRANDS)) {
-      assert.deepEqual(Object.keys(brand.fonts).sort(), [...ROLES].sort());
-      assert.ok(HEADING_CASES.includes(brand.heading_case));
+describe("brand settings", () => {
+  const settings = parse(read("config/install/bayberry.settings.yml"));
+  const recipesDir = new URL("../recipes/", import.meta.url);
+  const recipeSettings = readdirSync(recipesDir)
+    .map((recipe) => [recipe, new URL(`${recipe}/recipe.yml`, recipesDir)])
+    .filter(([, file]) => existsSync(file))
+    .map(([recipe, file]) => [
+      recipe,
+      parse(readFileSync(file, "utf8"))?.config?.actions?.["bayberry.settings"]?.simpleConfigUpdate,
+    ])
+    .filter(([, values]) => values);
+
+  /** What is wrong with a set of brand settings, if anything. */
+  const problems = (values) => [
+    ...SETTABLE_ROLES.filter((role) => `font_${role}` in values)
+      .filter((role) => !FONTS[values[`font_${role}`]]?.roles.includes(role))
+      .map((role) => `font_${role}: "${values[`font_${role}`]}" is not an approved ${role} font`),
+    ...("heading_case" in values && !HEADING_CASES.includes(values.heading_case)
+      ? [`heading_case: "${values.heading_case}"`]
+      : []),
+  ];
+
+  it("default to approved fonts and a heading case", () => {
+    assert.deepEqual(problems(settings), []);
+    for (const key of ["font_display", "font_body", "heading_case"]) {
+      assert.ok(key in settings, `config/install/bayberry.settings.yml has no ${key}`);
     }
   });
 
-  it("include the default brand BrandHooks falls back to", () => {
-    const fallback = brandHooks.match(/DEFAULT_BRAND = '([a-z0-9_]+)'/)?.[1];
-    assert.ok(fallback in BRANDS, `No brand named "${fallback}"`);
+  it("default to the same values BrandHooks falls back to", () => {
+    const defaults = Object.fromEntries(
+      [
+        ...(brandHooks.match(/DEFAULTS = \[([^\]]*)\]/)?.[1] ?? "").matchAll(/'(\w+)' => '(\w+)'/g),
+      ].map(([, key, value]) => [key, value]),
+    );
+    assert.deepEqual(defaults, {
+      font_display: settings.font_display,
+      font_body: settings.font_body,
+      heading_case: settings.heading_case,
+    });
+  });
+
+  it("are approved in every recipe that sets them", () => {
+    assert.deepEqual(
+      recipeSettings.flatMap(([recipe, values]) =>
+        problems(values).map((problem) => `${recipe}: ${problem}`),
+      ),
+      [],
+    );
+  });
+
+  it("use an approved script font for the Signature", () => {
+    const script = brandHooks.match(/SCRIPT_FONT = '([a-z0-9_]+)'/)?.[1];
+    assert.ok(
+      FONTS[script]?.roles.includes("script"),
+      `"${script}" is not an approved script font`,
+    );
   });
 
   it("agree with BrandHooks on the roles and heading cases", () => {
-    const list = (constant) =>
-      [
-        ...(brandHooks.match(new RegExp(`${constant} = \\[([^\\]]*)\\]`))?.[1] ?? "").matchAll(
-          /'([a-z]+)'/g,
-        ),
-      ].map(([, value]) => value);
-    assert.deepEqual(list("SETTABLE_ROLES"), SETTABLE_ROLES);
-    assert.deepEqual(list("HEADING_CASES"), HEADING_CASES);
+    const roles = [
+      ...(brandHooks.match(/ROLES = \[([^\]]*)\]/)?.[1] ?? "").matchAll(/'([a-z]+)' =>/g),
+    ].map(([, role]) => role);
+    assert.deepEqual(roles, SETTABLE_ROLES);
+    const cases = [
+      ...(brandHooks.match(/HEADING_CASES = \[([^\]]*)\]/)?.[1] ?? "").matchAll(/'([a-z]+)'/g),
+    ].map(([, value]) => value);
+    assert.deepEqual(cases, HEADING_CASES);
   });
 
   it("agree with the settings' schema on the heading cases", () => {
     const schema = parse(read("config/schema/bayberry.schema.yml"));
     const choices = schema["bayberry.settings"].mapping.heading_case.constraints.Choice.choices;
-    assert.deepEqual(choices, ["", ...HEADING_CASES]);
+    assert.deepEqual(choices, HEADING_CASES);
   });
 });
 

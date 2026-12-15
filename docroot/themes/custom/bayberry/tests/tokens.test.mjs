@@ -14,7 +14,6 @@ import {
   readRoles,
   readTypeStyles,
 } from "../scripts/tokens-to-css.mjs";
-import { readBrands } from "../scripts/brands-to-css.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const withoutComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -49,12 +48,12 @@ function primitives(css) {
 
 const system = primitives(colorsCss);
 
-const brandsDir = new URL("../src/css/brands/", import.meta.url);
-const BRANDS = readdirSync(brandsDir)
+const palettesDir = new URL("../src/css/palettes/", import.meta.url);
+const PALETTES = readdirSync(palettesDir)
   .filter((file) => file.endsWith(".css"))
   .map((file) => file.slice(0, -".css".length))
   .sort();
-const brandCss = (name) => read(`src/css/brands/${name}.css`);
+const paletteCss = (name) => read(`src/css/palettes/${name}.css`);
 
 /** The custom properties declared in the rule for one surface. */
 function surfaceBlock(surface) {
@@ -77,8 +76,8 @@ const SURFACES = [
 ];
 const ROLES = Object.keys(surfaceBlock(DEFAULT_SURFACE));
 
-/** The primitives surfaces.css uses that a brand, not colors.css, must define. */
-const BRAND_PRIMITIVES = [
+/** The primitives surfaces.css uses that a palette, not colors.css, must define. */
+const PALETTE_PRIMITIVES = [
   ...new Set(
     [...withoutComments(surfacesCss).matchAll(/var\((--bb-[\w-]+)\)/g)].map(([, name]) => name),
   ),
@@ -86,9 +85,9 @@ const BRAND_PRIMITIVES = [
   .filter((name) => !(name in system))
   .sort();
 
-/** A surface's roles resolved to hex for one brand and scheme. */
-function resolved(brand, surface, scheme) {
-  const colors = { ...system, ...primitives(brandCss(brand)) };
+/** A surface's roles resolved to hex for one palette and scheme. */
+function resolved(palette, surface, scheme) {
+  const colors = { ...system, ...primitives(paletteCss(palette)) };
   return Object.fromEntries(
     Object.entries(surfaceBlock(surface)).map(([role, value]) => {
       const match = value.match(/^light-dark\(var\((--bb-[\w-]+)\),\s*var\((--bb-[\w-]+)\)\)$/);
@@ -99,7 +98,7 @@ function resolved(brand, surface, scheme) {
       const primitive = match[scheme === "light" ? 1 : 2];
       assert.ok(
         colors[primitive],
-        `${role} on ${surface} uses ${primitive}, which neither colors.css nor the ${brand} brand defines`,
+        `${role} on ${surface} uses ${primitive}, which neither colors.css nor the ${palette} palette defines`,
       );
       return [role, colors[primitive]];
     }),
@@ -155,10 +154,10 @@ describe("surfaces", () => {
       assert.deepEqual(Object.keys(surfaceBlock(surface)).sort(), [...ROLES].sort());
     });
 
-    for (const brand of BRANDS) {
+    for (const palette of PALETTES) {
       for (const scheme of SCHEMES) {
-        it(`${surface} meets WCAG AA contrast with the ${brand} brand in ${scheme} mode`, () => {
-          const colors = resolved(brand, surface, scheme);
+        it(`${surface} meets WCAG AA contrast with the ${palette} palette in ${scheme} mode`, () => {
+          const colors = resolved(palette, surface, scheme);
           const failures = PAIRS.map(([fg, bg, min]) => [
             fg,
             bg,
@@ -186,49 +185,43 @@ describe("surfaces", () => {
   });
 });
 
-describe("brands", () => {
-  it("each have an entry in bayberry.brands.yml and a color file", () => {
-    // readBrands() also checks each brand's fonts and heading case.
-    assert.deepEqual(Object.keys(readBrands()).sort(), BRANDS);
-  });
-
-  it("include the default brand", () => {
+describe("palettes", () => {
+  it("include the default palette", () => {
     const settings = parse(read("config/install/bayberry.settings.yml"));
-    assert.ok(BRANDS.includes(settings.brand), `No brand named "${settings.brand}"`);
+    assert.ok(PALETTES.includes(settings.palette), `No palette named "${settings.palette}"`);
   });
 
-  it("include every brand a recipe chooses", () => {
+  it("include every palette a recipe chooses", () => {
     const recipesDir = new URL("../recipes/", import.meta.url);
     const chosen = readdirSync(recipesDir)
       .map((recipe) => new URL(`${recipe}/recipe.yml`, recipesDir))
       .filter((file) => existsSync(file))
       .map((file) => parse(readFileSync(file, "utf8"))?.config?.actions?.["bayberry.settings"])
-      .flatMap((actions) => (actions ? [actions.simpleConfigUpdate?.brand] : []));
+      .flatMap((actions) => (actions ? [actions.simpleConfigUpdate?.palette] : []));
     assert.deepEqual(
-      chosen.filter((name) => !BRANDS.includes(name)),
+      chosen.filter((name) => !PALETTES.includes(name)),
       [],
     );
   });
 
-  for (const brand of BRANDS) {
-    it(`${brand} has a machine name the theme setting accepts`, () => {
-      // Same pattern as bayberry.settings:brand in config/schema/bayberry.schema.yml.
-      assert.match(brand, /^[a-z][a-z0-9_]*$/);
+  for (const palette of PALETTES) {
+    it(`${palette} has a machine name the theme setting accepts`, () => {
+      // Same pattern as bayberry.settings:palette in config/schema/bayberry.schema.yml.
+      assert.match(palette, /^[a-z][a-z0-9_]*$/);
     });
 
-    it(`${brand} defines exactly the primitives surfaces.css needs`, () => {
-      assert.deepEqual(Object.keys(primitives(brandCss(brand))).sort(), BRAND_PRIMITIVES);
+    it(`${palette} defines exactly the primitives surfaces.css needs`, () => {
+      assert.deepEqual(Object.keys(primitives(paletteCss(palette))).sort(), PALETTE_PRIMITIVES);
     });
 
-    it(`${brand} colors define nothing but primitives`, () => {
-      // A brand's colors ship as their own file on its own sites, so anything
-      // else in it, such as a role or a rule for one surface, would escape the
-      // tests. Fonts and heading case are in bayberry.brands.yml.
-      const declared = [...withoutComments(brandCss(brand)).matchAll(/(--[\w-]+)\s*:/g)].map(
+    it(`${palette} defines nothing but primitives`, () => {
+      // A palette ships as its own file on its own sites, so anything else in
+      // it, such as a role or a rule for one surface, would escape the tests.
+      const declared = [...withoutComments(paletteCss(palette)).matchAll(/(--[\w-]+)\s*:/g)].map(
         ([, name]) => name,
       );
-      assert.deepEqual(declared.sort(), BRAND_PRIMITIVES);
-      assert.match(withoutComments(brandCss(brand)).trim(), /^:root\s*\{[^{}]*\}$/);
+      assert.deepEqual(declared.sort(), PALETTE_PRIMITIVES);
+      assert.match(withoutComments(paletteCss(palette)).trim(), /^:root\s*\{[^{}]*\}$/);
     });
   }
 });
@@ -365,7 +358,7 @@ describe("design tokens", () => {
     // override, and only for the whole page. A core.design_token entity whose
     // path matches no token writes a variable nothing reads, and the override
     // silently does nothing. Fonts and colors are not tokens a site overrides:
-    // the brand and the theme settings choose them.
+    // the palette and the brand settings choose them.
     const recipesDir = new URL("../recipes/", import.meta.url);
     const overrides = readdirSync(recipesDir, { recursive: true })
       .filter((file) => /(^|\/)core\.design_token\.[\w]+\.yml$/.test(file))
@@ -532,9 +525,9 @@ describe("scales", () => {
 
   it("keeps primitives out of everything but the color files", () => {
     // Components and hand-written CSS use roles and system tokens. Only
-    // colors.css, the brands' colors and surfaces.css may name a --bb-* primitive.
+    // colors.css, the palettes and surfaces.css may name a --bb-* primitive.
     const cssDir = new URL("../src/css/", import.meta.url);
-    const allowed = /^(base\/colors\.css|base\/surfaces\.css|brands\/|generated\/)/;
+    const allowed = /^(base\/colors\.css|base\/surfaces\.css|palettes\/|generated\/)/;
     const leaks = readdirSync(cssDir, { recursive: true })
       .filter((file) => file.endsWith(".css") && !allowed.test(file))
       .filter((file) => /var\(\s*--bb-/.test(readFileSync(new URL(file, cssDir), "utf8")))

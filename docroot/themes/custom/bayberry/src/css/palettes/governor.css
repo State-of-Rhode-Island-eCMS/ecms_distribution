@@ -1,11 +1,10 @@
 /*
- * Governor: the colors of the Office of the Governor's brand. Its fonts and
- * heading case are in bayberry.brands.yml.
+ * Governor: the palette of the Office of the Governor's site.
  *
  * The light values come from the transition team's mockup. The mockup has no
  * dark mode, so primary-300, ink-600, ink-800 and ink-950 were added for it.
  *
- * See README.md, "Brands", for what each primitive is for.
+ * See README.md, "Palettes", for what each primitive is for.
  */
 :root {
   --bb-primary-300: #a9c1f5;

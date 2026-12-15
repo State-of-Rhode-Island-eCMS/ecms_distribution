@@ -34,8 +34,8 @@ config:
           - bayberry
 
     # Code components and Brand Kit are left out on purpose: components come
-    # from the theme, and colors and fonts come from the site's brand and the
-    # theme settings (bayberry.brands.yml).
+    # from the theme, and colors and fonts come from the site's palette and
+    # its brand settings.
     user.role.content_author:
       grantPermissions:
         - "create canvas_page"
