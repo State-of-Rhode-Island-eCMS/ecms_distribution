@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\bayberry\Hook;
 
+use Drupal\Component\Serialization\Yaml;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
@@ -13,6 +14,13 @@ use Drupal\Core\Render\Markup;
  * Attaches site-level design token overrides to the page.
  */
 class DesignTokenHooks {
+
+  /**
+   * The tokens a site may override: their types, by path.
+   *
+   * @var array<string, string>|null
+   */
+  private static ?array $declared = NULL;
 
   public function __construct(
     protected readonly EntityTypeManagerInterface $entityTypeManager,
@@ -28,6 +36,12 @@ class DesignTokenHooks {
    * patched into 11.4) lets a site override a token through a design_token
    * config entity, but leaves attaching the resulting CSS to the theme. Without
    * the patch the entity type does not exist and this does nothing.
+   *
+   * Only an override of a token in bayberry.tokens.yml, with that token's
+   * type, for the whole page (:root) is attached. Core accepts any path and
+   * any CSS selector, and the overrides are unlayered, so without this check
+   * a site could set a variable the theme doesn't offer, such as a font the
+   * brand settings don't list, or restyle one part of a page.
    */
   #[Hook('page_attachments_alter')]
   public function pageAttachmentsAlter(array &$attachments): void {
@@ -41,7 +55,13 @@ class DesignTokenHooks {
       $entity_type->getListCacheTags(),
     );
 
-    $tokens = $this->entityTypeManager->getStorage('design_token')->loadMultiple();
+    $declared = self::declared();
+    $tokens = array_filter(
+      $this->entityTypeManager->getStorage('design_token')->loadMultiple(),
+      static fn ($token): bool => isset($declared[$token->get('path')])
+        && $declared[$token->get('path')] === $token->get('type')
+        && array_diff(array_keys($token->get('scopes') ?? []), [':root']) === [],
+    );
     if (!$tokens) {
       return;
     }
@@ -68,6 +88,41 @@ class DesignTokenHooks {
       ],
       'bayberry_design_tokens',
     ];
+  }
+
+  /**
+   * The tokens in bayberry.tokens.yml: their types, by path.
+   *
+   * @return array<string, string>
+   *   The DTCG type of each token, such as "dimension", keyed by its dotted
+   *   path, such as "spacing.section". A token without its own $type takes
+   *   its group's.
+   */
+  public static function declared(): array {
+    self::$declared ??= self::flatten(Yaml::decode(file_get_contents(dirname(__DIR__, 2) . '/bayberry.tokens.yml')) ?? []);
+    return self::$declared;
+  }
+
+  /**
+   * Flattens a DTCG group into token types by path.
+   */
+  private static function flatten(array $group, string $prefix = '', ?string $type = NULL): array {
+    $tokens = [];
+    foreach ($group as $key => $child) {
+      if (str_starts_with((string) $key, '$') || !is_array($child)) {
+        continue;
+      }
+      $path = $prefix . $key;
+      $child_type = $child['$type'] ?? $type;
+      if (array_key_exists('$value', $child)) {
+        if ($child_type !== NULL) {
+          $tokens[$path] = $child_type;
+        }
+        continue;
+      }
+      $tokens += self::flatten($child, "$path.", $child_type);
+    }
+    return $tokens;
   }
 
 }

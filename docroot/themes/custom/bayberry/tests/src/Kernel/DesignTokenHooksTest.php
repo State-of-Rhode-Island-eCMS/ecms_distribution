@@ -50,4 +50,42 @@ class DesignTokenHooksTest extends BayberryKernelTestBase {
     $this->assertStringNotContainsString('<', $css);
   }
 
+  /**
+   * Tests that only declared tokens, at :root, are attached.
+   */
+  public function testUndeclaredOverridesAreDropped(): void {
+    $declared = DesignTokenHooks::declared();
+    $this->assertSame('dimension', $declared['spacing.section']);
+    $this->assertSame('fontWeight', $declared['font-weight.extrabold']);
+    $this->assertArrayNotHasKey('font.display', $declared);
+
+    $storage = $this->container->get('entity_type.manager')->getStorage('design_token');
+    // A font is the brand's choice, not a token.
+    $storage->create([
+      'id' => 'font_display',
+      'path' => 'font.display',
+      'type' => 'fontFamily',
+      'scopes' => [':root' => ['Comic Sans MS']],
+    ])->save();
+    // A declared token, but for one part of the page.
+    $storage->create([
+      'id' => 'spacing_section',
+      'path' => 'spacing.section',
+      'type' => 'dimension',
+      'scopes' => ['#need-help' => ['value' => 2, 'unit' => 'rem']],
+    ])->save();
+    // A declared token with another type.
+    $storage->create([
+      'id' => 'prose_width',
+      'path' => 'prose-width',
+      'type' => 'fontWeight',
+      'scopes' => [':root' => 900],
+    ])->save();
+
+    $attachments = [];
+    $this->hooks(DesignTokenHooks::class)->pageAttachmentsAlter($attachments);
+    $this->assertContains('config:design_token_list', $attachments['#cache']['tags']);
+    $this->assertArrayNotHasKey('#attached', $attachments);
+  }
+
 }
