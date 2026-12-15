@@ -1,0 +1,87 @@
+# The closed scales: spacing, widths and breakpoints. Every Bayberry site
+# shares them, and no site overrides them.
+#
+# Drupal core does not read this file; only scripts/tokens-to-css.mjs does.
+# Core reads bayberry.tokens.yml, the tokens a site may override. A token
+# lives in one file or the other, never both, and the build fails on a
+# duplicate.
+#
+# The naming rule is the same in both files: a token's path is its CSS
+# variable with the dots as hyphens, and the first part of the path is the
+# Tailwind namespace. spacing.4 is --spacing-4, which gives p-4, gap-4, and so
+# on. An underscore is Tailwind's decimal point: spacing.1_5 is --spacing-1_5
+# and the class p-1.5. Core would write --spacing-1-5 for that path, which is
+# why a token with an underscore can't be in bayberry.tokens.yml.
+
+# CSS variables can't be used in media queries, so a site couldn't override a
+# breakpoint even if it tried.
+breakpoint:
+  $type: dimension
+  md:
+    $description: "768px: grids go multi-column."
+    $value: { value: 48, unit: rem }
+  lg:
+    $description: "960px: two-column layouts; the main navigation goes inline."
+    $value: { value: 60, unit: rem }
+
+# Spacing: a 4px unit, and a closed scale. Only the steps below exist: p-4
+# compiles and p-4.5 does not. A step keeps Tailwind's number (4px each), so p-4
+# is still 16px. Steps are close together up to 24px, then widen.
+#
+# These serve every spacing and sizing utility: p-, m-, gap-, w-, h-, size-,
+# inset-, basis- and so on. Hand-written CSS uses var(--spacing-4).
+#
+# Don't add a key named xs, sm, md or lg: it would replace the width of that
+# name below. bayberry.tokens.yml adds the named spaces a site may tune
+# (gutter, section, stack).
+spacing:
+  $type: dimension
+  "0":
+    $value: { value: 0, unit: px }
+  px:
+    $value: { value: 1, unit: px }
+  "0_5":
+    $value: { value: 0.125, unit: rem }
+  "1":
+    $value: { value: 0.25, unit: rem }
+  "1_5":
+    $value: { value: 0.375, unit: rem }
+  "2":
+    $value: { value: 0.5, unit: rem }
+  "3":
+    $value: { value: 0.75, unit: rem }
+  "4":
+    $value: { value: 1, unit: rem }
+  "5":
+    $value: { value: 1.25, unit: rem }
+  "6":
+    $value: { value: 1.5, unit: rem }
+  "8":
+    $value: { value: 2, unit: rem }
+  "10":
+    $value: { value: 2.5, unit: rem }
+  "12":
+    $value: { value: 3, unit: rem }
+  "16":
+    $value: { value: 4, unit: rem }
+  "20":
+    $value: { value: 5, unit: rem }
+  "24":
+    $value: { value: 6, unit: rem }
+  target:
+    $description: "The smallest size of anything a visitor taps (44px): min-h-target."
+    $value: { value: 2.75, unit: rem }
+
+# Widths, for w-, min-w- and max-w-, and for container queries (@md:). The page
+# widths are in bayberry.tokens.yml, because they grow with the font-size
+# setting.
+container:
+  $type: dimension
+  xs:
+    $value: { value: 16, unit: rem }
+  sm:
+    $value: { value: 20, unit: rem }
+  md:
+    $value: { value: 28, unit: rem }
+  lg:
+    $value: { value: 36, unit: rem }

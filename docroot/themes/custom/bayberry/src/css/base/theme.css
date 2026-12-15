@@ -1,129 +1,19 @@
 /*
- * Maps Bayberry's tokens into Tailwind utilities.
+ * The part of the Tailwind theme that isn't generated.
  *
- * Tailwind's default colors, type sizes, fonts, radii, line heights, spacing,
- * widths and breakpoints are removed, so only values from this system exist
- * as utilities. A class for a value that is off a scale produces no CSS, and
- * tests/build.test.mjs fails on it.
+ * Everything else comes from the tokens: scripts/tokens-to-css.mjs writes the
+ * theme into src/css/generated/tokens.css. It removes Tailwind's defaults, so
+ * only values from this system exist as utilities. A class for a value that is
+ * off a scale produces no CSS, and tests/build.test.mjs fails on it.
  *
  * The design is square-cornered: there are no radius tokens. rounded-full
  * still works for the round icon discs and status dots.
  */
 @theme {
-  --color-*: initial;
-  --text-*: initial;
-  --font-*: initial;
-  --font-weight-*: initial;
-  --radius-*: initial;
-  --leading-*: initial;
-  --tracking-*: initial;
-  --breakpoint-*: initial;
-  --container-*: initial;
-
-  /* CSS variables can't be used in media queries, so breakpoints live here. */
-  --breakpoint-md: 48rem; /* 768px: grids go multi-column */
-  --breakpoint-lg: 60rem; /* 960px: two-column layouts; the main navigation goes inline */
-
-  /*
-   * Spacing: a 4px unit, and a closed scale. Removing --spacing turns off
-   * Tailwind's "any number" spacing, so only the steps below exist: p-4
-   * compiles and p-4.5 does not. A step keeps Tailwind's number (4px each),
-   * so p-4 is still 16px. Steps are close together up to 24px, then widen.
-   *
-   * These serve every spacing and sizing utility: p-, m-, gap-, w-, h-,
-   * size-, inset-, basis- and so on. Hand-written CSS uses var(--spacing-4).
-   * A half step is written with an underscore here (--spacing-1_5) and a dot
-   * in the class (gap-1.5).
-   *
-   * Don't add a key named sm, md or lg: it would replace the width of that
-   * name below.
-   */
-  --spacing: initial;
-  --spacing-0: 0;
-  --spacing-px: 1px;
-  --spacing-0_5: 0.125rem; /* 2px */
-  --spacing-1: 0.25rem; /* 4px */
-  --spacing-1_5: 0.375rem; /* 6px */
-  --spacing-2: 0.5rem; /* 8px */
-  --spacing-3: 0.75rem; /* 12px */
-  --spacing-4: 1rem; /* 16px */
-  --spacing-5: 1.25rem; /* 20px */
-  --spacing-6: 1.5rem; /* 24px */
-  --spacing-8: 2rem; /* 32px */
-  --spacing-10: 2.5rem; /* 40px */
-  --spacing-12: 3rem; /* 48px */
-  --spacing-16: 4rem; /* 64px */
-  --spacing-20: 5rem; /* 80px */
-  --spacing-24: 6rem; /* 96px */
-
-  /* The smallest size of anything a visitor taps (44px): min-h-target. */
-  --spacing-target: 2.75rem;
-
-  /*
-   * Widths, for w-, min-w- and max-w-, and for container queries (@md:).
-   * The page widths are not here: page-width, page-width-narrow and
-   * prose-width in layout.css grow with the font-size setting.
-   */
-  --container-xs: 16rem; /* 256px */
-  --container-sm: 20rem; /* 320px */
-  --container-md: 28rem; /* 448px */
-  --container-lg: 36rem; /* 576px */
-
   /*
    * Letter spacing: wide for labels, caps for small capitals. Em is not a
-   * unit the token file can hold, so the two steps are set here.
+   * unit the token format can hold, so the two steps are set here.
    */
   --tracking-wide: 0.025em;
   --tracking-caps: 0.15em;
-}
-
-/*
- * "inline" makes each utility reference the variable where it is used, not at
- * :root. That is what lets a nested data-surface, or a scoped design token
- * override, change what the utility resolves to.
- *
- * It only covers Tailwind's own utilities, such as font-medium. Tailwind also
- * writes each name below once at :root, where var(--font-display) is fixed for
- * the whole page. Hand-written CSS must use the variable on the right
- * (--bayberry-font-display, --surface), never the Tailwind name on the left.
- * tests/tokens.test.mjs checks that.
- */
-@theme inline {
-  /* Semantic color roles, defined per surface in base/surfaces.css. */
-  --color-surface: var(--surface);
-  --color-on-surface: var(--on-surface);
-  --color-on-surface-muted: var(--on-surface-muted);
-  --color-heading: var(--heading);
-  --color-link: var(--link);
-  --color-link-hover: var(--link-hover);
-  --color-border: var(--border);
-  --color-border-strong: var(--border-strong);
-  --color-accent: var(--accent);
-  --color-on-accent: var(--on-accent);
-  --color-action: var(--action);
-  --color-on-action: var(--on-action);
-  --color-action-hover: var(--action-hover);
-  --color-on-action-hover: var(--on-action-hover);
-  --color-focus-ring: var(--focus-ring);
-  --color-focus-halo: var(--focus-halo);
-  --color-field: var(--field);
-  --color-on-field: var(--on-field);
-  --color-field-border: var(--field-border);
-  --color-status-open: var(--status-open);
-  --color-status-closed: var(--status-closed);
-  --color-error: var(--error);
-  --color-tag: var(--tag);
-  --color-on-tag: var(--on-tag);
-  --color-icon-disc: var(--icon-disc);
-  --color-on-icon-disc: var(--on-icon-disc);
-
-  /* Design tokens from bayberry.tokens.yml. */
-  --font-display: var(--bayberry-font-display);
-  --font-body: var(--bayberry-font-body);
-  --font-script: var(--bayberry-font-script);
-
-  --font-weight-regular: var(--bayberry-weight-regular);
-  --font-weight-medium: var(--bayberry-weight-medium);
-  --font-weight-bold: var(--bayberry-weight-bold);
-  --font-weight-heavy: var(--bayberry-weight-heavy);
 }

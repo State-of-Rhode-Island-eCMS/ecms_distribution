@@ -1,0 +1,29 @@
+/*
+ * The site name and slogan: type styles only this component uses.
+ *
+ * Tailwind source, imported by src/css/bayberry.css. It is not a component
+ * stylesheet, and Drupal does not attach it: SDC attaches only
+ * site-branding.css. The sizes are this component's own, on the size scale.
+ * Like the shared type styles, each multiplies the User Settings.
+ */
+@utility text-site-name {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-extrabold);
+  font-size: calc(1rem * var(--fs));
+  line-height: calc(var(--leading-heading) * var(--lh));
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+
+  @variant lg {
+    font-size: calc(1.5rem * var(--fs));
+  }
+}
+
+@utility text-site-slogan {
+  font-weight: var(--font-weight-bold);
+  font-size: calc(0.75rem * var(--fs));
+  line-height: calc(var(--leading-heading) * var(--lh));
+  /* Wide, not caps: at 12px the caps step makes the slogan longer than the site name. */
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
