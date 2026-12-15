@@ -179,7 +179,12 @@ describe("components", () => {
         ...readFileSync(new URL(path, cssDir), "utf8").matchAll(/\[data-slot="([\w-]+)"\]/g),
       ])
       .map(([, slot]) => slot);
-    const markup = names.map(twig).join("\n");
+    // Theme templates also set slots, for markup Drupal renders.
+    const templatesDir = new URL("../templates/", import.meta.url);
+    const templates = readdirSync(templatesDir, { recursive: true })
+      .filter((path) => path.endsWith(".twig"))
+      .map((path) => readFileSync(new URL(path, templatesDir), "utf8"));
+    const markup = [...names.map(twig), ...templates].join("\n");
     const missing = [...new Set(selected)].filter(
       (slot) =>
         !markup.includes(`data-slot="${slot}"`) && !markup.includes(`'data-slot', '${slot}'`),

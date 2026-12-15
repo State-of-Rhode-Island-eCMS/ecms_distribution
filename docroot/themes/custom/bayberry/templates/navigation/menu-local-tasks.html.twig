@@ -1,0 +1,24 @@
+{#
+/**
+ * @file
+ * Primary and secondary tabs.
+ *
+ * Variables:
+ * - primary: the primary tabs.
+ * - secondary: the secondary tabs.
+ *
+ * The tabs are styled in src/css/base/elements.css.
+ */
+#}
+{% if primary %}
+  <nav aria-labelledby="primary-tabs-title" data-slot="tabs">
+    <h2 id="primary-tabs-title" class="visually-hidden">{{ 'Primary tabs'|t }}</h2>
+    <ul class="border-border flex flex-wrap gap-x-6 border-b-2">{{ primary }}</ul>
+  </nav>
+{% endif %}
+{% if secondary %}
+  <nav aria-labelledby="secondary-tabs-title" data-slot="tabs" data-level="secondary">
+    <h2 id="secondary-tabs-title" class="visually-hidden">{{ 'Secondary tabs'|t }}</h2>
+    <ul class="flex flex-wrap gap-x-5">{{ secondary }}</ul>
+  </nav>
+{% endif %}
