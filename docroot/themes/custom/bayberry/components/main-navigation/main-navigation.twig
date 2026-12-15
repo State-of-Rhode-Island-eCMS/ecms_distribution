@@ -19,9 +19,9 @@
  * (templates/block/block--system-menu-block.html.twig), not from here.
  */
 #}
-{% set link_classes = 'max-xl:text-h2 text-link hover:text-link-hover border-border block border-b py-4 hover:underline xl:border-0 xl:py-2 xl:text-small xl:font-medium' %}
+{% set link_classes = 'max-lg:text-h2 text-link hover:text-link-hover border-border block border-b py-4 hover:underline lg:border-0 lg:py-2 lg:text-small lg:font-medium' %}
 {% if items|default([]) is not empty %}
-  <ul{{ attributes.addClass('xl:flex', 'xl:items-center', 'xl:gap-5.5').setAttribute('data-slot', 'main-navigation') }}>
+  <ul{{ attributes.addClass('lg:flex', 'lg:items-center', 'lg:gap-5').setAttribute('data-slot', 'main-navigation') }}>
     {% for item in items %}
       <li data-slot="item">
         {%- set link_attributes = { class: link_classes|split(' '), 'data-slot': 'link' } -%}

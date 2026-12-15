@@ -16,7 +16,7 @@
  */
 #}
 {% set tag = heading_level|default('h3') in ['h2', 'h3', 'h4'] ? heading_level|default('h3') : 'h3' %}
-<article{{ attributes.addClass('grid', 'gap-1.5', 'md:grid-cols-[10rem_1fr]', 'md:gap-7').setAttribute('data-slot', 'news-teaser') }}>
+<article{{ attributes.addClass('grid', 'gap-1.5', 'md:grid-cols-[10rem_1fr]', 'md:gap-8').setAttribute('data-slot', 'news-teaser') }}>
   {% if date|default('') %}
     <p class="text-h3 text-heading uppercase" data-slot="date">
       {# format_date translates the month name. Twig's own date filter is always English. #}
@@ -25,7 +25,7 @@
   {% endif %}
   <div data-slot="body">
     {% if type|default('') %}
-      <p class="text-overline bg-tag text-on-tag mb-2 inline-block px-2 py-0.5" data-slot="type">{{ type }}</p>
+      <p class="text-eyebrow bg-tag text-on-tag mb-2 inline-block px-2 py-0.5" data-slot="type">{{ type }}</p>
     {% endif %}
     <{{ tag }} class="text-title text-on-surface mb-1.5" data-slot="title">
       <a href="{{ url }}" class="text-on-surface hover:text-on-surface no-underline hover:underline">{{ title }}</a>

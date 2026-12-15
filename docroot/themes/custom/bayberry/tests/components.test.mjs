@@ -9,6 +9,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { parse } from "yaml";
 import { ICONS, lucideDir } from "../scripts/icons.mjs";
+import { classLists } from "./twig.mjs";
 
 const componentsDir = new URL("../components/", import.meta.url);
 const names = readdirSync(componentsDir, { withFileTypes: true })
@@ -50,6 +51,11 @@ const COLOR_UTILITY =
 /** Utilities that set type. Every type size must scale with the User Settings. */
 const TYPE_UTILITY = /^-?(text|font|leading)-\[/;
 
+/** Utilities whose bracket value is a grid template, where a length is layout. */
+const GRID_TEMPLATE = /^-?(grid-cols|grid-rows|auto-cols|auto-rows)-\[/;
+/** A length: 3px, 40ch, 1.5rem, 2em, 10vw. */
+const LENGTH = /(?:^|[^\w.])\d*\.?\d+(?:px|r?em|ch|ex|[dsl]?v[wh]|cm|mm|pt)\b/;
+
 /** An arbitrary property, such as [mask-type:luminance]. */
 const ARBITRARY_PROPERTY = /^\[([\w-]+):(.+)\]$/;
 
@@ -65,11 +71,12 @@ const isColor = (value) =>
 /**
  * What is wrong with one class, or null.
  *
- * Brackets are allowed for layout values and for variants, which is how
+ * Brackets are allowed for grid templates and for variants, which is how
  * Tailwind styles state: data-[state=open]:, has-[[aria-expanded=true]]:,
  * group-data-[…]/name:. They are not allowed where they would step outside
  * the design system: a color that isn't a role, a type size that ignores the
- * User Settings, or a breakpoint that isn't in theme.css.
+ * User Settings, a breakpoint that isn't in theme.css, or a length that isn't
+ * a step of a scale.
  */
 function bracketProblem(name) {
   const parts = splitClass(name);
@@ -79,10 +86,15 @@ function bracketProblem(name) {
   if (TYPE_UTILITY.test(utility)) return `arbitrary type ${name}`;
   const color = utility.match(COLOR_UTILITY);
   if (color && isColor(color.groups.value)) return `arbitrary color ${name}`;
+  const bracket = utility.match(/^-?[\w-]+-\[(.+)\]$/);
+  if (bracket && !GRID_TEMPLATE.test(utility) && LENGTH.test(bracket[1])) {
+    return `arbitrary length ${name}`;
+  }
   const property = utility.match(ARBITRARY_PROPERTY);
   if (property) {
     const [, key, value] = property;
     if (/^(font|line-height)/.test(key)) return `arbitrary type ${name}`;
+    if (LENGTH.test(value)) return `arbitrary length ${name}`;
     if (
       (key.startsWith("--") ||
         /color|background|border|outline|fill|stroke|shadow|decoration|rule/.test(key)) &&
@@ -101,25 +113,6 @@ const classProblems = (source) =>
 /** A display utility behind a variant, such as md:block or group-open:table-cell. */
 const SHOWN_BY_VARIANT =
   /:(block|inline|inline-block|flex|inline-flex|grid|inline-grid|contents|flow-root|list-item|table(-[\w-]+)?)$/;
-
-/** The strings in Twig code, in either quote style. */
-const quoted = (code) => [...code.matchAll(/(['"])(.*?)\1/g)].map(([, , text]) => text);
-
-/**
- * Sets of classes that land on one element: a class attribute, a Twig string
- * (one value of a class map), or all the arguments of one addClass(). This
- * reads the template as text, so it does not follow classes added to the same
- * element in separate steps.
- */
-function classLists(source) {
-  // Only {{ }} and {% %}. An apostrophe in the page's text is not a quote.
-  const code = [...source.matchAll(/\{[{%][\s\S]*?[%}]\}/g)].map(([tag]) => tag).join("\n");
-  return [
-    ...[...source.matchAll(/class="([^"]*)"/g)].map(([, classes]) => classes),
-    ...quoted(code),
-    ...[...code.matchAll(/addClass\(([^)]*)/g)].map(([, args]) => quoted(args).join(" ")),
-  ].map((classes) => classes.split(/\s+/));
-}
 
 const iconsDir = new URL("../assets/icons/", import.meta.url);
 const iconFiles = readdirSync(iconsDir)
@@ -237,24 +230,23 @@ describe("social media marks", () => {
 });
 
 describe("the bracket rule", () => {
-  it("allows state variants and layout values", () => {
+  it("allows state variants and grid templates", () => {
     const allowed = [
       "lg:grid-cols-[1fr_1.2fr]",
+      "md:grid-cols-[10rem_1fr]",
       "group-data-[state=open]/hours:bg-status-open",
       "has-[[aria-expanded=true]]:overflow-hidden",
-      "max-xl:group-has-[[aria-expanded=true]]/header:fixed",
+      "max-lg:group-has-[[aria-expanded=true]]/header:fixed",
       "aria-[current=page]:underline",
       "[&>p]:mt-4",
       "@min-[30rem]:flex",
-      "max-w-[40ch]",
-      "border-[3px]",
       "bg-[url(/images/band.jpg)]",
       "[mask-type:luminance]",
     ];
     assert.deepEqual(allowed.map(bracketProblem).filter(Boolean), []);
   });
 
-  it("refuses colors that aren't roles, type that ignores the settings, and breakpoints", () => {
+  it("refuses colors that aren't roles, type that ignores the settings, breakpoints and lengths", () => {
     const refused = [
       "bg-[#fff]",
       "hover:bg-[var(--surface)]",
@@ -271,6 +263,11 @@ describe("the bracket rule", () => {
       "[font-size:2rem]",
       "min-[800px]:flex",
       "max-[40rem]:hidden",
+      "max-w-[40ch]",
+      "border-[3px]",
+      "mt-[1.375rem]",
+      "lg:w-[calc(100%-2rem)]",
+      "[margin:3px]",
     ];
     assert.deepEqual(
       refused.filter((name) => !bracketProblem(name)),

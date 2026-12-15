@@ -14,7 +14,7 @@
  * Always the primary surface, so it sets data-surface itself.
  */
 #}
-<header{{ attributes.addClass('pt-10', 'pb-9').setAttribute('data-surface', 'primary').setAttribute('data-slot', 'page-title') }}>
+<header{{ attributes.addClass('pt-10', 'pb-10').setAttribute('data-surface', 'primary').setAttribute('data-slot', 'page-title') }}>
   <div class="page-width" data-slot="container">
     {% if eyebrow|default('') %}
       <p class="text-eyebrow mb-2" data-slot="eyebrow">
@@ -27,7 +27,7 @@
       </p>
     {% endif %}
     <h1 class="text-h1 text-heading" data-slot="heading">{{ heading }}</h1>
-    <span class="bg-accent mt-4.5 block h-1.5 w-18" data-slot="rule"></span>
+    <span class="bg-accent mt-4 block h-1.5 w-20" data-slot="rule"></span>
     {% if lead|default('') %}
       <p class="text-lead prose-width mt-4" data-slot="lead">{{ lead }}</p>
     {% endif %}

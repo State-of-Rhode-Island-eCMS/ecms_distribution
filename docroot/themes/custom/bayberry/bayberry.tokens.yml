@@ -36,13 +36,13 @@ bayberry:
   width:
     $type: dimension
     page:
-      $description: "Maximum width of page content (1160px)."
-      $value: { value: 72.5, unit: rem }
+      $description: "Maximum width of page content (1152px)."
+      $value: { value: 72, unit: rem }
     narrow:
-      $description: "Maximum width of a narrow column, such as a form (820px)."
-      $value: { value: 51.25, unit: rem }
+      $description: "Maximum width of a narrow column, such as a form (832px)."
+      $value: { value: 52, unit: rem }
     prose:
-      $description: "Maximum width of running text."
+      $description: "Maximum width of running text (704px)."
       $value: { value: 44, unit: rem }
     gutter:
       $description: "Space between page content and the viewport edge."
@@ -59,56 +59,60 @@ bayberry:
       $description: "Space between the items stacked in a Dynamic Section cell (20px)."
       $value: { value: 1.25, unit: rem }
 
-  # Type sizes. Fluid styles have a minimum and a maximum; the stylesheet scales
-  # between them with the viewport.
+  # Type sizes. Every size is a step of the size scale, in pixels:
+  # 12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 56, 64. Nothing is smaller than
+  # 12px. tests/tokens.test.mjs checks both.
+  #
+  # Fluid styles have a minimum and a maximum; the stylesheet scales between
+  # them from a 20rem to a 60rem viewport (see typography.css).
   text:
     $type: dimension
     h1-min:
-      $value: { value: 2.4, unit: rem }
+      $value: { value: 2.5, unit: rem }
     h1-max:
-      $value: { value: 4.25, unit: rem }
+      $value: { value: 4, unit: rem }
     h2-min:
-      $value: { value: 1.7, unit: rem }
+      $value: { value: 1.75, unit: rem }
     h2-max:
-      $value: { value: 2.4, unit: rem }
+      $value: { value: 2.5, unit: rem }
     h3:
-      $value: { value: 1.35, unit: rem }
+      $value: { value: 1.5, unit: rem }
     title:
-      $value: { value: 1.2, unit: rem }
+      $value: { value: 1.25, unit: rem }
     title-sm:
-      $value: { value: 1.08, unit: rem }
+      $value: { value: 1.125, unit: rem }
     lead:
       $value: { value: 1.125, unit: rem }
     body:
       $value: { value: 1, unit: rem }
     small:
-      $value: { value: 0.9, unit: rem }
+      $value: { value: 0.875, unit: rem }
     label:
-      $value: { value: 0.85, unit: rem }
+      $value: { value: 0.875, unit: rem }
     eyebrow:
-      $value: { value: 0.8, unit: rem }
-    overline:
-      $value: { value: 0.7, unit: rem }
+      $value: { value: 0.75, unit: rem }
     site-name-min:
-      $description: "The site name in the page header, below the xl breakpoint."
-      $value: { value: 0.98, unit: rem }
+      $description: "The site name in the page header, below the lg breakpoint."
+      $value: { value: 1, unit: rem }
     site-name-max:
-      $description: "The site name in the page header, from the xl breakpoint."
-      $value: { value: 1.4, unit: rem }
+      $description: "The site name in the page header, from the lg breakpoint."
+      $value: { value: 1.5, unit: rem }
     site-slogan:
       $description: "The slogan under the site name."
-      $value: { value: 0.62, unit: rem }
+      $value: { value: 0.75, unit: rem }
     signature:
       $description: "A handwritten signature, such as the Governor's under the About letter."
-      $value: { value: 3.2, unit: rem }
+      $value: { value: 3, unit: rem }
 
+  # Line heights: 1.1 for display headings, 1.25 for titles and labels, 1.625
+  # for running text.
   leading:
     $type: number
     heading:
-      $value: 1.08
+      $value: 1.1
     title:
-      $value: 1.3
+      $value: 1.25
     body:
-      $value: 1.6
+      $value: 1.625
     label:
-      $value: 1.2
+      $value: 1.25
