@@ -418,7 +418,7 @@ scopes:
   ":root": 900
 ```
 
-An override applies to the whole page: its scope is `:root`. To change one band, use a component option, such as the Dynamic Section's Spacing. `npm test` fails if a `core.design_token` file in a recipe names a path that isn't in `bayberry.tokens.yml`, because that override would do nothing, or a scope other than `:root`.
+An override applies to the whole page: its scope is `:root`. To change one band, use a component option, such as the Dynamic Section's Spacing. Core accepts any path and any CSS selector, so `DesignTokenHooks` attaches only overrides of a token in `bayberry.tokens.yml`, with that token's type, at `:root`, and drops the rest. That keeps a site from setting a font the brand settings don't list. `npm test` fails if a `core.design_token` file in a recipe breaks the same rule, so a recipe can't ship an override that would be dropped.
 
 The patch is `patches/drupal-core-3531854-design-tokens-api-mr17039.patch`. It is the 11.x merge request trimmed for 11.4: tests are left out, and so is the update hook `system_update_11501()`. A site installed after the patch gets the `design_token` entity type automatically. On a site that already existed, `drush updatedb` installs it through `system_post_update_install_design_token_entity_type()`, which the patch adds. The ACSF deploy hook runs `drush updatedb` on every site.
 
