@@ -27,11 +27,11 @@ class DesignTokenHooksTest extends BayberryKernelTestBase {
     $this->assertArrayNotHasKey('#attached', $attachments);
 
     $this->container->get('entity_type.manager')->getStorage('design_token')->create([
-      'id' => 'bayberry_need_help_h2_max',
-      'path' => 'text.h2-max',
+      'id' => 'page_width',
+      'path' => 'page-width',
       'type' => 'dimension',
       'scopes' => [
-        '#need-help' => ['value' => 1.5, 'unit' => 'rem'],
+        ':root' => ['value' => 80, 'unit' => 'rem'],
       ],
     ])->save();
 
@@ -43,10 +43,10 @@ class DesignTokenHooksTest extends BayberryKernelTestBase {
     $this->assertSame('style', $style['#tag']);
     $this->assertSame(['id' => 'bayberry-design-tokens'], $style['#attributes']);
     $css = (string) $style['#value'];
-    $this->assertStringContainsString('#need-help', $css);
-    // The variable the text-h2 utility reads.
-    $this->assertStringContainsString('--text-h2-max', $css);
-    $this->assertStringContainsString('1.5rem', $css);
+    $this->assertStringContainsString(':root', $css);
+    // The variable the page-width utility reads.
+    $this->assertStringContainsString('--page-width', $css);
+    $this->assertStringContainsString('80rem', $css);
     $this->assertStringNotContainsString('<', $css);
   }
 

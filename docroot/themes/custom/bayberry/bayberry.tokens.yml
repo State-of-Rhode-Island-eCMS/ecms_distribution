@@ -5,13 +5,13 @@
 #
 # One name: a token's path is its CSS variable with the dots as hyphens, which
 # is the rule core uses. The first part of the path is the Tailwind namespace,
-# so font.display is --font-display, the variable the font-display class
+# so font-weight.bold is --font-weight-bold, the variable the font-bold class
 # reads, and a site's override reaches that class with nothing in between.
 # Keys are lowercase letters, digits and hyphens. No underscores: core writes
 # them as hyphens, so the variable would no longer match Tailwind's.
 #
 # Where a token's utility comes from:
-#   font, font-weight, spacing   Tailwind, from the generated @theme
+#   font-weight, spacing         Tailwind, from the generated @theme
 #   text, leading                the type styles in tokens/type-styles.yml.
 #                                Tailwind's own text- and leading- utilities
 #                                are removed, because they would ignore the
@@ -19,21 +19,13 @@
 #   page-width, prose-width      the utilities of the same name in
 #                                src/css/base/layout.css
 #
-# The API has no color type yet. Colors live in the palettes (src/css/palettes/)
-# and src/css/base/surfaces.css until it does.
+# Fonts and colors are not here. A site's brand and its theme settings choose
+# them (bayberry.brands.yml, bayberry.fonts.yml), so a site can only use an
+# approved font. The API has no color type yet in any case.
 #
 # scripts/tokens-to-css.mjs writes these values into the built stylesheet, so
 # the theme renders the same with or without the core patch. With the patch, a
 # site can override any of them through a core.design_token config entity.
-
-font:
-  $type: fontFamily
-  display:
-    $value: ["Barlow Semi Condensed", "Arial Narrow", sans-serif]
-  body:
-    $value: [Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif]
-  script:
-    $value: [Allura, "Brush Script MT", cursive]
 
 # Tailwind's names for the weights, so font-extrabold is 800 here as it is
 # anywhere else Tailwind is used.
@@ -64,9 +56,8 @@ prose-width:
   $value: { value: 44, unit: rem }
 
 # Named spaces, on the spacing scale. They are Tailwind spacing steps, so they
-# give px-gutter, py-section and gap-stack. A site can tighten a single band by
-# overriding section and stack for that band only, as the Governor's "Need
-# help?" band does.
+# give px-gutter, py-section and gap-stack. To tighten one band, an editor
+# sets the Dynamic Section's Spacing to Compact; see src/css/base/layout.css.
 spacing:
   $type: dimension
   gutter:

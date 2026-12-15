@@ -1,22 +1,23 @@
 /*
  * Bayberry theme stylesheet entry.
  *
- * brand/      is specific to one site's identity (today: the Governor's site).
  * base/       is the shared system every Bayberry site uses.
  * generated/  is written by `npm run generate` from the tokens (bayberry.tokens.yml
- *             and tokens/) and base/surfaces.css. It is not committed.
+ *             and tokens/), the approved fonts (bayberry.fonts.yml) and
+ *             base/surfaces.css. It is not committed.
  *
  * A type style only one component uses lives in that component's folder, as
  * <name>.tailwind.css, and is imported at the end.
  *
- * Palettes (src/css/palettes/) are not imported here. Each site loads only its
- * own, as a separate file the theme adds to its global library. See
- * PaletteHooks::libraryInfoAlter().
+ * A site's brand colors (src/css/brands/) and its font and heading case
+ * choices (dist/settings/) are not imported here. Each site loads only its
+ * own, as separate files the theme adds to its global library. See
+ * BrandHooks::libraryInfoAlter().
  */
 @import "tailwindcss" source(none);
 
 @import "./generated/tokens.css";
-@import "./brand/fonts.css";
+@import "./generated/fonts.css";
 @import "./base/colors.css";
 @import "./generated/surfaces.css";
 @import "./base/theme.css";

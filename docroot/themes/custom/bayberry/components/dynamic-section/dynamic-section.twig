@@ -10,14 +10,16 @@
  * - two_column_split: 50-50 | 45-55 | 60-40. Applies when column_count is 2.
  * - width: default | narrow.
  * - cell_align: top | center | stretch.
+ * - density: default | compact. Compact sets data-density, which
+ *   src/css/base/layout.css reads.
  * - accent_rule: adds the accent rule along the top edge.
  * - anchor_id: an id for in-page links.
  *
  * Slots: header, cell_1, cell_2, cell_3.
  *
  * The band's padding (py-section) and the space between items in a cell
- * (gap-stack) come from the spacing.section and spacing.stack tokens, so a
- * site can tighten one band with a design token override scoped to it.
+ * (gap-stack) come from the spacing.section and spacing.stack tokens. A
+ * compact band redefines both, and the H2 size, for itself and what it holds.
  *
  * Each map below pairs a prop value with whole class names. Tailwind finds
  * classes by scanning this file as text, so never build one from parts.
@@ -51,6 +53,9 @@
 {% endif %}
 {% if surface|default('inherit') in ['default', 'primary', 'primary-light', 'inverse'] %}
   {% set section_attributes = section_attributes.setAttribute('data-surface', surface) %}
+{% endif %}
+{% if density|default('default') == 'compact' %}
+  {% set section_attributes = section_attributes.setAttribute('data-density', 'compact') %}
 {% endif %}
 {% if anchor_id|default('') %}
   {% set section_attributes = section_attributes.setAttribute('id', anchor_id|clean_id) %}

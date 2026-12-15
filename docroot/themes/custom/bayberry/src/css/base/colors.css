@@ -2,11 +2,11 @@
  * System colors: the primitives that are the same on every Bayberry site.
  *
  * Status colors mean the same thing everywhere (open, closed, an error), so a
- * palette can't change them. Each has a strong step for light surfaces and a
+ * brand can't change them. Each has a strong step for light surfaces and a
  * light step for dark ones. surfaces.css picks between them.
  *
  * Only surfaces.css may use these. tests/tokens.test.mjs checks that no
- * palette redefines them.
+ * brand redefines them.
  */
 @layer theme {
   :root {

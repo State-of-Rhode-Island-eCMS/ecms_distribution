@@ -8,7 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "generate": "node scripts/tokens-to-css.mjs && node scripts/surfaces-to-css.mjs",
+    "generate": "node scripts/tokens-to-css.mjs && node scripts/surfaces-to-css.mjs && node scripts/brands-to-css.mjs",
     "icons": "node scripts/icons.mjs",
     "prebuild": "npm run generate",
     "build": "tailwindcss -i src/css/bayberry.css -o dist/bayberry.css --minify",
