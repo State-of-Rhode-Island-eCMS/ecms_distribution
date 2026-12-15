@@ -17,7 +17,7 @@
 {% set tag = heading_level|default('h3') in ['h2', 'h3', 'h4'] ? heading_level|default('h3') : 'h3' %}
 {% set is_link = link_url|default('') is not empty %}
 {% set card_attributes = attributes
-  .addClass('border-border', 'border-t-accent', 'flex', 'grow', 'flex-col', 'items-start', 'border-2', 'border-t-4', 'p-5.5', 'no-underline')
+  .addClass('border-border', 'border-t-accent', 'flex', 'grow', 'flex-col', 'items-start', 'border-2', 'border-t-4', 'p-6', 'no-underline')
   .setAttribute('data-surface', 'default')
   .setAttribute('data-slot', 'icon-card') %}
 {% if is_link %}
@@ -26,7 +26,7 @@
 
 <{{ is_link ? 'a' : 'div' }}{{ card_attributes }}>
   {{ include('bayberry:icon', { name: icon|split(':')|last, size: 'md' }, with_context = false) }}
-  <{{ tag }} class="text-h3 text-heading mt-3.5" data-slot="title">{{ title }}</{{ tag }}>
+  <{{ tag }} class="text-h3 text-heading mt-4" data-slot="title">{{ title }}</{{ tag }}>
   {% if description|default('') %}
     <p class="text-body text-on-surface mt-2" data-slot="description">{{ description }}</p>
   {% endif %}

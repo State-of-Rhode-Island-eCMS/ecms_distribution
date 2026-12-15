@@ -30,13 +30,20 @@
   }
 }
 
-/* Display headings: Barlow Semi Condensed, heavy. h1 and h2 are uppercase. */
+/*
+ * Display headings: Barlow Semi Condensed, heavy. h1 and h2 are uppercase.
+ *
+ * h1 and h2 are fluid: they grow from their minimum at a 20rem viewport to
+ * their maximum at 60rem. The middle value of each clamp() is that line,
+ * (max - min) / 40rem as the vw part. Its rem part lets the browser's own
+ * text-size setting change the size, which a bare vw value would ignore.
+ */
 @utility text-h1 {
   font-family: var(--bayberry-font-display);
   font-weight: var(--bayberry-weight-heavy);
   font-size: clamp(
     calc(var(--bayberry-text-h1-min) * var(--fs)),
-    calc(7vw * var(--fs)),
+    calc((1.75rem + 3.75vw) * var(--fs)),
     calc(var(--bayberry-text-h1-max) * var(--fs))
   );
   line-height: calc(var(--bayberry-leading-heading) * var(--lh));
@@ -49,7 +56,7 @@
   font-weight: var(--bayberry-weight-heavy);
   font-size: clamp(
     calc(var(--bayberry-text-h2-min) * var(--fs)),
-    calc(4vw * var(--fs)),
+    calc((1.375rem + 1.875vw) * var(--fs)),
     calc(var(--bayberry-text-h2-max) * var(--fs))
   );
   line-height: calc(var(--bayberry-leading-heading) * var(--lh));
@@ -101,7 +108,7 @@
   font-weight: var(--bayberry-weight-heavy);
   font-size: calc(var(--bayberry-text-eyebrow) * var(--fs));
   line-height: calc(var(--bayberry-leading-label) * var(--lh));
-  letter-spacing: 0.16em;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 
@@ -109,15 +116,7 @@
   font-weight: var(--bayberry-weight-heavy);
   font-size: calc(var(--bayberry-text-label) * var(--fs));
   line-height: calc(var(--bayberry-leading-label) * var(--lh));
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-@utility text-overline {
-  font-weight: var(--bayberry-weight-heavy);
-  font-size: calc(var(--bayberry-text-overline) * var(--fs));
-  line-height: calc(var(--bayberry-leading-label) * var(--lh));
-  letter-spacing: 0.14em;
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
 }
 
@@ -127,10 +126,10 @@
   font-weight: var(--bayberry-weight-heavy);
   font-size: calc(var(--bayberry-text-site-name-min) * var(--fs));
   line-height: calc(var(--bayberry-leading-heading) * var(--lh));
-  letter-spacing: 0.02em;
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
 
-  @variant xl {
+  @variant lg {
     font-size: calc(var(--bayberry-text-site-name-max) * var(--fs));
   }
 }
@@ -139,7 +138,8 @@
   font-weight: var(--bayberry-weight-bold);
   font-size: calc(var(--bayberry-text-site-slogan) * var(--fs));
   line-height: calc(var(--bayberry-leading-heading) * var(--lh));
-  letter-spacing: 0.16em;
+  /* Wide, not caps: at 12px the caps step makes the slogan longer than the site name. */
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
 }
 

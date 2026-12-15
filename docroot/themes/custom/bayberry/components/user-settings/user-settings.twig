@@ -32,13 +32,13 @@
   { name: 'wordSpaceModifier', label: 'Word spacing'|t, min: 0, max: 2, start: 0, low: 'Original'|t, high: 'More'|t },
 ] %}
 <div{{ attributes.addClass('relative', 'flex-none').setAttribute('data-slot', 'user-settings') }}>
-  <button type="button" class="text-small text-link hover:text-link-hover flex min-h-11 cursor-pointer items-center gap-1.5 underline underline-offset-2" aria-expanded="false" aria-controls="{{ panel_id }}" data-slot="toggle">
+  <button type="button" class="text-small text-link hover:text-link-hover flex min-h-target cursor-pointer items-center gap-1.5 underline underline-offset-2" aria-expanded="false" aria-controls="{{ panel_id }}" data-slot="toggle">
     <span class="text-accent flex-none *:size-5" aria-hidden="true" data-slot="icon">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></g></svg>
     </span>
     <span class="max-md:sr-only" data-slot="label">{{ 'Settings'|t }}</span>
   </button>
-  <div id="{{ panel_id }}" class="border-border absolute end-0 top-full z-10 mt-1 w-80 border p-5 shadow-lg" data-surface="default" data-slot="panel">
+  <div id="{{ panel_id }}" class="border-border absolute end-0 top-full z-10 mt-1 w-sm border p-5 shadow-lg" data-surface="default" data-slot="panel">
     <div class="grid gap-5">
       <fieldset class="grid gap-2" data-slot="color-scheme">
         <legend class="text-label mb-2">{{ 'Color scheme'|t }}</legend>
