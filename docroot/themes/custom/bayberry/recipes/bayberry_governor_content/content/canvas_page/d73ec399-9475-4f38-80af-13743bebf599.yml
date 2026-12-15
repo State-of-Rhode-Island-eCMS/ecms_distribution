@@ -36,11 +36,13 @@ default:
       parent_uuid: f2282477-969f-4b62-a6f3-81ecbc265228
       slot: cell_1
       uuid: b2cce0ae-1081-4841-800f-13b1efb09255
-      component_id: sdc.bayberry.form-container
-      inputs: {  }
+      component_id: sdc.bayberry.card
+      inputs:
+        surface: default
+        border: border
     -
       parent_uuid: b2cce0ae-1081-4841-800f-13b1efb09255
-      slot: form
+      slot: content
       uuid: 7f918f16-81b8-4269-8321-181b2ab93943
       component_id: sdc.bayberry.heading
       inputs:
@@ -50,7 +52,7 @@ default:
         visually_hidden: false
     -
       parent_uuid: b2cce0ae-1081-4841-800f-13b1efb09255
-      slot: form
+      slot: content
       uuid: d5935f05-5740-47d0-a3c6-3325e4500df4
       component_id: block.ecms_fillout_form
       inputs:
