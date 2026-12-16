@@ -12,6 +12,7 @@ import {
   checkVariableNames,
   cssVariableName,
   fluidLine,
+  inRem,
   loadTokens,
   readFluidLines,
   readRoles,
@@ -396,14 +397,30 @@ describe("design tokens", () => {
       assert.deepEqual(wrong, []);
     });
 
+    // Core's Dimension::defaultConfiguration() supplies px on config import.
+    function headingSize(fallback, override) {
+      if (override === undefined) return inRem(fallback);
+      const { value, unit = "px" } = override;
+      assert.ok(Number.isFinite(value), "A heading size needs a number");
+      assert.ok(["px", "rem"].includes(unit), `Unsupported heading unit: ${unit}`);
+      return inRem(`${value}${unit}`);
+    }
+
+    it("read an omitted heading unit as px, matching Drupal's config import", () => {
+      assert.equal(headingSize("4rem", { value: 48 }), 3);
+      assert.equal(headingSize("4rem", { value: 3 }), 3 / 16);
+      assert.equal(headingSize("4rem", { value: 3, unit: "rem" }), 3);
+      assert.equal(headingSize("64px"), 4);
+      assert.throws(() => headingSize("4rem", { value: 3, unit: "em" }), /Unsupported/);
+    });
+
     it("keep each fluid heading's sizes in order, and within what zoom can make up for", () => {
       for (const recipe of readdirSync(recipesDir)) {
         const size = (path) => {
           const own = overrides.find(
             ([file, config]) => file.startsWith(`${recipe}/`) && config.path === path,
           );
-          const { value, unit } = own?.[1].scopes[":root"] ?? {};
-          return own ? value / (unit === "px" ? 16 : 1) : parseFloat(byPath.get(path).value);
+          return headingSize(byPath.get(path).value, own?.[1].scopes?.[":root"]);
         };
         for (const style of ["h1", "h2"]) {
           const [min, max] = [size(`text.${style}-min`), size(`text.${style}-max`)];
@@ -418,10 +435,9 @@ describe("design tokens", () => {
     it("apply to the whole page, at :root", () => {
       // To change one band, use a component option, such as the Dynamic
       // Section's Spacing.
-      const wrong = overrides
-        .filter(([, config]) => Object.keys(config.scopes ?? {}).some((scope) => scope !== ":root"))
-        .map(([file, config]) => `${file}: ${Object.keys(config.scopes).join(", ")}`);
-      assert.deepEqual(wrong, []);
+      for (const [file, config] of overrides) {
+        assert.deepEqual(Object.keys(config.scopes ?? {}), [":root"], file);
+      }
     });
   });
 });

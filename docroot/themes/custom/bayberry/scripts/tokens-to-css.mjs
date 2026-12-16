@@ -216,7 +216,7 @@ export function readRoles() {
 const round = (number) => Number(number.toFixed(4));
 
 /** A size in rem. A px size counts 16 to the rem, the browser default. */
-const inRem = (size) => parseFloat(size) / (size.endsWith("px") ? 16 : 1);
+export const inRem = (size) => parseFloat(size) / (size.endsWith("px") ? 16 : 1);
 
 /**
  * The line a fluid size follows: its min at a 20rem viewport, its max at 60rem.
