@@ -66,8 +66,12 @@ const insideEach = (code, pattern) =>
 /** The arguments of every addClass(), including any nested call. */
 export const addClassArguments = (code) => insideEach(code, /addClass\(/g);
 
-/** A class attribute. A {{ }} in it may hold double quotes of its own. */
-const CLASS_ATTRIBUTE = /class="((?:\{\{(?:(?!\}\})[\s\S])*\}\}|\{(?!\{)|[^"{])*)"/g;
+/** Either quote can delimit a class attribute. Skip quotes inside {{ }}. */
+const CLASS_ATTRIBUTE =
+  /(?<![\w:-])class\s*=\s*(["'])((?:\{\{(?:(?!\}\})[\s\S])*\}\}|\{(?!\{)|(?!\1)[^{])*)\1/gi;
+
+export const classAttributes = (source) =>
+  [...source.matchAll(CLASS_ATTRIBUTE)].map(([, , classes]) => classes);
 
 /** A template without its class attributes. */
 export const withoutClassAttributes = (source) => source.replace(CLASS_ATTRIBUTE, "");
@@ -82,7 +86,7 @@ export const withoutClassAttributes = (source) => source.replace(CLASS_ATTRIBUTE
 export function classLists(source) {
   const code = twigCode(source);
   return [
-    ...[...source.matchAll(CLASS_ATTRIBUTE)].map(([, classes]) => classes),
+    ...classAttributes(source),
     ...quoted(code),
     ...[...addClassArguments(code), ...insideEach(code, /class(?:es)?['"]?\s*[:=]\s*\[/g)].map(
       (list) => quoted(list).join(" "),
@@ -153,7 +157,7 @@ function possibleValues(expression) {
  * attribute may add classes that matter to it.
  */
 export function classAttributeSets(source, matters) {
-  return [...source.matchAll(CLASS_ATTRIBUTE)].flatMap(([, attribute]) => {
+  return classAttributes(source).flatMap((attribute) => {
     // The fixed text is at the even places, and the code of each {{ }} at the odd ones.
     const parts = attribute.split(/\{\{[-~]?((?:(?!\}\})[\s\S])*?)[-~]?\}\}/);
     const choices = parts.map((part, i) =>

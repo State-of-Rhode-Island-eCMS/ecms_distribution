@@ -171,7 +171,7 @@ Every style takes its values from a short scale:
 | Line height    | 1.1 for display headings, 1.25 for titles and labels, 1.625 for text    |
 | Letter spacing | `--tracking-wide` (0.025em) for labels, `--tracking-caps` (0.15em)      |
 
-`text-h1` and `text-h2` are fluid. Each grows from its smallest size at a 20rem viewport to its largest at 60rem.
+`text-h1` and `text-h2` are fluid. Each grows from its smallest size at a 20rem viewport to its largest at 60rem. Write the unit (`rem` or `px`) explicitly in recipe overrides. Drupal treats an omitted unit as `px`, so a value of `3` alone means `3px`.
 
 A site can override either size or both. The sizes in between follow the pair in effect, through a variable for the line between them, such as `--text-h1-fluid`. The build writes the default line, and `DesignTokenHooks` writes a new one with the override. The line is not a token, so a site can't set it. Both work it out the same way, and `tests/fixtures/fluid-type.json` holds the cases that the Node and PHP tests share. If the smallest size is larger than the largest, the heading stays at the smallest. Keep the largest within 2.5 times the smallest, so that a visitor who zooms in still gets larger text. `npm test` checks both in a recipe's overrides.
 
@@ -223,7 +223,7 @@ The scales are closed. A class for a value that isn't a step, such as `p-4.5` or
    - any text on `bg-status-open` or `bg-status-closed`. They color marks, such as the dot beside the office hours;
    - `text-accent` on anything but an `aria-hidden="true"` tag. It is too light to read on a light surface.
 
-   The rules are in `tests/class-rules.mjs`, and they cover Twig and `@apply`. If a design needs something they refuse, change the rule in the same pull request and say why.
+   The rules are in `tests/class-rules.mjs`, and they cover Twig and `@apply`. The compiler and color checks read both single- and double-quoted class attributes. They read the template as text, so check the rendered result when the classes depend on runtime data. If a design needs something they refuse, change the rule in the same pull request and say why.
 
 `components/dynamic-section/` is the worked example.
 

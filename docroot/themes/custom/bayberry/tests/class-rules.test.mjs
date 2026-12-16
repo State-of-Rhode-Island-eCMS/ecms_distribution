@@ -209,6 +209,8 @@ describe("the class rules", () => {
 
   it("allow text-accent only where assistive technology skips it", () => {
     assert.deepEqual(classProblems('<span class="text-accent" aria-hidden="true">'), []);
+    assert.deepEqual(classProblems("<span class='text-accent' aria-hidden='true'>"), []);
+    assert.equal(classProblems("<span class='text-accent' data-aria-hidden='true'>").length, 1);
     assert.equal(classProblems('<p class="text-accent">').length, 1);
     const tag = (name, hidden) =>
       `<${name}{{ attributes.addClass('text-accent').setAttribute('aria-hidden', '${hidden}') }}>`;
@@ -274,6 +276,15 @@ describe("the class rules", () => {
         assert.equal(classProblems(`<a class="${classes}">`).length, 1);
       });
     }
+  });
+
+  it("check single-quoted attributes and ignore data-class", () => {
+    assert.deepEqual(
+      classProblems("<a data-class='bg-heading' class='bg-action text-on-action'>"),
+      [],
+    );
+    assert.equal(classProblems("<a class='bg-heading'>").length, 1);
+    assert.equal(classProblems("<a class='text-heading {{ active ? \"bg-action\" }}'>").length, 1);
   });
 
   it("allow half a pair in a map that an attribute with the other half prints", () => {
