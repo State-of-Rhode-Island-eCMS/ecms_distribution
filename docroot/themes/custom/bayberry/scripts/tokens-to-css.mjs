@@ -19,7 +19,8 @@
  *                      namespace Tailwind makes utilities from
  *   @theme reference   the color roles, so bg-surface reads var(--color-surface)
  *                      while surfaces.css gives the role its value
- *   :root              the tokens that only Bayberry's own utilities read
+ *   :root              the tokens that only Bayberry's own utilities read, and
+ *                      the line each fluid type style follows
  *   @utility text-*    one rule per type style
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -214,10 +215,33 @@ export function readRoles() {
 
 const round = (number) => Number(number.toFixed(4));
 
-/** The middle of a fluid clamp(): the line from min at 20rem to max at 60rem. */
-export function fluidMiddle(minRem, maxRem) {
-  const slope = (maxRem - minRem) / (60 - 20);
-  return `calc((${round(minRem - slope * 20)}rem + ${round(slope * 100)}vw) * var(--fs))`;
+/** A size in rem. A px size counts 16 to the rem, the browser default. */
+const inRem = (size) => parseFloat(size) / (size.endsWith("px") ? 16 : 1);
+
+/**
+ * The line a fluid size follows: its min at a 20rem viewport, its max at 60rem.
+ *
+ * DesignTokenHooks::fluidLine() works out the same line when a site overrides
+ * either size. tests/fixtures/fluid-type.json holds cases for both.
+ */
+export function fluidLine(min, max) {
+  const slope = (inRem(max) - inRem(min)) / (60 - 20);
+  return `calc(${round(inRem(min) - slope * 20)}rem + ${round(slope * 100)}vw)`;
+}
+
+/**
+ * The line of every fluid type style, as [variable, value] pairs. Each is a
+ * variable so that a site's override of a size can bring its own line.
+ */
+export function readFluidLines(tokens = loadTokens()) {
+  const value = (path) => tokens.find((token) => token.path === path).value;
+  return tokens
+    .map(({ path }) => /^text\.(.+)-min$/.exec(path)?.[1])
+    .filter(Boolean)
+    .map((style) => [
+      `--text-${style}-fluid`,
+      fluidLine(value(`text.${style}-min`), value(`text.${style}-max`)),
+    ]);
 }
 
 /**
@@ -261,9 +285,15 @@ export function readTypeStyles(tokens = loadTokens()) {
         if (property === "font-size" && typeof value === "object") {
           const min = tokenOnly(style, "font-size min", value.min);
           const max = tokenOnly(style, "font-size max", value.max);
+          // DesignTokenHooks finds a style's two sizes by these names.
+          if (min.path !== `text.${style}-min` || max.path !== `text.${style}-max`) {
+            throw new Error(
+              `Type style "${style}" must grow from {text.${style}-min} to {text.${style}-max}.`,
+            );
+          }
           return [
             property,
-            `clamp(calc(var(${min.name}) * var(--fs)), ${fluidMiddle(parseFloat(min.value), parseFloat(max.value))}, calc(var(${max.name}) * var(--fs)))`,
+            `clamp(${[min.name, `--text-${style}-fluid`, max.name].map((name) => `calc(var(${name}) * var(--fs))`).join(", ")})`,
           ];
         }
         if (property === "font-size") {
@@ -288,6 +318,7 @@ export function generate() {
     tokens.filter((token) => namespace(token) === name),
   );
   const plain = tokens.filter((token) => !namespace(token));
+  const fluid = readFluidLines(tokens).map(([name, value]) => ({ name, value }));
   const declarations = (list, indent) =>
     list.map(({ name, value }) => `${indent}${name}: ${value};`).join("\n");
 
@@ -314,7 +345,7 @@ ${readRoles()
 
 @layer theme {
   :root {
-${declarations(plain, "    ")}
+${declarations([...plain, ...fluid], "    ")}
   }
 }
 

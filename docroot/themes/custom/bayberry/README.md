@@ -173,6 +173,8 @@ Every style takes its values from a short scale:
 
 `text-h1` and `text-h2` are fluid. Each grows from its smallest size at a 20rem viewport to its largest at 60rem.
 
+A site can override either size or both. The sizes in between follow the pair in effect, through a variable for the line between them, such as `--text-h1-fluid`. The build writes the default line, and `DesignTokenHooks` writes a new one with the override. The line is not a token, so a site can't set it. Both work it out the same way, and `tests/fixtures/fluid-type.json` holds the cases that the Node and PHP tests share. If the smallest size is larger than the largest, the heading stays at the smallest. Keep the largest within 2.5 times the smallest, so that a visitor who zooms in still gets larger text. `npm test` checks both in a recipe's overrides.
+
 ## Spacing, widths and breakpoints
 
 The scales are closed. A class for a value that isn't a step, such as `p-4.5` or `max-w-75`, produces no CSS, and `npm test` fails on it (`tests/build.test.mjs`). The same test asks Tailwind for classes on and off the scales, so an upgrade that reopens one fails too. The steps are in `tokens/scales.yml`. The named spaces a site may tune (`gutter`, `section`, `stack`) and the page widths are in `bayberry.tokens.yml`.

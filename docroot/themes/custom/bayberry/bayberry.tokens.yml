@@ -75,7 +75,8 @@ spacing:
 # 12px. tests/tokens.test.mjs checks both.
 #
 # A fluid style has a minimum and a maximum; it scales between them from a
-# 20rem to a 60rem viewport. tokens/type-styles.yml puts each size in a style.
+# 20rem to a 60rem viewport. A site may override either one, and the sizes in
+# between follow. tokens/type-styles.yml puts each size in a style.
 text:
   $type: dimension
   h1-min:
