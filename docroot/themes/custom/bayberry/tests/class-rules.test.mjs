@@ -13,6 +13,7 @@ import {
   classProblems,
   pairProblems,
 } from "./class-rules.mjs";
+import { withoutMapKeys } from "./twig.mjs";
 
 describe("the bracket rule", () => {
   it("allows state variants and grid templates", () => {
@@ -92,6 +93,11 @@ describe("the class rules", () => {
       "max-w-prose",
       "max-w-screen-md",
       "w-screen",
+      "w-dvw",
+      "lg:max-w-dvw",
+      "min-w-svw",
+      "size-lvw",
+      "max-inline-dvw",
       "text-on-action/40",
       "hover:bg-action/[0.5]",
       "bg-current/50",
@@ -108,6 +114,7 @@ describe("the class rules", () => {
 
   it("refuse a role used for something it wasn't made for", () => {
     const refused = ["bg-heading", "bg-link", "text-border", "text-action", "border-t-tag"];
+    refused.push("border-bs-tag", "border-be-heading");
     refused.push("fill-action", "shadow-accent", "accent-heading");
     assert.deepEqual(
       refused.filter((name) => !classProblem(name)),
@@ -129,6 +136,10 @@ describe("the class rules", () => {
       "bg-action text-on-action hover:text-on-action",
       "text-on-surface hover:bg-on-surface hover:text-surface",
       "bg-accent h-1",
+      "bg-status-open size-2",
+      "text-heading before:bg-accent before:h-1",
+      "bg-action text-on-action before:bg-accent before:h-1",
+      "lg:bg-action lg:text-on-action lg:hover:text-on-action",
     ];
     const unpaired = [
       "text-on-action p-4",
@@ -136,6 +147,16 @@ describe("the class rules", () => {
       "bg-tag text-on-action",
       "text-on-surface hover:text-surface",
       "bg-on-surface hover:text-on-action-hover",
+      // The state changes one of the two and keeps the other.
+      "bg-action text-on-action hover:bg-action-hover",
+      "bg-action text-on-action hover:text-heading",
+      "bg-action text-on-action hover:bg-surface",
+      "text-heading hover:bg-action",
+      "bg-action text-on-action after:text-heading",
+      "lg:bg-action lg:text-on-action lg:hover:bg-action-hover",
+      // Status colors are tested as marks, not under text.
+      "bg-status-closed text-on-surface",
+      "text-heading hover:bg-status-open",
     ];
     const problems = (classes) => pairProblems(classes.split(" "));
     assert.deepEqual(paired.flatMap(problems), []);
@@ -151,6 +172,23 @@ describe("the class rules", () => {
     assert.deepEqual(classProblems(tag("bg-icon-disc", "text-on-icon-disc")), []);
     assert.equal(classProblems(tag("flex", "text-on-icon-disc")).length, 1);
     assert.equal(classProblems(tag("text-on-icon-disc")).length, 1);
+  });
+
+  it("judge an element on its own classes, whatever the rest of the file pairs", () => {
+    const pair = '<a class="bg-action text-on-action">';
+    assert.deepEqual(classProblems(pair), []);
+    assert.equal(classProblems(`${pair}<p class="text-on-action">`).length, 1);
+    assert.equal(classProblems(`${pair}<p{{ attributes.addClass('text-on-action') }}>`).length, 1);
+    // The fill may come from the variable, so this one can't be judged.
+    assert.deepEqual(
+      classProblems(`${pair}<p{{ attributes.addClass(fill, 'text-on-action') }}>`),
+      [],
+    );
+  });
+
+  it("read both branches of a ternary, and no map keys", () => {
+    assert.equal(withoutMapKeys("wide ? 'gap-7' : 'gap-4'"), "wide ? 'gap-7' : 'gap-4'");
+    assert.equal(withoutMapKeys("{ 'gap-7': 'p-4', 'm-1': 'p-2' }"), "{  'p-4',  'p-2' }");
   });
 
   it("allow text-accent only where assistive technology skips it", () => {
