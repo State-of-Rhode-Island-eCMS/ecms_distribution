@@ -51,6 +51,56 @@ class DesignTokenHooksTest extends BayberryKernelTestBase {
   }
 
   /**
+   * Tests that overriding one end of a fluid heading moves the line between.
+   */
+  public function testFluidHeadingFollowsAnOverride(): void {
+    $override = function (string $id, string $path, int|float $value, string $unit = 'rem'): string {
+      $this->container->get('entity_type.manager')->getStorage('design_token')->create([
+        'id' => $id,
+        'path' => $path,
+        'type' => 'dimension',
+        'scopes' => [':root' => ['value' => $value, 'unit' => $unit]],
+      ])->save();
+      $attachments = [];
+      $this->hooks(DesignTokenHooks::class)->pageAttachmentsAlter($attachments);
+      return (string) $attachments['#attached']['html_head'][0][0]['#value'];
+    };
+
+    // A size that isn't fluid needs no line.
+    $this->assertStringNotContainsString('-fluid', $override('h3', 'text.h3', 2));
+
+    // The default max is 4rem, so 640px sits halfway, at 56px. It was 52px
+    // when the line still came from the default min.
+    $css = $override('h1_min', 'text.h1-min', 3);
+    $this->assertStringContainsString('--text-h1-min:3rem;', $css);
+    $this->assertStringContainsString(':root{--text-h1-fluid:calc(2.5rem + 2.5vw);}', $css);
+    $this->assertStringNotContainsString('--text-h2-fluid', $css);
+
+    // With both ends overridden, the line joins the two new sizes.
+    $css = $override('h1_max', 'text.h1-max', 80, 'px');
+    $this->assertStringContainsString('--text-h1-fluid:calc(2rem + 5vw);', $css);
+
+    // With only the max overridden, the default min (1.75rem) stays.
+    $css = $override('h2_max', 'text.h2-max', 2.75);
+    $this->assertStringContainsString('--text-h2-fluid:calc(1.25rem + 2.5vw);', $css);
+  }
+
+  /**
+   * Tests the line against the cases the build is tested with.
+   */
+  public function testFluidLineMatchesTheBuild(): void {
+    $fixture = json_decode(file_get_contents(dirname(__DIR__, 2) . '/fixtures/fluid-type.json'), TRUE, flags: JSON_THROW_ON_ERROR);
+    $size = static function (string $size): array {
+      sscanf($size, '%f%s', $value, $unit);
+      return ['value' => $value, 'unit' => $unit];
+    };
+    $this->assertNotEmpty($fixture['cases']);
+    foreach ($fixture['cases'] as $case) {
+      $this->assertSame($case['line'], DesignTokenHooks::fluidLine($size($case['min']), $size($case['max'])), $case['name']);
+    }
+  }
+
+  /**
    * Tests that only declared tokens, at :root, are attached.
    */
   public function testUndeclaredOverridesAreDropped(): void {
@@ -73,6 +123,13 @@ class DesignTokenHooksTest extends BayberryKernelTestBase {
       'path' => 'spacing.section',
       'type' => 'dimension',
       'scopes' => ['#need-help' => ['value' => 2, 'unit' => 'rem']],
+    ])->save();
+    // A fluid size with no value for any scope.
+    $storage->create([
+      'id' => 'h1_min',
+      'path' => 'text.h1-min',
+      'type' => 'dimension',
+      'scopes' => [],
     ])->save();
     // A declared token with another type.
     $storage->create([
