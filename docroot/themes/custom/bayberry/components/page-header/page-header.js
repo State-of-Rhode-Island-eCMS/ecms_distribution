@@ -1,49 +1,13 @@
 /**
  * @file
- * Page Header: opens and closes the phone menu.
+ * Enhances the header with an expanding navigation disclosure.
  *
- * The button's aria-expanded is the only state the stylesheet reads: while it
- * is "true", the header fills the screen. While the menu is open, everything
- * else on the page is inert, so the keyboard and screen readers stay in the
- * header, as they would in a modal dialog.
- *
- * The menu closes on Escape (focus goes back to the button), on a click on a
- * link in it, when the window grows past the lg breakpoint, and when the page
- * comes back from the back-forward cache.
+ * Navigation is available until handlers are ready. Closing an in-page link
+ * happens before moving focus and scrolling, so the destination's position
+ * reflects the collapsed header.
  */
 ((Drupal, once) => {
-  // The theme's lg breakpoint (src/css/base/theme.css). The menu exists only
-  // below it.
-  const desktop = window.matchMedia("(min-width: 60rem)");
-
-  /**
-   * Makes everything outside the element inert.
-   *
-   * Walks up from the element to the body and marks the siblings at each
-   * level. Elements that were already inert are left alone.
-   *
-   * @param {Element} element
-   *   The element to keep usable.
-   *
-   * @return {Element[]}
-   *   The elements made inert, for release().
-   */
-  const isolate = (element) => {
-    const marked = [];
-    for (let node = element; node && node !== document.body; node = node.parentElement) {
-      for (const sibling of node.parentElement?.children ?? []) {
-        if (
-          sibling !== node &&
-          !sibling.inert &&
-          !["SCRIPT", "STYLE", "TEMPLATE"].includes(sibling.tagName)
-        ) {
-          sibling.inert = true;
-          marked.push(sibling);
-        }
-      }
-    }
-    return marked;
-  };
+  const cleanups = new WeakMap();
 
   Drupal.behaviors.bayberryPageHeader = {
     attach(context) {
@@ -53,66 +17,131 @@
         if (!button || !menu) {
           return;
         }
-        let inertElements = [];
+
+        const controller = new AbortController();
+        const options = { signal: controller.signal };
+        // Keep this in sync with tokens/scales.yml.
+        const desktop = window.matchMedia("(min-width: 60rem)");
         const isOpen = () => button.getAttribute("aria-expanded") === "true";
+        const close = () => button.setAttribute("aria-expanded", "false");
 
-        const open = () => {
-          // The open header leaves the page's flow. Its height holds the
-          // header's place, so the page behind doesn't move.
-          header.style.height = `${header.offsetHeight}px`;
-          button.setAttribute("aria-expanded", "true");
-          inertElements = isolate(header);
-        };
+        button.addEventListener(
+          "click",
+          () => {
+            button.setAttribute("aria-expanded", String(!isOpen()));
+          },
+          options,
+        );
 
-        const close = ({ focusButton = false } = {}) => {
-          if (!isOpen()) {
-            return;
-          }
-          button.setAttribute("aria-expanded", "false");
-          header.style.removeProperty("height");
-          inertElements.forEach((element) => {
-            element.inert = false;
-          });
-          inertElements = [];
-          if (focusButton) {
-            button.focus();
-          }
-        };
+        header.addEventListener(
+          "keydown",
+          (event) => {
+            if (event.key === "Escape" && isOpen()) {
+              event.stopPropagation();
+              close();
+              button.focus();
+            }
+          },
+          options,
+        );
 
-        button.addEventListener("click", () => {
-          if (isOpen()) {
+        menu.addEventListener(
+          "click",
+          (event) => {
+            const link = event.target.closest("a[href]");
+            if (
+              !link ||
+              event.defaultPrevented ||
+              event.button !== 0 ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey ||
+              link.hasAttribute("download") ||
+              (link.target && link.target !== "_self")
+            ) {
+              return;
+            }
+            const url = new URL(link.href, window.location.href);
+            if (
+              url.origin !== window.location.origin ||
+              url.pathname !== window.location.pathname ||
+              url.search !== window.location.search ||
+              !url.hash
+            ) {
+              return;
+            }
+            let target;
+            try {
+              target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+            } catch {
+              return;
+            }
+            if (!target) {
+              return;
+            }
+            // Keep a destination inside the navigation visible.
+            if (!menu.contains(target)) {
+              close();
+            }
+            event.preventDefault();
+            if (!target.hasAttribute("tabindex") && target.tabIndex < 0) {
+              target.setAttribute("tabindex", "-1");
+            }
+            target.focus({ preventScroll: true });
+            // Native anchor navigation records the fragment in browser history.
+            window.location.hash = url.hash;
+            target.scrollIntoView();
+          },
+          options,
+        );
+
+        desktop.addEventListener(
+          "change",
+          (event) => {
+            const active = document.activeElement;
+            const footer = header.querySelector('[data-slot="menu-footer"]');
             close();
-          } else {
-            open();
-          }
-        });
+            if (event.matches && (active === button || footer?.contains(active))) {
+              menu.querySelector("a[href]")?.focus();
+            } else if (!event.matches && menu.contains(active)) {
+              button.focus();
+            }
+          },
+          options,
+        );
 
-        // A link to a place on the same page would otherwise leave the menu
-        // open over it.
-        menu.addEventListener("click", (event) => {
-          if (event.target.closest("a[href]")) {
-            close();
-          }
-        });
+        window.addEventListener(
+          "pageshow",
+          (event) => {
+            if (event.persisted) {
+              close();
+              if (!desktop.matches && menu.contains(document.activeElement)) {
+                button.focus();
+              }
+            }
+          },
+          options,
+        );
 
-        document.addEventListener("keydown", (event) => {
-          if (event.key === "Escape" && isOpen()) {
-            close({ focusButton: true });
-          }
+        cleanups.set(header, () => {
+          controller.abort();
+          close();
+          button.hidden = true;
         });
-
-        desktop.addEventListener("change", (event) => {
-          if (event.matches) {
-            close();
-          }
-        });
-
-        window.addEventListener("pageshow", (event) => {
-          if (event.persisted) {
-            close();
-          }
-        });
+        button.hidden = false;
       });
+    },
+
+    detach(context, settings, trigger) {
+      if (trigger === "unload") {
+        once
+          .remove("bayberry-page-header", '[data-slot="page-header"]', context)
+          .forEach((header) => {
+            cleanups.get(header)?.();
+            cleanups.delete(header);
+          });
+      }
     },
   };
 })(Drupal, once);
