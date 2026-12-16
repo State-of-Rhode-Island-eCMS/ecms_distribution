@@ -252,11 +252,13 @@ Canvas does not offer the Page title or Primary tabs blocks, so the page templat
 
 The GTranslate block comes from the `ecms_gtranslate` recipe in Project Browser. Once it is installed, the Official Bar shows the block on every page; there is nothing to place. It shows a globe and "Select Language", as in the ecms theme. Under them is a select of greetings, one for each language in the GTranslate settings. `src/Hook/GtranslateHooks.php` passes those languages to the `language-select` component. `language-select.js` calls GTranslate's own script to translate the page.
 
-Below the lg breakpoint the Page Header's Menu button opens a full-screen menu. The header itself grows to fill the screen: the branding and the button (now "Close") stay at the top, with the navigation, the Menu footer slot and the Tools slot under them. In the Governor page template the Menu footer holds the phone number and Office Hours. `page-header.js` toggles the button's `aria-expanded` and makes the rest of the page inert while the menu is open, as a modal dialog would. `page-header.tailwind.css` lays the menu out from `aria-expanded` and locks the page's scrolling. Escape, a click on a menu link, or reaching the lg breakpoint closes it. Without JavaScript the button and the Menu footer are hidden, and the navigation is always shown.
+Below the lg breakpoint (60rem), the Page Header's Menu button expands navigation below the branding and pushes the page down. Mobile links use `text-title`, the 20px bold body type style that responds to User Settings. The page scrolls naturally. A long menu can carry the Close button above the screen.
 
-The open menu isn't a `<dialog>`. A modal dialog would cover the header, so it would need a second copy of the branding and of the Tools slot's blocks.
+The toggle is rendered with the native `hidden` attribute. `page-header.js` reveals it after installing handlers. Until then, including when external scripts fail, the navigation and mobile contact details are available. The component stylesheet collapses navigation only when the toggle is ready and `aria-expanded="false"`. Desktop navigation is always visible. Escape closes an open menu and returns focus to the toggle. Changing breakpoints resets the disclosure and moves focus out of content being hidden. Drupal's unload detach removes the instance's listeners and restores the fallback.
 
-The component stylesheet keeps the header's stacking and Menu footer's layout together across states.
+The Governor template places a CTA labeled "Contact this office" in `menu_footer`, followed by the phone number and Office Hours. It links to the existing `#need-help` band. The behavior closes navigation before focusing and scrolling to that destination. Ordinary links retain native browser navigation, including modified clicks. The main menu's "How can we help you" link opens the constituent services page. The contact shortcut is available by opening Menu or reaching the contact band further down the page.
+
+Validate the interaction at 320px, 390px, 768px, 840px, 959px, 960px and desktop widths, including 2× text, increased line and word spacing, a narrow page-width token, keyboard navigation, failed scripts and Drupal toolbars. Run `npm test` for disclosure behavior, recipe placement and component conventions.
 
 ### The Official Bar and User Settings
 
