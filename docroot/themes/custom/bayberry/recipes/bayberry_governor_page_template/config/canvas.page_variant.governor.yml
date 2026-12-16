@@ -17,7 +17,6 @@ dependencies:
     - canvas.component.sdc.bayberry.page-footer
     - canvas.component.sdc.bayberry.page-header
     - canvas.component.sdc.bayberry.phone-link
-    - canvas.component.sdc.bayberry.sticky-help-link
     - canvas.component.sdc.bayberry.text
     - filter.format.canvas_html_block
   module:
@@ -59,6 +58,17 @@ component_tree:
       level: 1
       depth: 1
       expand_all_items: false
+  44444444-4444-4444-8444-444444444447:
+    parent_uuid: 11111111-1111-4111-8111-111111111111
+    slot: menu_footer
+    uuid: 44444444-4444-4444-8444-444444444447
+    component_id: sdc.bayberry.cta
+    component_version: a265f690b5621a6b
+    inputs:
+      text: 'Contact this office'
+      url: '#need-help'
+      variant: link
+      direction: none
   11111111-1111-4111-8111-111111111115:
     parent_uuid: 11111111-1111-4111-8111-111111111111
     slot: menu_footer
@@ -161,15 +171,6 @@ component_tree:
       url: '/how-can-we-help#problem'
       variant: link
       direction: forward
-  44444444-4444-4444-8444-444444444447:
-    parent_uuid: 22222222-2222-4222-8222-222222222221
-    slot: content
-    uuid: 44444444-4444-4444-8444-444444444447
-    component_id: sdc.bayberry.sticky-help-link
-    component_version: f5d3c22aff539bd1
-    inputs:
-      text: 'Need help?'
-      url: '#need-help'
   33333333-3333-4333-8333-333333333331:
     uuid: 33333333-3333-4333-8333-333333333331
     component_id: sdc.bayberry.page-footer
