@@ -120,7 +120,7 @@ White, the status colors (open, closed, error) and the tag color are in `src/css
 
 1. Copy `src/css/palettes/evergreen.css` to `src/css/palettes/<name>.css`. The name is lowercase letters, digits and underscores, starting with a letter.
 2. Set every primitive. Keep each step at about the same lightness as in the other palettes; the roles assume it.
-3. Run `npm test`. It fails if a primitive is missing or extra, or if any text, control or focus pair falls below WCAG 2.1 AA on any surface in either scheme. A failure names the pair, its ratio and the minimum.
+3. Run `npm test`. It fails if a primitive is missing or extra, if the file holds anything but six-digit hex primitives, or if any text, control or focus pair falls below WCAG 2.1 AA on any surface in either scheme. A failure names the pair, its ratio and the minimum.
 4. Check it in a browser: set the palette at Appearance → Bayberry, then look at the home page in light and dark mode.
 5. Set it from the site's recipe (`bayberry.settings: simpleConfigUpdate: palette: <name>`).
 
@@ -159,7 +159,7 @@ Every approved font's `@font-face` rules are in the shared stylesheet (`npm run 
 
 ## Type
 
-Use the type utilities (`text-h1`, `text-title`, `text-lead`, `text-label`, and so on) for all text. Each one scales with the visitor's font-size and line-height settings. Tailwind's `text-sm`-style sizes and `leading-` utilities are removed so a fixed size can't be used by accident.
+Use the type utilities (`text-h1`, `text-title`, `text-lead`, `text-label`, and so on) for all text. Each one scales with the visitor's font-size and line-height settings. Tailwind's `text-sm`-style sizes are removed, and `npm test` refuses its `leading-` utilities, so a fixed size can't be used by accident.
 
 The styles are defined in `tokens/type-styles.yml`, which puts tokens together: a font role, a weight, a size and a line height, and the text case. `text-h1`, `text-h2` and the site name take the site's heading case, `--heading-case`. The build turns each style into one utility and multiplies its size and line height by the settings, so a style can't forget them. A style that only one component uses lives in that component's folder as `<name>.tailwind.css`, imported by `src/css/bayberry.css`; the site name and the signature are written that way.
 
@@ -175,7 +175,7 @@ Every style takes its values from a short scale:
 
 ## Spacing, widths and breakpoints
 
-The scales are closed. A class for a value that isn't a step, such as `p-4.5` or `max-w-75`, produces no CSS, and `npm test` fails on it (`tests/build.test.mjs`). The steps are in `tokens/scales.yml`. The named spaces a site may tune (`gutter`, `section`, `stack`) and the page widths are in `bayberry.tokens.yml`.
+The scales are closed. A class for a value that isn't a step, such as `p-4.5` or `max-w-75`, produces no CSS, and `npm test` fails on it (`tests/build.test.mjs`). The same test asks Tailwind for classes on and off the scales, so an upgrade that reopens one fails too. The steps are in `tokens/scales.yml`. The named spaces a site may tune (`gutter`, `section`, `stack`) and the page widths are in `bayberry.tokens.yml`.
 
 | Scale       | Steps                                                                                         |
 | ----------- | --------------------------------------------------------------------------------------------- |
@@ -211,7 +211,16 @@ The scales are closed. A class for a value that isn't a step, such as `p-4.5` or
    - a breakpoint: `min-[800px]:`. Use the breakpoints in `tokens/scales.yml`;
    - a length: `max-w-[40ch]`, `border-[3px]`, `mt-[1.375rem]`. Use a step of a scale. A grid template may hold one, as in `md:grid-cols-[10rem_1fr]`.
 
-   `tests/components.test.mjs` checks this in components and templates.
+9. Some classes compile but still step around the system, so `npm test` refuses them too:
+   - `leading-*`. Use a type style, whose line height follows the User Settings;
+   - a faded color or element: `text-on-action/40`, `opacity-50`. Contrast is tested at full strength. `opacity-0` and `opacity-100` are fine;
+   - `max-w-prose`, `max-w-screen-*` and `w-screen`. Use a width from the scale. Fractions such as `w-1/2` are fine;
+   - a border or ring that isn't 0, 1, 2 or 4px;
+   - a color role used for something else, such as `bg-heading`;
+   - text made for a fill without that fill, or a fill with any other text color. `text-on-action` goes with `bg-action` on the same element. An inverted control pairs `bg-on-surface` with `text-surface`;
+   - `text-accent` on anything but an `aria-hidden="true"` tag. It is too light to read on a light surface.
+
+   The rules are in `tests/class-rules.mjs`, and they cover Twig and `@apply`. If a design needs something they refuse, change the rule in the same pull request and say why.
 
 `components/dynamic-section/` is the worked example.
 
@@ -436,7 +445,7 @@ A token has one name. Its path is its CSS variable with the dots as hyphens, whi
 | `text.h3`, `leading.body` | `--text-h3`, `--leading-body` | the type styles only (`text-h3`, `text-body`)         |
 | `page-width`              | `--page-width`                | the `page-width` utility in `src/css/base/layout.css` |
 
-So a site's override reaches the class with nothing in between. Token paths carry no provider name, because a Bayberry site runs no other theme that declares tokens. A key in `bayberry.tokens.yml` has no underscore: core writes `_` as `-`, and Tailwind uses `_` as a decimal point (`--spacing-1_5` is `p-1.5`), so the half steps stay in `tokens/scales.yml`. The build fails on either mistake, and on a token declared in both files.
+So a site's override reaches the class with nothing in between. Token paths carry no provider name, because a Bayberry site runs no other theme that declares tokens. A key in `bayberry.tokens.yml` has no underscore: core writes `_` as `-`, and Tailwind uses `_` as a decimal point (`--spacing-1_5` is `p-1.5`), so the half steps stay in `tokens/scales.yml`. The build fails on either mistake, and on two tokens that would write the same variable.
 
 The build writes every token's default into the stylesheet, so the theme renders the same with or without the patch. With the patch, a site can override a token through a `design_token` config entity, and `src/Hook/DesignTokenHooks.php` attaches the overrides to the page:
 

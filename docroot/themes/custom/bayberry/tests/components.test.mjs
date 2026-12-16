@@ -9,6 +9,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { parse } from "yaml";
 import { ICONS, lucideDir } from "../scripts/icons.mjs";
+import { applyProblems, classProblems } from "./class-rules.mjs";
 import { classLists, twigFiles, withoutComments } from "./twig.mjs";
 
 const componentsDir = new URL("../components/", import.meta.url);
@@ -29,95 +30,20 @@ const missingSlots = (css, markup) =>
     (slot) => !markup.includes(`data-slot="${slot}"`) && !markup.includes(`'data-slot', '${slot}'`),
   );
 
+/** Every handwritten stylesheet with rules for elements, relative to this file. */
+const STYLESHEETS = [
+  ...["base", "drupal"].flatMap((dir) =>
+    readdirSync(new URL(`../src/css/${dir}/`, import.meta.url)).map(
+      (path) => `../src/css/${dir}/${path}`,
+    ),
+  ),
+  ...names
+    .filter((name) => existsSync(file(name, "tailwind.css")))
+    .map((name) => `../components/${name}/${name}.tailwind.css`),
+];
+
 /** Props that would let an editor set a color directly, bypassing surfaces. */
 const COLOR_PROP_NAMES = ["color", "theme", "dark", "background", "bg"];
-
-/**
- * Splits a class into its variants and its utility, at the colons outside
- * brackets: "group-data-[state=open]/hours:bg-status-open" gives
- * ["group-data-[state=open]/hours", "bg-status-open"].
- */
-function splitClass(name) {
-  const parts = [];
-  let depth = 0;
-  let start = 0;
-  for (let i = 0; i < name.length; i++) {
-    if (name[i] === "[" || name[i] === "(") depth++;
-    else if (name[i] === "]" || name[i] === ")") depth--;
-    else if (name[i] === ":" && depth === 0) {
-      parts.push(name.slice(start, i));
-      start = i + 1;
-    }
-  }
-  parts.push(name.slice(start));
-  return parts;
-}
-
-/** Utilities that set a color when given one in brackets. */
-const COLOR_UTILITY =
-  /^-?(?:bg|border(?:-[a-z]+)?|divide|outline|ring(?:-offset)?|inset-ring|shadow|inset-shadow|drop-shadow|text-shadow|fill|stroke|decoration|accent|caret|placeholder|from|via|to)-\[(?<value>.+)\]$/;
-
-/** Utilities that set type. Every type size must scale with the User Settings. */
-const TYPE_UTILITY = /^-?(text|font|leading)-\[/;
-
-/** Utilities whose bracket value is a grid template, where a length is layout. */
-const GRID_TEMPLATE = /^-?(grid-cols|grid-rows|auto-cols|auto-rows)-\[/;
-/** A length: 3px, 40ch, 1.5rem, 2em, 10vw. */
-const LENGTH = /(?:^|[^\w.])\d*\.?\d+(?:px|r?em|ch|ex|[dsl]?v[wh]|cm|mm|pt)\b/;
-
-/** An arbitrary property, such as [mask-type:luminance]. */
-const ARBITRARY_PROPERTY = /^\[([\w-]+):(.+)\]$/;
-
-/**
- * A value that is, or contains, a color: a hex, a color function, a variable,
- * a color type hint or a bare color name.
- */
-const isColor = (value) =>
-  /#|var\(|--|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)\(|^color:|^[a-z]+$/i.test(
-    value,
-  );
-
-/**
- * What is wrong with one class, or null.
- *
- * Brackets are allowed for grid templates and for variants, which is how
- * Tailwind styles state: data-[state=open]:, has-[[aria-expanded=true]]:,
- * group-data-[…]/name:. They are not allowed where they would step outside
- * the design system: a color that isn't a role, a type size that ignores the
- * User Settings, a breakpoint that isn't in tokens/scales.yml, or a length that isn't
- * a step of a scale.
- */
-function bracketProblem(name) {
-  const parts = splitClass(name);
-  const utility = parts.pop().replace(/^!|!$/g, "");
-  const breakpoint = parts.find((variant) => /^(min|max)-\[/.test(variant));
-  if (breakpoint) return `arbitrary breakpoint ${name}`;
-  if (TYPE_UTILITY.test(utility)) return `arbitrary type ${name}`;
-  const color = utility.match(COLOR_UTILITY);
-  if (color && isColor(color.groups.value)) return `arbitrary color ${name}`;
-  const bracket = utility.match(/^-?[\w-]+-\[(.+)\]$/);
-  if (bracket && !GRID_TEMPLATE.test(utility) && LENGTH.test(bracket[1])) {
-    return `arbitrary length ${name}`;
-  }
-  const property = utility.match(ARBITRARY_PROPERTY);
-  if (property) {
-    const [, key, value] = property;
-    if (/^(font|line-height)/.test(key)) return `arbitrary type ${name}`;
-    if (LENGTH.test(value)) return `arbitrary length ${name}`;
-    if (
-      (key.startsWith("--") ||
-        /color|background|border|outline|fill|stroke|shadow|decoration|rule/.test(key)) &&
-      isColor(value)
-    ) {
-      return `arbitrary color ${name}`;
-    }
-  }
-  return null;
-}
-
-/** The problems with every class in a template. */
-const classProblems = (source) =>
-  [...new Set(classLists(source).flat())].map(bracketProblem).filter(Boolean);
 
 /** A display utility behind a variant, such as md:block or group-open:table-cell. */
 const SHOWN_BY_VARIANT =
@@ -238,60 +164,13 @@ describe("social media marks", () => {
   });
 });
 
-describe("the bracket rule", () => {
-  it("allows state variants and grid templates", () => {
-    const allowed = [
-      "lg:grid-cols-[1fr_1.2fr]",
-      "md:grid-cols-[10rem_1fr]",
-      "group-data-[state=open]/hours:bg-status-open",
-      "has-[[aria-expanded=true]]:overflow-hidden",
-      "max-lg:group-has-[[aria-expanded=true]]/header:fixed",
-      "aria-[current=page]:underline",
-      "[&>p]:mt-4",
-      "@min-[30rem]:flex",
-      "bg-[url(/images/band.jpg)]",
-      "[mask-type:luminance]",
-    ];
-    assert.deepEqual(allowed.map(bracketProblem).filter(Boolean), []);
-  });
-
-  it("refuses colors that aren't roles, type that ignores the settings, breakpoints and lengths", () => {
-    const refused = [
-      "bg-[#fff]",
-      "hover:bg-[var(--color-surface)]",
-      "border-t-[oklch(70%_0.1_200)]",
-      "bg-[red]",
-      "shadow-[0_0_0_2px_#000]",
-      "ring-[color:var(--x)]",
-      "text-[1.3rem]",
-      "text-[var(--color-on-surface)]",
-      "font-[Inter]",
-      "leading-[1.2]",
-      "[color:red]",
-      "[--color-surface:white]",
-      "[font-size:2rem]",
-      "min-[800px]:flex",
-      "max-[40rem]:hidden",
-      "max-w-[40ch]",
-      "border-[3px]",
-      "mt-[1.375rem]",
-      "lg:w-[calc(100%-2rem)]",
-      "[margin:3px]",
-    ];
-    assert.deepEqual(
-      refused.filter((name) => !bracketProblem(name)),
-      [],
-    );
-  });
-});
-
 describe("templates", () => {
   const templatesDir = new URL("../templates/", import.meta.url);
   const templates = readdirSync(templatesDir, { recursive: true }).filter((path) =>
     path.endsWith(".twig"),
   );
   for (const path of templates) {
-    it(`${path} follows the bracket rule`, () => {
+    it(`${path} follows the class rules`, () => {
       const source = readFileSync(new URL(path, templatesDir), "utf8").replace(
         /\{#[\s\S]*?#\}/g,
         "",
@@ -329,19 +208,18 @@ describe("components", () => {
     assert.deepEqual(missing, []);
   });
 
+  it("follow the class rules in every @apply", () => {
+    const problems = STYLESHEETS.flatMap((path) =>
+      applyProblems(cssWithoutComments(readFileSync(new URL(path, import.meta.url), "utf8"))).map(
+        (problem) => `${path}: ${problem}`,
+      ),
+    );
+    assert.deepEqual(problems, []);
+  });
+
   it("style Drupal's fields and buttons in form.css alone", () => {
     const fields = /\.form-(?:item|text|select|submit|actions)\b|\[type\s*=\s*["']?submit/;
-    const sheets = [
-      ...["base", "drupal"].flatMap((dir) =>
-        readdirSync(new URL(`../src/css/${dir}/`, import.meta.url)).map(
-          (path) => `../src/css/${dir}/${path}`,
-        ),
-      ),
-      ...names
-        .filter((name) => existsSync(file(name, "tailwind.css")))
-        .map((name) => `../components/${name}/${name}.tailwind.css`),
-    ];
-    const styled = sheets.filter((path) =>
+    const styled = STYLESHEETS.filter((path) =>
       fields.test(cssWithoutComments(readFileSync(new URL(path, import.meta.url), "utf8"))),
     );
     assert.deepEqual(styled, ["../src/css/drupal/form.css"]);
@@ -430,7 +308,7 @@ describe("components", () => {
         assert.doesNotMatch(source, /\|\s*default\(\s*true\s*\)/);
       });
 
-      it("uses role utilities, never raw colors, arbitrary colors or arbitrary type", () => {
+      it("follows the class rules, with no raw colors", () => {
         const source = twig(name).replace(/\{#[\s\S]*?#\}/g, "");
         const problems = [
           ...(source.match(/#[0-9a-f]{3,8}\b/gi) ?? []).map((value) => `hex color ${value}`),
