@@ -9,7 +9,10 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf
 const source = read("components/page-header/page-header.js");
 
 function setup() {
-  const document = { activeElement: null, getElementById: () => target };
+  const document = Object.assign(new EventTarget(), {
+    activeElement: null,
+    getElementById: () => target,
+  });
   class Element extends EventTarget {
     hidden = true;
     attrs = new Map();
@@ -33,6 +36,7 @@ function setup() {
       return element === this;
     }
   }
+  document.body = new Element();
   const button = new Element();
   button.setAttribute("aria-expanded", "false");
   const target = new Element();
@@ -74,9 +78,30 @@ describe("page header disclosure", () => {
     const { behavior, button, header, document } = setup();
     behavior.attach({});
     button.dispatchEvent(new Event("click"));
-    header.dispatchEvent(Object.assign(new Event("keydown"), { key: "Escape" }));
+    document.activeElement = header;
+    document.dispatchEvent(Object.assign(new Event("keydown"), { key: "Escape" }));
     assert.equal(button.getAttribute("aria-expanded"), "false");
     assert.equal(document.activeElement, button);
+  });
+
+  it("closes on Escape when the click left focus on the body, as in Safari", () => {
+    const { behavior, button, document } = setup();
+    behavior.attach({});
+    button.dispatchEvent(new Event("click"));
+    document.activeElement = document.body;
+    document.dispatchEvent(Object.assign(new Event("keydown"), { key: "Escape" }));
+    assert.equal(button.getAttribute("aria-expanded"), "false");
+    assert.equal(document.activeElement, button);
+  });
+
+  it("ignores Escape while focus is elsewhere in the page", () => {
+    const { behavior, button, target, document } = setup();
+    behavior.attach({});
+    button.dispatchEvent(new Event("click"));
+    target.focus();
+    document.dispatchEvent(Object.assign(new Event("keydown"), { key: "Escape" }));
+    assert.equal(button.getAttribute("aria-expanded"), "true");
+    assert.equal(document.activeElement, target);
   });
 
   it("collapses before focusing the contact destination", () => {

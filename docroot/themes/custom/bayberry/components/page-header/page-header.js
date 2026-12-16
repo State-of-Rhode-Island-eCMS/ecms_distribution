@@ -2,7 +2,8 @@
  * @file
  * Enhances the header with an expanding navigation disclosure.
  *
- * Navigation is available until handlers are ready. Closing an in-page link
+ * The stylesheet keeps the menu collapsed while the page loads. If this script
+ * never runs, the navigation is shown instead. Closing an in-page link
  * happens before moving focus and scrolling, so the destination's position
  * reflects the collapsed header.
  */
@@ -33,11 +34,14 @@
           options,
         );
 
-        header.addEventListener(
+        // On the document, not the header: Safari leaves focus on the body when
+        // a button is clicked. Focus elsewhere in the page stays where it is.
+        document.addEventListener(
           "keydown",
           (event) => {
-            if (event.key === "Escape" && isOpen()) {
-              event.stopPropagation();
+            const active = document.activeElement;
+            const inScope = !active || active === document.body || header.contains(active);
+            if (event.key === "Escape" && isOpen() && inScope) {
               close();
               button.focus();
             }
