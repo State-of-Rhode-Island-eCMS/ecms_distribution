@@ -11,7 +11,9 @@ import { parse } from "yaml";
 import {
   checkVariableNames,
   cssVariableName,
+  fluidLine,
   loadTokens,
+  readFluidLines,
   readRoles,
   readTypeStyles,
 } from "../scripts/tokens-to-css.mjs";
@@ -394,6 +396,25 @@ describe("design tokens", () => {
       assert.deepEqual(wrong, []);
     });
 
+    it("keep each fluid heading's sizes in order, and within what zoom can make up for", () => {
+      for (const recipe of readdirSync(recipesDir)) {
+        const size = (path) => {
+          const own = overrides.find(
+            ([file, config]) => file.startsWith(`${recipe}/`) && config.path === path,
+          );
+          const { value, unit } = own?.[1].scopes[":root"] ?? {};
+          return own ? value / (unit === "px" ? 16 : 1) : parseFloat(byPath.get(path).value);
+        };
+        for (const style of ["h1", "h2"]) {
+          const [min, max] = [size(`text.${style}-min`), size(`text.${style}-max`)];
+          assert.ok(min <= max, `${recipe}: text.${style}-min is larger than its max`);
+          // Text that grows more than 2.5 times with the viewport can fail
+          // WCAG 1.4.4, because zooming in also narrows the viewport.
+          assert.ok(max <= min * 2.5, `${recipe}: text.${style} grows too far for WCAG 1.4.4`);
+        }
+      }
+    });
+
     it("apply to the whole page, at :root", () => {
       // To change one band, use a component option, such as the Dynamic
       // Section's Spacing.
@@ -522,15 +543,30 @@ describe("scales", () => {
     );
   });
 
+  it("works out a fluid heading's line from its two sizes", () => {
+    // DesignTokenHooksTest runs the same cases through the PHP version.
+    const { cases } = JSON.parse(read("tests/fixtures/fluid-type.json"));
+    assert.ok(cases.length > 0);
+    for (const { name, min, max, line } of cases) {
+      assert.equal(fluidLine(min, max), line, name);
+    }
+  });
+
   it("scales the fluid headings from a 20rem to a 60rem viewport", () => {
-    // The middle of each clamp() is the line between the two sizes.
-    for (const style of ["h1", "h2"]) {
-      const min = rem(`text.${style}-min`);
-      const max = rem(`text.${style}-max`);
-      const slope = (max - min) / (60 - 20);
-      const middle = `calc((${+(min - slope * 20).toFixed(4)}rem + ${+(slope * 100).toFixed(4)}vw) * var(--fs))`;
-      assert.ok(generatedCss.includes(middle), `text-${style} should use ${middle}`);
-      assert.ok(max <= min * 2.5, `text-${style} grows too far for WCAG 1.4.4`);
+    const lines = readFluidLines(TOKENS);
+    assert.deepEqual(
+      lines.map(([name]) => name),
+      ["--text-h1-fluid", "--text-h2-fluid"],
+    );
+    for (const [name, line] of lines) {
+      const style = name.slice(2, -"-fluid".length).replace("text-", "text.");
+      const [, start, slope] = line.match(/^calc\((-?[\d.]+)rem \+ (-?[\d.]+)vw\)$/).map(Number);
+      const at = (viewport) => start + (slope * viewport) / 100;
+      assert.ok(Math.abs(at(20) - rem(`${style}-min`)) < 0.001, `${name} at 20rem`);
+      assert.ok(Math.abs(at(60) - rem(`${style}-max`)) < 0.001, `${name} at 60rem`);
+      assert.ok(generatedCss.includes(`${name}: ${line};`), `${name} is not in the stylesheet`);
+      // The rule reads the line from its variable, so a site can replace it.
+      assert.ok(generatedCss.includes(`calc(var(${name}) * var(--fs))`), `${name} is not used`);
     }
   });
 
