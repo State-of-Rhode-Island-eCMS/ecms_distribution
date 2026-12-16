@@ -7,33 +7,51 @@
  * - url: the home page link. Defaults to "/".
  * - name: the site name. Without it, the logo is decorative and not a link.
  * - slogan: a line under the name.
- * - show_logo: whether to show the logo. Defaults to true.
+ * - logo_url: the logo's URL. Without it there is no logo.
+ * - logo_is_default: whether logo_url is the theme's own logo. Defaults to
+ *   false.
  *
- * The logo is the theme's logo.svg, inlined so its fills follow the surface
- * roles. It is decorative: the site name is the link's accessible name.
+ * The theme's own logo.svg is inlined, so its fills follow the surface roles.
+ * Any other logo loads as an image: it may be an uploaded SVG, which must never
+ * become part of the page. It keeps its proportions, and a wide one is scaled
+ * down to fit.
+ *
+ * Either way the logo is decorative: the site name is the link's accessible
+ * name.
  */
 #}
 {% set has_name = name|default('') is not empty %}
-{% set logo_classes = has_name ? 'w-8 lg:w-12' : 'w-16' %}
+{% set has_slogan = slogan|default('') is not empty %}
+{% set has_logo = logo_url|default('') is not empty %}
 {% set logo %}
-  {% if show_logo ?? true %}
-    <span class="{{ logo_classes }} block flex-none *:h-auto *:w-full" data-slot="logo">
+  {% if has_logo and logo_is_default|default(false) %}
+    <span class="{{ has_name ? 'w-8 lg:w-12' : 'w-16' }} block flex-none *:h-auto *:w-full" data-slot="logo">
       {{- source(componentMetadata.path ~ '/../../logo.svg', ignore_missing = true) -}}
+    </span>
+  {% elseif has_logo %}
+    <img class="{{ has_name ? 'max-w-site-logo h-8 w-auto flex-none object-contain object-left lg:h-12' : 'max-h-16 max-w-full' }}" src="{{ logo_url }}" alt="" data-slot="logo">
+  {% endif %}
+{% endset %}
+{% set text %}
+  {% if has_name or has_slogan %}
+    <span class="flex min-w-0 flex-col" data-slot="text">
+      {% if has_name %}
+        <span class="text-site-name" data-slot="name">{{ name }}</span>
+      {% endif %}
+      {% if has_slogan %}
+        <span class="text-site-slogan" data-slot="slogan">{{ slogan }}</span>
+      {% endif %}
     </span>
   {% endif %}
 {% endset %}
 {% if has_name %}
   <a{{ attributes.addClass('text-on-surface', 'hover:text-on-surface', 'flex', 'min-w-0', 'items-center', 'gap-3', 'no-underline').setAttribute('href', url|default('/')).setAttribute('rel', 'home').setAttribute('data-slot', 'site-branding') }}>
     {{ logo }}
-    <span class="flex min-w-0 flex-col" data-slot="text">
-      <span class="text-site-name" data-slot="name">{{ name }}</span>
-      {% if slogan|default('') is not empty %}
-        <span class="text-site-slogan" data-slot="slogan">{{ slogan }}</span>
-      {% endif %}
-    </span>
+    {{ text }}
   </a>
-{% else %}
-  <div{{ attributes.setAttribute('data-slot', 'site-branding') }}>
+{% elseif has_logo or has_slogan %}
+  <div{{ attributes.addClass('flex', 'min-w-0', 'items-center', 'gap-3').setAttribute('data-slot', 'site-branding') }}>
     {{ logo }}
+    {{ text }}
   </div>
 {% endif %}
