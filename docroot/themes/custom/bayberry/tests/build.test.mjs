@@ -23,6 +23,7 @@ import { loadTokens, readTypeStyles } from "../scripts/tokens-to-css.mjs";
 import { classProblem } from "./class-rules.mjs";
 import {
   addClassArguments,
+  classAttributes,
   quoted,
   twigCode,
   twigFiles,
@@ -72,9 +73,7 @@ const ours = (name) => !NOT_OURS.some((pattern) => pattern.test(name));
 function definiteClasses(source) {
   const code = twigCode(source).replace(/default\(\s*(['"]).*?\1/g, "default(");
   return [
-    ...[...source.matchAll(/class="([^"]*)"/g)].map(([, classes]) =>
-      classes.replace(/\{\{[\s\S]*?\}\}/g, " "),
-    ),
+    ...classAttributes(source).map((classes) => classes.replace(/\{\{[\s\S]*?\}\}/g, " ")),
     ...addClassArguments(code).map((args) => quoted(args).join(" ")),
   ].flatMap((classes) => classes.split(/\s+/).filter(Boolean));
 }
@@ -110,6 +109,13 @@ function likelyClasses(source) {
 }
 
 describe("the built stylesheet", () => {
+  it("checks fixed classes on both sides of Twig expressions in either quote style", () => {
+    for (const quote of ["'", '"']) {
+      const source = `<div data-class="other" class = ${quote}flex {{ size|default(${quote}md${quote}) }} p-4.5${quote}>`;
+      assert.deepEqual(definiteClasses(source), ["flex", "p-4.5"]);
+    }
+  });
+
   it("has rules to check", () => {
     assert.ok(built.has("page-width") && built.has("flex"), "the build produced no utilities");
   });
