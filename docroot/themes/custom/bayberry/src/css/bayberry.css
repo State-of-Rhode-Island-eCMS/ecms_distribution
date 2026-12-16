@@ -31,12 +31,11 @@
 @import "../../components/page-header/page-header.tailwind.css";
 @import "../../components/main-navigation/main-navigation.tailwind.css";
 @import "../../components/office-hours/office-hours.tailwind.css";
-@import "../../components/news-list/news-list.tailwind.css";
 @import "../../components/language-select/language-select.tailwind.css";
 @import "../../components/official-bar/official-bar.tailwind.css";
 @import "../../components/user-settings/user-settings.tailwind.css";
 @import "./drupal/local-tasks.css";
-@import "./drupal/user-account.css";
+@import "./drupal/form.css";
 
 @import "../../components/site-branding/site-branding.tailwind.css";
 @import "../../components/signature/signature.tailwind.css";

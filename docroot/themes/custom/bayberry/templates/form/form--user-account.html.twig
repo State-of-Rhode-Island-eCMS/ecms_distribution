@@ -10,8 +10,8 @@
  * - tabs: the primary tabs, which link the three pages.
  * - attributes, children: as in form.html.twig.
  *
- * Fields and buttons are styled in src/css/drupal/user-account.css, scoped to the
- * user-account slot.
+ * The drupal-form class styles the fields and buttons
+ * (src/css/drupal/form.css). The utilities beside it arrange them.
  *
  * @see \Drupal\bayberry\Hook\UserFormHooks
  */
@@ -20,7 +20,7 @@
 <div class="page-width py-section" data-slot="user-account">
   <div class="prose-width flex flex-col gap-8">
     {{ tabs }}
-    <form{{ attributes.addClass('flex', 'flex-col', 'gap-6') }}>
+    <form{{ attributes.addClass('drupal-form', 'flex', 'flex-col', 'gap-6') }}>
       {{ children }}
     </form>
   </div>

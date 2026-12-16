@@ -224,11 +224,25 @@ The scales are closed. A class for a value that isn't a step, such as `p-4.5` or
 | `src/css/drupal/`                       | Markup supplied by Drupal templates, scoped to the template's wrapper.                                                           |
 | `src/css/base/`                         | Element defaults and reduced motion in `elements.css`. Shared focus, page layout and opt-in rich text in dedicated files.        |
 
-Import each `<name>.tailwind.css` once in `src/css/bayberry.css` to compile it into the shared build. Drupal attaches a file named `<name>.css` directly as an SDC asset. Use `@apply` where Drupal supplies the controls and link markup. News List owns its filter styles because it supplies the wrapper.
+Import each `<name>.tailwind.css` once in `src/css/bayberry.css` to compile it into the shared build. Drupal attaches a file named `<name>.css` directly as an SDC asset. Use `@apply` where Drupal supplies the controls and link markup.
 
 Keep the default and alternate values for a stateful property in the same layer. A normal utility wins over a rule in `@layer components`, even when the component selector is more specific. For example, Office Hours keeps all three dot backgrounds and the open-state halo in its component stylesheet. Twig supplies the dot's size and shape. Ordinary component selectors use `@layer components`. Define a component-only type utility with `@utility`. The shared focus ring in `base/focus.css` deliberately sits outside the layers so it stays visible over component shadows and rings.
 
 Scope component CSS to its root and match the part it owns as narrowly as the markup allows. Use `data-slot` for structure, native attributes or `aria-*` for exposed state, and `data-*` for state such as open office hours. Parents own the space between children and the surrounding surface. Children own their internal layout, typography and interactive appearance. Use approved scales, type styles that respond to User Settings, and semantic color roles from the active surface throughout.
+
+### Drupal forms
+
+Drupal renders a form's labels, fields, errors and buttons, so `src/css/drupal/form.css` styles them. Nothing is styled until a template opts in: put `drupal-form` on the element around the fields, and arrange the fields with utilities on the same element.
+
+```twig
+<div class="drupal-form flex flex-wrap items-end gap-3">{{ form }}</div>
+```
+
+Give each form that needs its own arrangement a template in `templates/form/` or `templates/views/`. Don't restyle fields or buttons for one form. A field is never wider than its form, and a long choice, label or button wraps. Check a new form at 320px and 390px with 2× text, with its longest option chosen and with an error.
+
+`templates/misc/status-messages.html.twig` shows Drupal's messages, such as a failed log in. Errors have a bar in the error color. Other messages have the accent color.
+
+Long words break instead of widening the page. `overflow-wrap` on `body` (`elements.css`) does this for all text, so a page title needs no rule of its own.
 
 ### Blocks in the page template
 
@@ -248,7 +262,7 @@ A menu block with "Display title" on shows its label as a heading that names the
 
 ### User account pages
 
-Canvas does not offer the Page title or Primary tabs blocks, so the page template can't show them. On the log in, password reset and registration pages, `UserFormHooks` wraps the form in `templates/form/form--user-account.html.twig`. With the `ecms_sso` recipe, the log in page holds the Azure AD button form, which is wrapped the same way. That template adds the `page-title` band and the primary tabs. A log in form shown in a block on another page is left as it is. Without a Canvas page variant, core's block layout prints the theme's Page title and Primary tabs blocks, so the form is left as it is there too. `templates/navigation/menu-local-tasks.html.twig` and `menu-local-task.html.twig` mark the tabs with `data-slot="tabs"` and `data-active`. The styles live in `src/css/drupal/local-tasks.css` and `src/css/drupal/user-account.css`.
+Canvas does not offer the Page title or Primary tabs blocks, so the page template can't show them. On the log in, password reset and registration pages, `UserFormHooks` wraps the form in `templates/form/form--user-account.html.twig`. With the `ecms_sso` recipe, the log in page holds the Azure AD button form, which is wrapped the same way. That template adds the `page-title` band and the primary tabs. A log in form shown in a block on another page is left as it is. Without a Canvas page variant, core's block layout prints the theme's Page title and Primary tabs blocks, so the form is left as it is there too. `templates/navigation/menu-local-tasks.html.twig` and `menu-local-task.html.twig` mark the tabs with `data-slot="tabs"` and `data-active`. The tabs' styles live in `src/css/drupal/local-tasks.css`. The fields use the [shared form styles](#drupal-forms).
 
 The GTranslate block comes from the `ecms_gtranslate` recipe in Project Browser. Once it is installed, the Official Bar shows the block on every page; there is nothing to place. It shows a globe and "Select Language", as in the ecms theme. Under them is a select of greetings, one for each language in the GTranslate settings. `src/Hook/GtranslateHooks.php` passes those languages to the `language-select` component. `language-select.js` calls GTranslate's own script to translate the page.
 
@@ -296,7 +310,7 @@ The list hands off to components hidden from editors, as the blocks above do:
 | Any full pager | `templates/navigation/pager.html.twig`                   | numbered links, 44px square, `aria-current` marked |
 
 - The teaser display (Manage display → Teaser) shows no fields on purpose. `NewsHooks::preprocessNode()` reads the fields for `news-teaser` and adds the type term's cache tags, so renaming a type updates every cached teaser.
-- Drupal renders the filter's label, select and button, so their styles are in `components/news-list/news-list.tailwind.css`, scoped to the News List filter. The theme has no site-wide form styles yet.
+- The filter's label, select and button use the [shared form styles](#drupal-forms).
 - `NewsHooks::formViewsExposedFormAlter()` labels the dropdown's empty choice "All types" in place of Views' "- Any -". It also adds the `taxonomy_term_list:news_type` cache tag, which core's term filter leaves out, so cached News lists drop when a type is added or renamed.
 
 ### The Governor's pages
