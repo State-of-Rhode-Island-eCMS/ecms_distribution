@@ -60,7 +60,7 @@ templates/               Drupal template overrides; block and menu templates han
 recipes/                 bayberry_* are reusable; bayberry_governor_* are this site's
 scripts/                 the generators and the icon copier
 src/BrandResolver.php    the available palette and brand choices and their fallbacks
-src/Hook/                hook classes: palette and brand, design tokens, page, menu, office hours, news, GTranslate
+src/Hook/                hook classes: palette and brand, logo, design tokens, page, menu, office hours, news, GTranslate
 src/OfficeHours.php      converts Office Hours values for the office-hours component
 tests/                   Node tests; PHP unit and kernel tests in tests/src/
 dist/                    built CSS, and dist/settings/: one small file per font and heading case choice; not committed
@@ -358,7 +358,19 @@ The Signature component writes a name in the script face (Allura, `text-signatur
 
 ### The logo
 
-`logo.svg` is the Rhode Island anchor and stars with the HOPE banner. Each fill is a surface role with a fallback, such as `var(--color-accent, #a87a00)`. Site Branding inlines the file, so the logo takes the colors of the band it sits on, in light and dark mode. Loaded as an image, as Drupal's logo setting does, it falls back to the colors for a white background.
+A site picks its logo in Drupal's theme settings, under "Logo image". Each Site branding block has its own "Site logo" setting, which shows or hides it there. In the Governor's template, the header's logo sits beside the site name and links home. The footer's is decorative.
+
+| Theme setting                              | What Site Branding prints                              |
+| ------------------------------------------ | ------------------------------------------------------ |
+| "Use the logo supplied by the theme" on    | `logo.svg`, inlined                                    |
+| Off, with a custom logo                    | An `<img>` with that URL and empty alt text            |
+| Off, with no custom logo, or a hidden logo | No logo. A block with nothing else left prints nothing |
+
+`logo.svg` is the Rhode Island anchor and stars with the HOPE banner. Each fill is a surface role with a fallback, such as `var(--color-accent, #a87a00)`. Inlined, it takes the colors of the band it sits on, in light and dark mode. Loaded as an image file, it falls back to the colors for a white background.
+
+A custom logo is never inlined, because an uploaded SVG can hold scripts. `LogoHooks` tells the two apart by the theme setting, not by the filename. Beside the site name a custom logo is 32px high, and 48px from the lg breakpoint. On its own it is at most 64px high. It keeps its proportions. A wide one is scaled down to at most 64px wide beside the name on a phone, 192px from lg, and the width of its column in the footer.
+
+A custom logo keeps its own colors, so one file has to be readable on both the header (`primary`) and the footer (`inverse`), in light and dark mode. There is no separate upload for dark surfaces.
 
 ### Social media links
 
