@@ -9,6 +9,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { parse } from "yaml";
 import {
+  checkVariableNames,
   cssVariableName,
   loadTokens,
   readRoles,
@@ -214,14 +215,27 @@ describe("palettes", () => {
       assert.deepEqual(Object.keys(primitives(paletteCss(palette))).sort(), PALETTE_PRIMITIVES);
     });
 
-    it(`${palette} defines nothing but primitives`, () => {
+    it(`${palette} defines nothing but primitives, each a six-digit hex color`, () => {
       // A palette ships as its own file on its own sites, so anything else in
-      // it, such as a role or a rule for one surface, would escape the tests.
-      const declared = [...withoutComments(paletteCss(palette)).matchAll(/(--[\w-]+)\s*:/g)].map(
-        ([, name]) => name,
+      // it, such as a role, a plain property or a rule for one surface, would
+      // escape the tests.
+      const rule = withoutComments(paletteCss(palette))
+        .trim()
+        .match(/^:root\s*\{([^{}]*)\}$/);
+      assert.ok(rule, "A palette is one :root rule");
+      const declarations = rule[1]
+        .split(";")
+        .map((declaration) => declaration.trim())
+        .filter(Boolean);
+      assert.deepEqual(
+        declarations.filter((text) => !/^--bb-[\w-]+:\s*#[0-9a-f]{6}$/i.test(text)),
+        [],
       );
-      assert.deepEqual(declared.sort(), PALETTE_PRIMITIVES);
-      assert.match(withoutComments(paletteCss(palette)).trim(), /^:root\s*\{[^{}]*\}$/);
+      assert.deepEqual(
+        declarations.map((text) => text.split(":")[0]).sort(),
+        PALETTE_PRIMITIVES,
+        "A primitive is missing, extra or declared twice",
+      );
     });
   }
 });
@@ -306,6 +320,13 @@ describe("design tokens", () => {
         .map(({ path, name }) => `${path}: ${name}`),
       [],
     );
+  });
+
+  it("never write the same variable twice", () => {
+    const token = (path) => ({ path, name: cssVariableName(path), source: "test" });
+    assert.throws(() => checkVariableNames([token("a.b-c"), token("a-b.c")]), /both write --a-b-c/);
+    assert.throws(() => checkVariableNames([token("a.b"), token("a.b")]), /both write --a-b/);
+    assert.doesNotThrow(() => checkVariableNames(TOKENS));
   });
 
   it("start with no provider name, so the variable matches Tailwind's", () => {

@@ -1,38 +1,54 @@
 /**
- * Builds the stylesheet and checks that the classes in the Twig files exist.
+ * Builds the stylesheet with the real compiler and checks two things.
  *
  * The scales in tokens/scales.yml are closed: a class for a value that
  * is off a scale (p-4.5, max-w-75), a breakpoint that isn't defined (xl:flex)
  * and a misspelled class all compile to nothing. Tailwind says nothing when
- * that happens, so this test does. Run with `npm test`, which writes the
- * generated CSS first.
+ * that happens, so this test fails when a Twig file has such a class.
+ *
+ * Tailwind only makes a class it finds in the source, so a class that is
+ * missing from the build may just be unused. To test the scales themselves,
+ * this also builds a copy that asks for classes by name, on and off the scales.
+ * A Tailwind upgrade that reopens a scale fails here. Run with `npm test`,
+ * which writes the generated CSS first.
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { loadTokens, readTypeStyles } from "../scripts/tokens-to-css.mjs";
+import { classProblem } from "./class-rules.mjs";
 import { quoted, twigCode, twigFiles, withoutComments } from "./twig.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const output = join(mkdtempSync(join(tmpdir(), "bayberry-")), "bayberry.css");
-execFileSync(
-  process.execPath,
-  ["node_modules/@tailwindcss/cli/dist/index.mjs", "-i", "src/css/bayberry.css", "-o", output],
-  { cwd: root, stdio: "pipe" },
-);
+const scratch = mkdtempSync(join(tmpdir(), "bayberry-"));
 
-/** Every class the built stylesheet has a rule for, with its CSS escapes removed. */
-const built = new Set(
-  [...readFileSync(output, "utf8").matchAll(/\.((?:\\[0-9a-f]{1,6} ?|\\.|[\w-])+)/gi)].map(
-    ([, name]) =>
+/** Compiles a stylesheet with the theme's own Tailwind. */
+function compile(input, name) {
+  const output = join(scratch, name);
+  execFileSync(
+    process.execPath,
+    ["node_modules/@tailwindcss/cli/dist/index.mjs", "-i", input, "-o", output],
+    { cwd: root, stdio: "pipe" },
+  );
+  return readFileSync(output, "utf8");
+}
+
+/** Every class a stylesheet has a rule for, with its CSS escapes removed. */
+const classesIn = (css) =>
+  new Set(
+    [...css.matchAll(/\.((?:\\[0-9a-f]{1,6} ?|\\.|[\w-])+)/gi)].map(([, name]) =>
       name
         .replace(/\\([0-9a-f]{1,6}) ?/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
         .replace(/\\(.)/g, "$1"),
-  ),
-);
+    ),
+  );
+
+const entry = join(root, "src/css/bayberry.css");
+const built = classesIn(compile(entry, "bayberry.css"));
 
 /**
  * Classes that are meant to have no rule here: hooks for scripts and for other
@@ -62,29 +78,32 @@ const VARIANT =
 /** A utility that takes a step of a scale: gap-3.5, size-13, -mt-2, w-1/2, z-10. */
 const STEPPED = /^-?[a-z][a-z-]*-(?:\d+(?:\.\d+)?|\d+\/\d+|px)$/;
 
+/** A word that starts as a utility does, so text-ttile is a misspelled class. */
+const PREFIXED =
+  /^-?(?:text|bg|border|divide|outline|ring|shadow|fill|stroke|accent|decoration|underline|font|tracking|leading|rounded|opacity|[pm][xytrblse]?|gap(?:-[xy])?|space-[xy]|(?:min-|max-)?[wh]|size|basis|inset(?:-[xy])?|grid|col|row|flex|items|justify|content|self|place|order|overflow|object|aspect|whitespace|page-width|prose)-[a-z]/;
+
 /**
  * In the other strings of a template (a class map's values, mostly), the words
- * that can only be classes: one behind a variant, or one that names a step.
- * Most strings there are keys, labels and prop values, which is why this is
- * narrower than definiteClasses().
+ * that can only be classes: one behind a variant, one that names a step, or one
+ * that starts as a utility does. The keys of a map, a default and the arguments
+ * of setAttribute() are not classes, so they are left out.
  */
 function likelyClasses(source) {
-  return quoted(twigCode(source))
+  const code = twigCode(source)
+    .replace(/setAttribute\([^)]*\)/g, "")
+    .replace(/default\(\s*(['"]).*?\1/g, "default(")
+    .replace(/(['"])[\w-]+\1\s*:/g, "");
+  return quoted(code)
     .flatMap((text) => text.split(/\s+/))
-    .filter((word) => VARIANT.test(word) || STEPPED.test(word.replace(/^!|!$/g, "")));
+    .filter((word) => {
+      const utility = word.replace(/^!|!$/g, "");
+      return VARIANT.test(word) || STEPPED.test(utility) || PREFIXED.test(utility);
+    });
 }
 
 describe("the built stylesheet", () => {
   it("has rules to check", () => {
     assert.ok(built.has("page-width") && built.has("flex"), "the build produced no utilities");
-  });
-
-  it("leaves out classes for values that are off the scales", () => {
-    // If one of these appears, a scale has been opened again.
-    assert.deepEqual(
-      ["p-4.5", "gap-7", "max-w-75", "min-h-11", "w-136"].filter((name) => built.has(name)),
-      [],
-    );
   });
 
   for (const [path, raw] of twigFiles()) {
@@ -100,4 +119,115 @@ describe("the built stylesheet", () => {
       );
     });
   }
+});
+
+describe("the compiler, asked for classes by name", () => {
+  const tokens = loadTokens();
+  const keys = (group) =>
+    tokens
+      .filter(({ path }) => path.startsWith(`${group}.`))
+      .map(({ path, name, value }) => ({
+        key: path.slice(group.length + 1).replace("_", "."),
+        variable: name,
+        value,
+      }));
+  const spacing = keys("spacing");
+  const widths = keys("container");
+  const breakpoints = keys("breakpoint");
+  const styles = Object.keys(readTypeStyles(tokens));
+
+  /** Every half step up to 40 that tokens/scales.yml leaves out. */
+  const offSpacing = Array.from({ length: 81 }, (_, i) => String(i / 2))
+    .filter((step) => !spacing.some(({ key }) => key === step))
+    .flatMap((step) => [`p-${step}`, `gap-${step}`, `w-${step}`]);
+
+  /** Classes that must not be usable: Tailwind's defaults and off-scale values. */
+  const OFF_SYSTEM = [
+    ...offSpacing,
+    ...["-mt-7", "max-w-75", "min-h-11", "w-136", "size-13", "inset-7"],
+    ...["max-w-xl", "max-w-7xl", "max-w-prose", "max-w-screen-md", "w-screen"],
+    ...["sm:flex", "xl:flex", "2xl:flex", "max-xl:flex"],
+    ...["text-sm", "text-base", "text-2xl", "text-h1/6", "font-sans", "font-thin"],
+    ...["leading-4", "leading-6", "leading-none", "leading-tight", "tracking-tight"],
+    ...["bg-blue-500", "text-white", "bg-black", "rounded", "rounded-lg"],
+    ...["border-3", "ring-3", "text-on-action/40", "bg-action/40", "bg-heading", "opacity-50"],
+  ];
+
+  const candidates = [
+    ...spacing.map(({ key }) => `p-${key}`),
+    ...widths.map(({ key }) => `max-w-${key}`),
+    ...breakpoints.flatMap(({ key }) => [`${key}:flex`, `max-${key}:flex`]),
+    ...styles.map((style) => `text-${style}`),
+    ...["text-heading", "bg-action", "-mt-4", "w-1/2"],
+    ...OFF_SYSTEM,
+  ];
+  const input = join(scratch, "by-name.css");
+  writeFileSync(
+    input,
+    `@import ${JSON.stringify(entry)};\n@source inline(${JSON.stringify(candidates.join(" "))});\n`,
+  );
+  const css = compile(input, "by-name.out.css");
+  const made = classesIn(css);
+
+  /** A class's rule as one line, to its closing brace at the same depth. */
+  function rule(name) {
+    const start = css.indexOf(`.${name.replace(/[^\w-]/g, "\\$&")} {`);
+    assert.notEqual(start, -1, `${name} has no rule`);
+    let depth = 0;
+    for (let i = css.indexOf("{", start); i < css.length; i++) {
+      if (css[i] === "{") depth++;
+      if (css[i] === "}" && --depth === 0) {
+        return css.slice(start, i + 1).replace(/\s+/g, " ");
+      }
+    }
+    return assert.fail(`${name}'s rule is not closed`);
+  }
+
+  it("makes every step of the spacing scale from its token", () => {
+    for (const { key, variable } of spacing) {
+      assert.ok(rule(`p-${key}`).includes(`padding: var(${variable});`), rule(`p-${key}`));
+    }
+    assert.ok(rule("-mt-4").includes("margin-top: calc(var(--spacing-4) * -1);"));
+  });
+
+  it("makes every width from its token, and keeps fractions", () => {
+    for (const { key, variable } of widths) {
+      assert.ok(rule(`max-w-${key}`).includes(`max-width: var(${variable});`));
+    }
+    assert.match(rule("w-1/2"), /width: calc\(1 \/ 2 \* 100%\);/);
+  });
+
+  it("puts each breakpoint at its token's width", () => {
+    /** The line that opens the block a class's rule is in: the last one indented less. */
+    const query = (name) => {
+      const lines = css.slice(0, css.indexOf(rule(name).split(" {")[0])).split("\n");
+      const indent = lines.pop().length;
+      return lines.findLast((line) => line.trim() && line.search(/\S/) < indent)?.trim();
+    };
+    for (const { key, value } of breakpoints) {
+      assert.equal(query(`${key}:flex`), `@media (width >= ${value}) {`);
+      assert.equal(query(`max-${key}:flex`), `@media (width < ${value}) {`);
+    }
+  });
+
+  it("makes every type style follow the User Settings", () => {
+    for (const style of styles) {
+      assert.match(rule(`text-${style}`), /font-size: [^;]*var\(--fs\)/);
+      assert.match(rule(`text-${style}`), /line-height: [^;]*var\(--lh\)/);
+    }
+  });
+
+  it("makes a color utility read its role from the surface", () => {
+    assert.match(rule("text-heading"), /color: var\(--color-heading\b/);
+    assert.match(rule("bg-action"), /background-color: var\(--color-action\b/);
+  });
+
+  it("makes nothing off the system, unless class-rules.mjs refuses it", () => {
+    // A class listed here compiles, and no rule stops a template from using it.
+    // After a Tailwind upgrade, that means a scale has been opened again.
+    assert.deepEqual(
+      OFF_SYSTEM.filter((name) => made.has(name) && !classProblem(name)),
+      [],
+    );
+  });
 });

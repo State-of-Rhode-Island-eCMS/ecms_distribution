@@ -1,0 +1,168 @@
+/**
+ * Checks the class rules themselves. components.test.mjs applies them to the
+ * theme's templates and stylesheets.
+ */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { readRoles } from "../scripts/tokens-to-css.mjs";
+import {
+  ROLES_FOR,
+  applyProblems,
+  bracketProblem,
+  classProblem,
+  classProblems,
+  pairProblems,
+} from "./class-rules.mjs";
+
+describe("the bracket rule", () => {
+  it("allows state variants and grid templates", () => {
+    const allowed = [
+      "lg:grid-cols-[1fr_1.2fr]",
+      "md:grid-cols-[10rem_1fr]",
+      "group-data-[state=open]/hours:bg-status-open",
+      "has-[[aria-expanded=true]]:overflow-hidden",
+      "max-lg:group-has-[[aria-expanded=true]]/header:fixed",
+      "aria-[current=page]:underline",
+      "[&>p]:mt-4",
+      "@min-[30rem]:flex",
+      "bg-[url(/images/band.jpg)]",
+      "[mask-type:luminance]",
+    ];
+    assert.deepEqual(allowed.map(bracketProblem).filter(Boolean), []);
+  });
+
+  it("refuses colors that aren't roles, type that ignores the settings, breakpoints and lengths", () => {
+    const refused = [
+      "bg-[#fff]",
+      "hover:bg-[var(--color-surface)]",
+      "border-t-[oklch(70%_0.1_200)]",
+      "bg-[red]",
+      "shadow-[0_0_0_2px_#000]",
+      "ring-[color:var(--x)]",
+      "text-[1.3rem]",
+      "text-[var(--color-on-surface)]",
+      "font-[Inter]",
+      "leading-[1.2]",
+      "[color:red]",
+      "[--color-surface:white]",
+      "[font-size:2rem]",
+      "min-[800px]:flex",
+      "max-[40rem]:hidden",
+      "max-w-[40ch]",
+      "border-[3px]",
+      "mt-[1.375rem]",
+      "lg:w-[calc(100%-2rem)]",
+      "[margin:3px]",
+    ];
+    assert.deepEqual(
+      refused.filter((name) => !bracketProblem(name)),
+      [],
+    );
+  });
+});
+
+describe("the class rules", () => {
+  it("allow the classes the system is made of", () => {
+    const allowed = [
+      "text-h1",
+      "text-heading",
+      "hover:text-link-hover",
+      "bg-status-open",
+      "border-border",
+      "border-t-accent",
+      "border-transparent",
+      "accent-action",
+      "border",
+      "border-0",
+      "border-t-4",
+      "ring-2",
+      "w-1/2",
+      "max-w-md",
+      "w-full",
+      "opacity-0",
+      "grid-cols-2",
+    ];
+    assert.deepEqual(allowed.map(classProblem).filter(Boolean), []);
+  });
+
+  it("refuse classes Tailwind makes that step around the system", () => {
+    const refused = [
+      "leading-4",
+      "lg:leading-none",
+      "max-w-prose",
+      "max-w-screen-md",
+      "w-screen",
+      "text-on-action/40",
+      "hover:bg-action/[0.5]",
+      "bg-current/50",
+      "opacity-50",
+      "border-3",
+      "border-b-8",
+      "ring-3",
+    ];
+    assert.deepEqual(
+      refused.filter((name) => !classProblem(name)),
+      [],
+    );
+  });
+
+  it("refuse a role used for something it wasn't made for", () => {
+    const refused = ["bg-heading", "bg-link", "text-border", "text-action", "border-t-tag"];
+    refused.push("fill-action", "shadow-accent", "accent-heading");
+    assert.deepEqual(
+      refused.filter((name) => !classProblem(name)),
+      [],
+    );
+  });
+
+  it("name only roles that surfaces.css defines", () => {
+    const roles = readRoles();
+    const unknown = Object.values(ROLES_FOR)
+      .flat()
+      .filter((role) => !roles.includes(`--color-${role}`));
+    assert.deepEqual(unknown, []);
+  });
+
+  it("keep a fill and its text together, in the same state", () => {
+    const paired = [
+      "bg-action text-on-action hover:bg-action-hover hover:text-on-action-hover",
+      "bg-action text-on-action hover:text-on-action",
+      "text-on-surface hover:bg-on-surface hover:text-surface",
+      "bg-accent h-1",
+    ];
+    const unpaired = [
+      "text-on-action p-4",
+      "bg-action text-heading",
+      "bg-tag text-on-action",
+      "text-on-surface hover:text-surface",
+      "bg-on-surface hover:text-on-action-hover",
+    ];
+    const problems = (classes) => pairProblems(classes.split(" "));
+    assert.deepEqual(paired.flatMap(problems), []);
+    assert.deepEqual(
+      unpaired.filter((classes) => problems(classes).length === 0),
+      [],
+    );
+  });
+
+  it("see a pair that is split over the arguments of addClass()", () => {
+    const tag = (...classes) =>
+      `<span{{ attributes.addClass(${classes.map((name) => `'${name}'`).join(", ")}) }}>`;
+    assert.deepEqual(classProblems(tag("bg-icon-disc", "text-on-icon-disc")), []);
+    assert.equal(classProblems(tag("flex", "text-on-icon-disc")).length, 1);
+    assert.equal(classProblems(tag("text-on-icon-disc")).length, 1);
+  });
+
+  it("allow text-accent only where assistive technology skips it", () => {
+    assert.deepEqual(classProblems('<span class="text-accent" aria-hidden="true">'), []);
+    assert.equal(classProblems('<p class="text-accent">').length, 1);
+    assert.equal(classProblems("{% set note = 'text-accent flex' %}").length, 1);
+    assert.equal(applyProblems(".note { @apply text-accent; }").length, 1);
+  });
+
+  it("read @apply", () => {
+    assert.deepEqual(applyProblems(".a { @apply bg-action text-on-action border-2; }"), []);
+    assert.equal(applyProblems(".a { @apply flex leading-none; }").length, 1);
+    assert.equal(applyProblems(".a { @apply text-on-action; }").length, 1);
+  });
+});

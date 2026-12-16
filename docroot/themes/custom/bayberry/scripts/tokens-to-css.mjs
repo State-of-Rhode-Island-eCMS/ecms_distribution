@@ -168,6 +168,23 @@ export function flatten(node, path = [], inheritedType = undefined, keyPattern =
 }
 
 /**
+ * Throws if two tokens write the same variable. That is a path declared twice,
+ * or two paths that differ only in where the dots are, such as a.b-c and a-b.c.
+ */
+export function checkVariableNames(tokens) {
+  const seen = new Map();
+  for (const { path, name, source } of tokens) {
+    const other = seen.get(name);
+    if (other) {
+      throw new Error(
+        `Tokens "${other.path}" (${other.source}) and "${path}" (${source}) both write ${name}.`,
+      );
+    }
+    seen.set(name, { path, source });
+  }
+}
+
+/**
  * Every token in every source, each with the file it comes from.
  *
  * @return {{path: string, name: string, value: string, type: string, source: string}[]}
@@ -176,15 +193,7 @@ export function loadTokens() {
   const tokens = Object.entries(SOURCES).flatMap(([source, keyPattern]) =>
     flatten(readYaml(source), [], undefined, keyPattern).map((token) => ({ ...token, source })),
   );
-  const seen = new Map();
-  for (const token of tokens) {
-    if (seen.has(token.path)) {
-      throw new Error(
-        `Token "${token.path}" is in both ${seen.get(token.path)} and ${token.source}.`,
-      );
-    }
-    seen.set(token.path, token.source);
-  }
+  checkVariableNames(tokens);
   return tokens;
 }
 
