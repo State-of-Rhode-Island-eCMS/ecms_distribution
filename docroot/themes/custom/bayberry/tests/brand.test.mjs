@@ -21,7 +21,7 @@ import { loadTokens, readTypeStyles } from "../scripts/tokens-to-css.mjs";
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 const FONTS = readFonts();
-const brandHooks = read("src/Hook/BrandHooks.php");
+const brandResolver = read("src/BrandResolver.php");
 
 /** The weights a face covers, from "800" or "100 900". */
 const weights = (face) => {
@@ -150,13 +150,16 @@ describe("brand settings", () => {
     }
   });
 
-  it("default to the same values BrandHooks falls back to", () => {
+  it("default to the same values BrandResolver falls back to", () => {
     const defaults = Object.fromEntries(
       [
-        ...(brandHooks.match(/DEFAULTS = \[([^\]]*)\]/)?.[1] ?? "").matchAll(/'(\w+)' => '(\w+)'/g),
+        ...(brandResolver.match(/DEFAULTS = \[([^\]]*)\]/)?.[1] ?? "").matchAll(
+          /'(\w+)' => '(\w+)'/g,
+        ),
       ].map(([, key, value]) => [key, value]),
     );
     assert.deepEqual(defaults, {
+      palette: settings.palette,
       font_display: settings.font_display,
       font_body: settings.font_body,
       heading_case: settings.heading_case,
@@ -173,20 +176,20 @@ describe("brand settings", () => {
   });
 
   it("use an approved script font for the Signature", () => {
-    const script = brandHooks.match(/SCRIPT_FONT = '([a-z0-9_]+)'/)?.[1];
+    const script = brandResolver.match(/SCRIPT_FONT = '([a-z0-9_]+)'/)?.[1];
     assert.ok(
       FONTS[script]?.roles.includes("script"),
       `"${script}" is not an approved script font`,
     );
   });
 
-  it("agree with BrandHooks on the roles and heading cases", () => {
+  it("agree with BrandResolver on the roles and heading cases", () => {
     const roles = [
-      ...(brandHooks.match(/ROLES = \[([^\]]*)\]/)?.[1] ?? "").matchAll(/'([a-z]+)' =>/g),
+      ...(brandResolver.match(/ROLES = \[([^\]]*)\]/)?.[1] ?? "").matchAll(/'([a-z]+)' =>/g),
     ].map(([, role]) => role);
     assert.deepEqual(roles, SETTABLE_ROLES);
     const cases = [
-      ...(brandHooks.match(/HEADING_CASES = \[([^\]]*)\]/)?.[1] ?? "").matchAll(/'([a-z]+)'/g),
+      ...(brandResolver.match(/HEADING_CASES = \[([^\]]*)\]/)?.[1] ?? "").matchAll(/'([a-z]+)'/g),
     ].map(([, value]) => value);
     assert.deepEqual(cases, HEADING_CASES);
   });

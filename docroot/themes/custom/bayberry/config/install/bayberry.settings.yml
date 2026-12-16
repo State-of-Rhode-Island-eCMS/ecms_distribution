@@ -3,7 +3,7 @@ palette: evergreen
 # The site's brand: its own choices on top of the palette. These are the
 # theme's defaults; a site recipe or Drupal_Admin changes them. Fonts are
 # approved fonts in bayberry.fonts.yml. The same values as
-# BrandHooks::DEFAULTS.
+# BrandResolver::DEFAULTS.
 font_display: system
 font_body: system
 heading_case: none
