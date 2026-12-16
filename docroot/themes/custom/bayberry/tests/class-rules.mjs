@@ -254,7 +254,7 @@ export function pairProblems(classes, { open = false } = {}) {
 
 /** aria-hidden="true", written in the tag or set on its attributes. */
 const ARIA_HIDDEN =
-  /aria-hidden="true"|setAttribute\(\s*(['"])aria-hidden\1\s*,\s*(['"])true\2\s*\)/;
+  /\saria-hidden\s*=\s*(?:"true"|'true')|setAttribute\(\s*(['"])aria-hidden\1\s*,\s*(['"])true\2\s*\)/;
 
 /**
  * text-accent is too light to read on a light surface, and no contrast pair
