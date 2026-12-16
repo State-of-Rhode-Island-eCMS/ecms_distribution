@@ -21,7 +21,14 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { loadTokens, readTypeStyles } from "../scripts/tokens-to-css.mjs";
 import { classProblem } from "./class-rules.mjs";
-import { quoted, twigCode, twigFiles, withoutComments, withoutMapKeys } from "./twig.mjs";
+import {
+  addClassArguments,
+  quoted,
+  twigCode,
+  twigFiles,
+  withoutComments,
+  withoutMapKeys,
+} from "./twig.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const scratch = mkdtempSync(join(tmpdir(), "bayberry-"));
@@ -68,7 +75,7 @@ function definiteClasses(source) {
     ...[...source.matchAll(/class="([^"]*)"/g)].map(([, classes]) =>
       classes.replace(/\{\{[\s\S]*?\}\}/g, " "),
     ),
-    ...[...code.matchAll(/addClass\(([^)]*)/g)].map(([, args]) => quoted(args).join(" ")),
+    ...addClassArguments(code).map((args) => quoted(args).join(" ")),
   ].flatMap((classes) => classes.split(/\s+/).filter(Boolean));
 }
 

@@ -13,18 +13,44 @@ export const twigCode = (source) =>
 /** A template without its {# #} comments. */
 export const withoutComments = (source) => source.replace(/\{#[\s\S]*?#\}/g, "");
 
+/** The code inside a bracket, from just after it to the one that closes it. */
+function enclosed(code, start) {
+  let depth = 1;
+  let quote = null;
+  for (let i = start; i < code.length; i++) {
+    if (quote) {
+      if (code[i] === quote) quote = null;
+    } else if (code[i] === "'" || code[i] === '"') quote = code[i];
+    else if ("([{".includes(code[i])) depth++;
+    else if (")]}".includes(code[i]) && --depth === 0) return code.slice(start, i);
+  }
+  return code.slice(start);
+}
+
+/** What each match of a pattern opens. The pattern ends at the opening bracket. */
+const insideEach = (code, pattern) =>
+  [...code.matchAll(pattern)].map(({ 0: opening, index }) =>
+    enclosed(code, index + opening.length),
+  );
+
+/** The arguments of every addClass(), including any nested call. */
+export const addClassArguments = (code) => insideEach(code, /addClass\(/g);
+
 /**
  * Sets of classes that land on one element: a class attribute, a Twig string
- * (one value of a class map), or all the arguments of one addClass(). This
- * reads the template as text, so it does not follow classes added to the same
- * element in separate steps.
+ * (one value of a class map), all the arguments of one addClass(), or an array
+ * named class or classes, as in link(text, url, { class: [...] }). This reads the
+ * template as text, so it does not follow classes added to the same element in
+ * separate steps.
  */
 export function classLists(source) {
   const code = twigCode(source);
   return [
     ...[...source.matchAll(/class="([^"]*)"/g)].map(([, classes]) => classes),
     ...quoted(code),
-    ...[...code.matchAll(/addClass\(([^)]*)/g)].map(([, args]) => quoted(args).join(" ")),
+    ...[...addClassArguments(code), ...insideEach(code, /class(?:es)?['"]?\s*[:=]\s*\[/g)].map(
+      (list) => quoted(list).join(" "),
+    ),
   ].map((classes) => classes.split(/\s+/));
 }
 

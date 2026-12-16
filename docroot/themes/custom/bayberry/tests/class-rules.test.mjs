@@ -174,6 +174,23 @@ describe("the class rules", () => {
     assert.equal(classProblems(tag("text-on-icon-disc")).length, 1);
   });
 
+  it("read an addClass() past a nested call", () => {
+    const tag = (text) =>
+      `<a{{ attributes.addClass('bg-action', sizes[size|default('md')]|default('p-4'), '${text}') }}>`;
+    assert.deepEqual(classProblems(tag("text-on-action")), []);
+    assert.equal(classProblems(tag("text-heading")).length, 1);
+  });
+
+  it("read an array of classes as one element's", () => {
+    const link = (text) =>
+      `{{ link(label, url, { class: ['data-[state=open]:flex', 'bg-action', '${text}'] }) }}`;
+    assert.deepEqual(classProblems(link("text-on-action")), []);
+    assert.equal(classProblems(link("text-heading")).length, 1);
+    const set = (text) => `{% set classes = ['bg-action', '${text}'] %}`;
+    assert.deepEqual(classProblems(set("text-on-action")), []);
+    assert.equal(classProblems(set("text-heading")).length, 1);
+  });
+
   it("judge a class attribute on its own, whatever the rest of the file pairs", () => {
     const pair = '<a class="bg-action text-on-action">';
     assert.deepEqual(classProblems(pair), []);
@@ -193,6 +210,11 @@ describe("the class rules", () => {
   it("allow text-accent only where assistive technology skips it", () => {
     assert.deepEqual(classProblems('<span class="text-accent" aria-hidden="true">'), []);
     assert.equal(classProblems('<p class="text-accent">').length, 1);
+    const tag = (name, hidden) =>
+      `<${name}{{ attributes.addClass('text-accent').setAttribute('aria-hidden', '${hidden}') }}>`;
+    assert.deepEqual(classProblems(tag("span", "true")), []);
+    assert.deepEqual(classProblems(tag("{{ tag }}", "true")), []);
+    assert.equal(classProblems(tag("span", "false")).length, 1);
     assert.equal(classProblems("{% set note = 'text-accent flex' %}").length, 1);
     assert.equal(applyProblems(".note { @apply text-accent; }").length, 1);
   });
