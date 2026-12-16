@@ -224,4 +224,101 @@ describe("the class rules", () => {
     assert.equal(applyProblems(".a { @apply flex leading-none; }").length, 1);
     assert.equal(applyProblems(".a { @apply text-on-action; }").length, 1);
   });
+
+  describe("check a class attribute's fixed classes with each value of its {{ }}", () => {
+    const allowed = [
+      // With no else branch, the fill may stand alone. It has no text to misread.
+      "p-4 bg-action {{ x ? 'text-on-action' }}",
+      "p-4 {{ on ? 'bg-action text-on-action' : 'bg-tag text-on-tag' }}",
+      "bg-action {{ a ? 'text-on-action' : b ? 'text-on-action p-4' : 'text-on-action p-2' }}",
+      "bg-action {{ (x ? 'text-on-action')|default('text-on-action p-4') }}",
+      'bg-action {{ x ? "text-on-action" : "p-4" }}',
+      "bg-action {{ { a: 'text-on-action', 'text-heading': 'p-4' }[tone] }}",
+      // Compared strings, map keys and default() keys are not classes.
+      "bg-action {{ tone == 'text-heading' ? 'text-on-action' }}",
+      "bg-action {{ tone == 'text-on-tag' ? 'p-4' : 'p-2' }}",
+      "bg-action {{ texts[tone|default('text-on-tag')] }}",
+      // A variable, a map or another {{ }} may hold the other half.
+      "text-on-action {{ fills[tone] }}",
+      "text-on-action {{ fill }}",
+      "bg-action text-on-action {{ x ? 'hover:bg-action-hover' }} {{ hover_text }}",
+      "{{ x ? 'bg-action' : 'bg-tag' }} {{ x ? 'text-on-action' : 'text-on-tag' }}",
+      "bg-action text-on-action {{ x ? 'hover:bg-action-hover' }} {{ x ? 'hover:text-on-action-hover' }}",
+    ];
+    const refused = [
+      "text-heading {{ active ? 'bg-action' }}",
+      "text-heading {{ active ? 'p-4' : 'bg-action' }}",
+      "text-heading {{ a ? 'p-4' : b ? 'bg-action' : 'p-2' }}",
+      "text-heading {{ fill|default('bg-action') }}",
+      "text-heading {{ fill ?? 'bg-action' }}",
+      "text-heading {{ { a: 'bg-action', b: 'p-4' }[tone] }}",
+      // Without the fill, the text has nothing to sit on.
+      "text-on-action {{ x ? 'bg-action' }}",
+      "bg-action text-on-action {{ x ? 'hover:bg-action-hover' }} {{ wide ? 'p-4' : 'p-2' }}",
+      // Nothing a variable adds takes a wrong pair away.
+      "bg-action text-heading {{ size }}",
+      "text-heading {{ active ? 'bg-action' }} {{ size }}",
+    ];
+    for (const classes of allowed) {
+      it(`allow ${classes}`, () => {
+        assert.deepEqual(classProblems(`<a class="${classes}">`), []);
+      });
+    }
+    for (const classes of refused) {
+      it(`refuse ${classes}`, () => {
+        assert.equal(classProblems(`<a class="${classes}">`).length, 1);
+      });
+    }
+  });
+
+  it("allow half a pair in a map that an attribute with the other half prints", () => {
+    const map = "{% set texts = { a: 'text-on-action', b: 'text-on-action p-4' } %}";
+    assert.deepEqual(classProblems(`${map}<a class="bg-action {{ texts[tone] }}">`), []);
+    assert.equal(classProblems(`${map}<a class="bg-tag {{ texts[tone] }}">`).length, 1);
+    assert.equal(classProblems(`${map}<a class="bg-action">`).length, 1);
+  });
+
+  describe("read the colors of one rule's @apply statements together", () => {
+    const allowed = [
+      ".a { @apply bg-action; @apply text-on-action; }",
+      ".a { @apply bg-action text-on-action; &:hover { @apply bg-action-hover text-on-action-hover; } }",
+      ".a { @apply bg-action text-on-action; &:hover { @apply bg-action-hover; @apply text-on-action-hover; } }",
+      ".a { @apply bg-action text-on-action hover:bg-action-hover; &:hover { @apply text-on-action-hover; } }",
+      ".a { @apply bg-action; @media (width >= 40rem) { @apply text-on-action; } }",
+      ".a { @apply bg-action text-on-action; &:hover, &:focus-visible { @apply bg-action-hover; } &:hover { @apply text-on-action-hover; } &:focus-visible { @apply text-on-action-hover; } }",
+      // The later statement wins.
+      ".a { @apply bg-action text-on-action; @apply bg-tag text-on-tag; }",
+      // Another element starts fresh.
+      ".a { @apply bg-action text-on-action; & a { @apply text-heading; } }",
+      ".a { @apply bg-action text-on-action; > span { @apply bg-tag text-on-tag; } }",
+      ".a { @apply bg-action text-on-action; &:hover span { @apply text-heading; } }",
+      ".a { @apply bg-action text-on-action; .b { @apply text-heading; } }",
+      "@layer components { .a { @apply bg-action text-on-action; } .b { @apply text-heading; } }",
+      // A box drawn beside the text.
+      ".a { @apply text-heading; &::before { @apply bg-accent; } }",
+      ".a { @apply bg-action text-on-action; &:hover::after { @apply bg-status-open; } }",
+      // Braces and semicolons in a string are not the stylesheet's.
+      `.a { @apply bg-action; content: "};"; @apply text-on-action; }`,
+    ];
+    const refused = [
+      ".a { @apply bg-action; @apply text-heading; }",
+      ".a { @apply bg-action; @apply text-heading }",
+      ".a { @apply bg-action text-on-action; &:hover { @apply bg-action-hover; } }",
+      ".a { @apply bg-action text-on-action; &:focus-visible { @apply text-heading; } }",
+      ".a { @apply bg-action text-on-action; &[aria-current='page'] { @apply bg-tag; } }",
+      ".a { @apply bg-action text-on-action; .open & { @apply bg-tag; } }",
+      ".a { @apply bg-action text-on-action; @variant hover { @apply bg-action-hover; } }",
+      ".a { @apply bg-action text-on-action; @media (width >= 40rem) { &:hover { @apply bg-action-hover; } } }",
+      ".a { &:hover { @apply bg-action-hover; } @apply bg-action text-on-action; }",
+      "@utility a { @apply bg-action text-on-action; &:hover { @apply bg-action-hover; } }",
+      ".a { @apply bg-action text-on-action; & a { @apply text-on-action; } }",
+      ".a { @apply bg-action text-on-action; &::after { @apply text-heading; } }",
+    ];
+    for (const css of allowed) {
+      it(`allow ${css}`, () => assert.deepEqual(applyProblems(css), []));
+    }
+    for (const css of refused) {
+      it(`refuse ${css}`, () => assert.equal(applyProblems(css).length, 1));
+    }
+  });
 });
