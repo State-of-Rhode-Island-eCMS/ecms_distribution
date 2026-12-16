@@ -10,7 +10,8 @@
 # by the visitor's User Settings (--fs and --lh, see typography.css), so a
 # style can't forget them. font-size is a size token, or a min and a max for a
 # fluid style, which grows from its min at a 20rem viewport to its max at
-# 60rem.
+# 60rem. Name the two tokens after the style, text.h1-min and text.h1-max:
+# DesignTokenHooks finds them that way when a site overrides one.
 #
 # Letter spacing uses the two steps in src/css/base/theme.css: the token format
 # has no em unit.

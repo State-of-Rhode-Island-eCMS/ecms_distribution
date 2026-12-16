@@ -8,7 +8,7 @@
  * These rules refuse those, in Twig and in @apply.
  */
 import { readRoles } from "../scripts/tokens-to-css.mjs";
-import { classLists } from "./twig.mjs";
+import { classLists, completeClassLists } from "./twig.mjs";
 
 /**
  * Splits a class into its variants and its utility, at the colons outside
@@ -109,6 +109,9 @@ const TEXT_ON = {
 };
 const FILL_UNDER = Object.fromEntries(Object.entries(TEXT_ON).map(([fill, text]) => [text, fill]));
 
+/** Fills for a dot or a bar. Their contrast is tested as a mark's, not under text. */
+const MARK_FILLS = ["status-open", "status-closed"];
+
 const LINES = [
   "border",
   "border-strong",
@@ -138,7 +141,7 @@ export const ROLES_FOR = {
     "accent",
     ...Object.values(TEXT_ON),
   ],
-  bg: ["surface", "status-open", "status-closed", ...Object.keys(TEXT_ON)],
+  bg: ["surface", ...MARK_FILLS, ...Object.keys(TEXT_ON)],
   border: LINES,
   divide: LINES,
   outline: LINES,
@@ -148,7 +151,7 @@ export const ROLES_FOR = {
 };
 
 const COLOR_KIND =
-  "text|bg|border(?:-[xytrblse])?|divide|outline|ring(?:-offset)?|inset-ring|shadow|inset-shadow|drop-shadow|text-shadow|fill|stroke|decoration|accent|caret|placeholder|from|via|to";
+  "text|bg|border(?:-(?:[xytrblse]|b[se]))?|divide|outline|ring(?:-offset)?|inset-ring|shadow|inset-shadow|drop-shadow|text-shadow|fill|stroke|decoration|accent|caret|placeholder|from|via|to";
 const ROLE_UTILITY = new RegExp(`^(${COLOR_KIND})-(${ROLES.join("|")})$`);
 const FADED_COLOR = new RegExp(`^(?:${COLOR_KIND})-[a-z-]+/`);
 
@@ -172,7 +175,9 @@ export function classProblem(name) {
   if (/^-?leading-/.test(utility)) {
     return `${name} ignores the line-height setting; use a type style, such as text-body`;
   }
-  if (/^(?:min-|max-)?w-(?:prose|screen(?:-[\w-]+)?)$/.test(utility)) {
+  if (
+    /^(?:(?:min-|max-)?(?:w|inline)|size)-(?:prose|screen(?:-[\w-]+)?|[dsl]v[wh])$/.test(utility)
+  ) {
     return `${name} is not one of the theme's widths`;
   }
   if (FADED_COLOR.test(utility)) {
@@ -195,35 +200,57 @@ export function classProblem(name) {
   return null;
 }
 
+/** Variants for a box that is drawn beside the element's text, not behind it. */
+const SEPARATE_BOX = ["before", "after", "backdrop"];
+
 /**
  * What is wrong with the colors that land on one element. Text made for a fill
- * needs that fill, and a fill takes only its own text. A class with no variant
- * also applies in each of the element's states.
+ * needs that fill, and a fill takes only its own text.
+ *
+ * Each state is checked with the fill and the text it shows. A state that sets
+ * only one of them keeps the other from the closest state it is part of:
+ * lg:hover: from lg: or hover:, and then from the classes with no variant.
  */
 export function pairProblems(classes) {
   const colors = classes.flatMap((name) => {
-    const [variant, utility] = variantAndUtility(name);
+    const variants = splitClass(name).slice(0, -1);
+    const [prefix, utility] = variantAndUtility(name);
     const color = utility.match(ROLE_UTILITY);
-    return color ? [{ name, variant, kind: color[1], role: color[2] }] : [];
+    return color ? [{ name, variants, prefix, kind: color[1], role: color[2] }] : [];
   });
-  const has = (kind, role, variant) =>
-    colors.some(
-      (color) =>
-        color.kind === kind && color.role === role && ["", variant].includes(color.variant),
+  /** The colors of one kind that a state shows: those with the most of its variants. */
+  const shown = (kind, state) => {
+    const applying = colors.filter(
+      (color) => color.kind === kind && color.variants.every((variant) => state.includes(variant)),
     );
-  return colors.flatMap(({ name, variant, kind, role }) => {
-    if (kind === "text" && role in FILL_UNDER && !has("bg", FILL_UNDER[role], variant)) {
-      return [`${name} needs ${variant}bg-${FILL_UNDER[role]} on the same element`];
-    }
-    if (kind === "bg" && role in TEXT_ON) {
-      return colors
-        .filter((text) => text.kind === "text" && text.variant === variant)
-        .filter((text) => text.role !== TEXT_ON[role])
-        .map((text) => `${text.name} is on ${name}, which takes text-${TEXT_ON[role]}`);
-    }
-    return [];
+    const closest = Math.max(...applying.map(({ variants }) => variants.length));
+    return applying.filter(({ variants }) => variants.length === closest);
+  };
+  const problems = colors.flatMap(({ variants: state, prefix }) => {
+    const box = state.filter((variant) => SEPARATE_BOX.includes(variant));
+    const fills = shown("bg", state);
+    const texts = shown("text", state).filter(({ variants }) =>
+      box.every((variant) => variants.includes(variant)),
+    );
+    return texts.flatMap((text) => {
+      const wrong = fills.flatMap(({ name, role }) => {
+        if (MARK_FILLS.includes(role)) return [`${text.name} is on ${name}, which takes no text`];
+        return role in TEXT_ON && text.role !== TEXT_ON[role]
+          ? [`${text.name} is on ${name}, which takes text-${TEXT_ON[role]}`]
+          : [];
+      });
+      const fill = FILL_UNDER[text.role];
+      return wrong.length === 0 && fill && !fills.some(({ role }) => role === fill)
+        ? [`${text.name} needs ${prefix}bg-${fill} on the same element`]
+        : wrong;
+    });
   });
+  return [...new Set(problems)];
 }
+
+/** aria-hidden="true", written in the tag or set on its attributes. */
+const ARIA_HIDDEN =
+  /aria-hidden="true"|setAttribute\(\s*(['"])aria-hidden\1\s*,\s*(['"])true\2\s*\)/;
 
 /**
  * text-accent is too light to read on a light surface, and no contrast pair
@@ -231,8 +258,8 @@ export function pairProblems(classes) {
  */
 function accentTextProblems(source) {
   const uses = (text) => text.match(/(?<![\w-])text-accent(?![\w-])/g)?.length ?? 0;
-  const decorative = [...source.matchAll(/<[a-z][^>]*>/g)]
-    .filter(([tag]) => tag.includes('aria-hidden="true"'))
+  const decorative = [...source.matchAll(/<(?:[a-z]|\{\{)[^>]*>/g)]
+    .filter(([tag]) => ARIA_HIDDEN.test(tag))
     .reduce((total, [tag]) => total + uses(tag), 0);
   return uses(source) > decorative
     ? ['text-accent is for decoration; its tag needs aria-hidden="true"']
@@ -244,8 +271,8 @@ export function classProblems(source) {
   const lists = classLists(source).map((classes) => classes.filter(Boolean));
   // A lone class in a string is one argument of addClass() or one item of an
   // array. classLists() also returns the whole call, so a pair that is split
-  // over arguments counts as together. Only a class that is never seen beside
-  // another is judged alone.
+  // over arguments counts as together. Such a class is judged alone only if it
+  // is never seen beside another. A plain class attribute is always judged.
   const grouped = lists.filter((classes) => classes.length > 1);
   const alone = lists.filter(
     (classes) => classes.length === 1 && !grouped.some((together) => together.includes(classes[0])),
@@ -253,7 +280,7 @@ export function classProblems(source) {
   return [
     ...new Set([
       ...lists.flat().map(classProblem).filter(Boolean),
-      ...[...grouped, ...alone].flatMap(pairProblems),
+      ...[...grouped, ...alone, ...completeClassLists(source)].flatMap(pairProblems),
       ...accentTextProblems(source),
     ]),
   ];

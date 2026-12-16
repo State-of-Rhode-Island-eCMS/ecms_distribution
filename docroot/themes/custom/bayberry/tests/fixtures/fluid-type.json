@@ -1,0 +1,31 @@
+{
+  "//": "The line a fluid heading follows, for a smallest and a largest size. The build (scripts/tokens-to-css.mjs) and DesignTokenHooks each work it out, and the tests of both read these cases.",
+  "cases": [
+    { "name": "the default H1", "min": "2.5rem", "max": "4rem", "line": "calc(1.75rem + 3.75vw)" },
+    {
+      "name": "a larger smallest size",
+      "min": "3rem",
+      "max": "4rem",
+      "line": "calc(2.5rem + 2.5vw)"
+    },
+    {
+      "name": "a line that starts below zero",
+      "min": "1rem",
+      "max": "4rem",
+      "line": "calc(-0.5rem + 7.5vw)"
+    },
+    {
+      "name": "a short range",
+      "min": "1.125rem",
+      "max": "1.25rem",
+      "line": "calc(1.0625rem + 0.3125vw)"
+    },
+    { "name": "one size at every width", "min": "3rem", "max": "3rem", "line": "calc(3rem + 0vw)" },
+    {
+      "name": "pixels, at 16 to the rem",
+      "min": "48px",
+      "max": "4rem",
+      "line": "calc(2.5rem + 2.5vw)"
+    }
+  ]
+}
