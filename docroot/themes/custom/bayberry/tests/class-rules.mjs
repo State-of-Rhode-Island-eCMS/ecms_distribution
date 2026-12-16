@@ -283,8 +283,11 @@ export function classProblems(source) {
   const strings = read(withoutClassAttributes(source)).filter(
     (classes) => classes.length > 1 || !grouped.some((together) => together.includes(classes[0])),
   );
-  // A string may be what an open attribute prints. It is fine if one completes it.
+  // An open attribute may print a string from a {% set %}. The string is fine if
+  // one completes it. addClass() says where its classes go, so it gets no pass.
+  const set = [...source.matchAll(/\{%-?\s*set\s[\s\S]*?%\}/g)].flatMap(([tag]) => quoted(tag));
   const completed = (classes) =>
+    set.includes(classes.join(" ")) &&
     attributes.some(
       (attribute) =>
         attribute.open && pairProblems([...attribute.classes, ...classes]).length === 0,
@@ -334,8 +337,9 @@ function nestedStates(prelude) {
   });
 }
 
-/** The variants that are at-rules. They make a rule no more specific. */
-const AT_RULE_VARIANTS = /(?:\[@[^\]]*\]|(?:max-)?(?:md|lg)):/g;
+/** A variant that is an at-rule, which makes its rule no more specific. */
+const AT_RULE_VARIANT =
+  /^(?:\[?@.*|(?:max-)?(?:md|lg)|print|forced-colors|(?:motion|contrast|supports)-.+)$/s;
 
 /**
  * The classes every rule applies to its element, over all its @apply statements.
@@ -347,7 +351,7 @@ function appliedLists(css) {
   // The blocks that are open, each as the elements it styles and in which state.
   const blocks = [[]];
   let text = "";
-  for (const [token] of css.matchAll(/(["'])[\s\S]*?\1|[{};]|[^{};"']+/g)) {
+  for (const [token] of css.matchAll(/(["'])(?:\\[\s\S]|(?!\1)[^\\])*\1|[{};]|[^{};"']+/g)) {
     if (!/^[{};]$/.test(token)) {
       text += token;
       continue;
@@ -373,11 +377,18 @@ function appliedLists(css) {
       const classes = applied.map((name) => prefix + name);
       // A later statement replaces the color an earlier one set for the same
       // state, or for that state in an at-rule.
-      const set = new Set(colorsIn(classes).map(({ prefix: state, kind }) => state + kind));
+      const key = (variants, kind) => [...variants].sort().concat(kind).join(":");
+      const set = new Set(colorsIn(classes).map(({ variants, kind }) => key(variants, kind)));
       const replaced = (name) =>
         colorsIn([name]).some(
-          ({ prefix: state, kind }) =>
-            set.has(state + kind) || set.has(state.replace(AT_RULE_VARIANTS, "") + kind),
+          ({ variants, kind }) =>
+            set.has(key(variants, kind)) ||
+            set.has(
+              key(
+                variants.filter((variant) => !AT_RULE_VARIANT.test(variant)),
+                kind,
+              ),
+            ),
         );
       element.classes = [...element.classes.filter((name) => !replaced(name)), ...classes];
     }
