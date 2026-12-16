@@ -139,7 +139,10 @@ function possibleValues(expression) {
   if (/^\{_+\[_+$/.test(shape)) {
     return splitOutside(enclosed(code, 1), /,/g)
       .filter(([entry]) => entry.trim())
-      .flatMap(([entry]) => possibleValues(splitOutside(entry, /:/g).at(-1)[0]));
+      .flatMap(([entry]) => {
+        const [[key, colon]] = splitOutside(entry, /:/g);
+        return possibleValues(colon ? entry.slice(key.length + 1) : entry);
+      });
   }
   return [UNKNOWN];
 }

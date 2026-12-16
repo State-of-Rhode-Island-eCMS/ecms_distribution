@@ -258,6 +258,10 @@ describe("the class rules", () => {
       // Nothing a variable adds takes a wrong pair away.
       "bg-action text-heading {{ size }}",
       "text-heading {{ active ? 'bg-action' }} {{ size }}",
+      "text-on-action {{ { a: x ? 'bg-tag' : 'bg-action' }[tone] }}",
+      // A wrong pair in one string is wrong however the string is printed.
+      "{{ (x ? 'bg-action text-heading' : 'p-4')|trim }}",
+      "p-4 {{ 'p-2 ' ~ (x ? 'bg-action text-heading' : 'p-1') }}",
     ];
     for (const classes of allowed) {
       it(`allow ${classes}`, () => {
@@ -288,6 +292,9 @@ describe("the class rules", () => {
       ".a { @apply bg-action text-on-action; &:hover, &:focus-visible { @apply bg-action-hover; } &:hover { @apply text-on-action-hover; } &:focus-visible { @apply text-on-action-hover; } }",
       // The later statement wins.
       ".a { @apply bg-action text-on-action; @apply bg-tag text-on-tag; }",
+      // It also wins over an earlier breakpoint, which is no more specific.
+      ".a { @media print { @apply bg-tag; } @apply bg-action text-on-action; }",
+      ".a { @variant lg { @apply bg-tag; } @apply bg-action text-on-action; }",
       // Another element starts fresh.
       ".a { @apply bg-action text-on-action; & a { @apply text-heading; } }",
       ".a { @apply bg-action text-on-action; > span { @apply bg-tag text-on-tag; } }",
@@ -307,6 +314,8 @@ describe("the class rules", () => {
       ".a { @apply bg-action text-on-action; &:focus-visible { @apply text-heading; } }",
       ".a { @apply bg-action text-on-action; &[aria-current='page'] { @apply bg-tag; } }",
       ".a { @apply bg-action text-on-action; .open & { @apply bg-tag; } }",
+      ".a { @apply bg-action text-heading; a& { @apply bg-action text-on-action; } }",
+      ".a { @apply bg-action text-on-action; @media print { @apply bg-tag; } }",
       ".a { @apply bg-action text-on-action; @variant hover { @apply bg-action-hover; } }",
       ".a { @apply bg-action text-on-action; @media (width >= 40rem) { &:hover { @apply bg-action-hover; } } }",
       ".a { &:hover { @apply bg-action-hover; } @apply bg-action text-on-action; }",
