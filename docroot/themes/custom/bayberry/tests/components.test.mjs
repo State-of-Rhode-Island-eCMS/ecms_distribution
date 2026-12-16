@@ -9,7 +9,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { parse } from "yaml";
 import { ICONS, lucideDir } from "../scripts/icons.mjs";
-import { classLists } from "./twig.mjs";
+import { classLists, twigFiles, withoutComments } from "./twig.mjs";
 
 const componentsDir = new URL("../components/", import.meta.url);
 const names = readdirSync(componentsDir, { withFileTypes: true })
@@ -19,6 +19,15 @@ const names = readdirSync(componentsDir, { withFileTypes: true })
 const file = (name, extension) => new URL(`${name}/${name}.${extension}`, componentsDir);
 const twig = (name) => readFileSync(file(name, "twig"), "utf8");
 const definition = (name) => parse(readFileSync(file(name, "component.yml"), "utf8"));
+
+const cssWithoutComments = (source) => source.replace(/\/\*[\s\S]*?\*\//g, "");
+const selectedSlots = (css) => [
+  ...new Set([...css.matchAll(/\[data-slot\s*=\s*["']([\w-]+)["']\]/g)].map(([, slot]) => slot)),
+];
+const missingSlots = (css, markup) =>
+  selectedSlots(css).filter(
+    (slot) => !markup.includes(`data-slot="${slot}"`) && !markup.includes(`'data-slot', '${slot}'`),
+  );
 
 /** Props that would let an editor set a color directly, bypassing surfaces. */
 const COLOR_PROP_NAMES = ["color", "theme", "dark", "background", "bg"];
@@ -297,29 +306,44 @@ describe("components", () => {
     assert.ok(names.length > 0);
   });
 
-  it("have every data-slot the stylesheets select", () => {
+  it("keep component and template selectors out of element defaults", () => {
+    const defaults = readFileSync(new URL("../src/css/base/elements.css", import.meta.url), "utf8");
+    assert.doesNotMatch(cssWithoutComments(defaults), /\[data-(?:slot|state|active)\b/);
+  });
+
+  it("have every data-slot that shared and Drupal stylesheets select", () => {
     const cssDir = new URL("../src/css/", import.meta.url);
-    const selected = readdirSync(cssDir, { recursive: true })
-      .filter((path) => path.endsWith(".css") && !path.startsWith("generated"))
-      .flatMap((path) => [
-        ...readFileSync(new URL(path, cssDir), "utf8").matchAll(/\[data-slot="([\w-]+)"\]/g),
-      ])
-      .map(([, slot]) => slot);
-    // Theme templates also set slots, for markup Drupal renders.
-    const templatesDir = new URL("../templates/", import.meta.url);
-    const templates = readdirSync(templatesDir, { recursive: true })
-      .filter((path) => path.endsWith(".twig"))
-      .map((path) => readFileSync(new URL(path, templatesDir), "utf8"));
-    const markup = [...names.map(twig), ...templates].join("\n");
-    const missing = [...new Set(selected)].filter(
-      (slot) =>
-        !markup.includes(`data-slot="${slot}"`) && !markup.includes(`'data-slot', '${slot}'`),
+    const markup = twigFiles()
+      .map(([, source]) => withoutComments(source))
+      .join("\n");
+    const missing = ["base", "drupal"].flatMap((dir) =>
+      readdirSync(new URL(`${dir}/`, cssDir))
+        .filter((path) => path.endsWith(".css"))
+        .flatMap((path) =>
+          missingSlots(
+            cssWithoutComments(readFileSync(new URL(`${dir}/${path}`, cssDir), "utf8")),
+            markup,
+          ).map((slot) => `${dir}/${path}: ${slot}`),
+        ),
     );
     assert.deepEqual(missing, []);
   });
 
   for (const name of names) {
     describe(name, () => {
+      const stylesheet = file(name, "tailwind.css");
+      if (existsSync(stylesheet)) {
+        it("uses its own root and slot names in component CSS", () => {
+          const css = cssWithoutComments(readFileSync(stylesheet, "utf8"));
+          const slots = selectedSlots(css);
+          if (slots.length > 0) {
+            assert.match(css, /@layer\s+components\s*\{/);
+            assert.ok(slots.includes(name), `Scope slot selectors to ${name}`);
+          }
+          assert.deepEqual(missingSlots(css, withoutComments(twig(name))), []);
+        });
+      }
+
       it("has a definition and a template named after its folder", () => {
         assert.ok(existsSync(file(name, "component.yml")), `${name}.component.yml is missing`);
         assert.ok(existsSync(file(name, "twig")), `${name}.twig is missing`);

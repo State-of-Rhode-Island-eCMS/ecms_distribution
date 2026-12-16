@@ -6,8 +6,8 @@
  *             and tokens/), the approved fonts (bayberry.fonts.yml) and
  *             base/surfaces.css. It is not committed.
  *
- * A type style only one component uses lives in that component's folder, as
- * <name>.tailwind.css, and is imported at the end.
+ * Component stylesheets and one-off type utilities live in the component's
+ * folder as <name>.tailwind.css. These imports compile into the shared build.
  *
  * A site's palette (src/css/palettes/) and its brand's font and heading case
  * choices (dist/settings/) are not imported here. Each site loads only its
@@ -24,6 +24,20 @@
 @import "./base/typography.css";
 @import "./base/layout.css";
 @import "./base/elements.css";
+@import "./base/focus.css";
+@import "./base/rich-text.css";
+
+/* Component styles, followed by Drupal template styles. */
+@import "../../components/page-header/page-header.tailwind.css";
+@import "../../components/main-navigation/main-navigation.tailwind.css";
+@import "../../components/office-hours/office-hours.tailwind.css";
+@import "../../components/news-list/news-list.tailwind.css";
+@import "../../components/language-select/language-select.tailwind.css";
+@import "../../components/official-bar/official-bar.tailwind.css";
+@import "../../components/user-settings/user-settings.tailwind.css";
+@import "./drupal/local-tasks.css";
+@import "./drupal/user-account.css";
+
 @import "../../components/site-branding/site-branding.tailwind.css";
 @import "../../components/signature/signature.tailwind.css";
 

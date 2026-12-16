@@ -1,0 +1,23 @@
+/*
+ * Language Select. The select is transparent over its face (the globe and
+ * label), so the face shows the focus ring the select would. The open list of
+ * options is drawn by the browser, outside the bar, so it takes the system
+ * colors for the current scheme, not the bar's surface. Translation needs
+ * JavaScript, so without it the component is hidden.
+ */
+@layer components {
+  [data-slot="language-select"] option {
+    color: CanvasText;
+    background-color: Canvas;
+  }
+
+  [data-slot="language-select"]:has([data-slot="select"]:focus-visible) [data-slot="face"] {
+    outline: 3px solid var(--color-focus-ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--color-focus-halo);
+  }
+
+  :root.no-js [data-slot="language-select"] {
+    display: none;
+  }
+}

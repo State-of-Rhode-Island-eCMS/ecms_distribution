@@ -25,7 +25,7 @@ const themeCss = read("src/css/base/theme.css");
 const generatedCss = read("src/css/generated/tokens.css");
 const entryCss = read("src/css/bayberry.css");
 
-/** Type styles that live in a component: components/<name>/<name>.tailwind.css. */
+/** Tailwind source that lives in a component folder. */
 const componentsDir = new URL("../components/", import.meta.url);
 const COMPONENT_STYLES = readdirSync(componentsDir, { recursive: true })
   .filter((file) => file.endsWith(".tailwind.css"))
@@ -283,12 +283,13 @@ describe("type styles", () => {
     );
   });
 
-  it("live in a component only when the stylesheet imports it", () => {
-    assert.ok(COMPONENT_STYLES.length > 0);
-    const missing = COMPONENT_STYLES.filter(
-      (file) => !entryCss.includes(`@import "../../components/${file}";`),
-    );
-    assert.deepEqual(missing, []);
+  it("import each component stylesheet exactly once", () => {
+    const imports = [
+      ...withoutComments(entryCss).matchAll(/@import\s+["']\.\.\/\.\.\/components\/([^"']+)["']/g),
+    ]
+      .map(([, file]) => file)
+      .sort();
+    assert.deepEqual(imports, COMPONENT_STYLES);
   });
 });
 
@@ -512,13 +513,20 @@ describe("scales", () => {
     }
   });
 
-  it("writes no rem value by hand in elements.css or layout.css", () => {
-    // Spacing comes from var(--spacing-*) or a token. Em is fine: it follows
-    // the text it sits in.
-    const raw = ["base/elements.css", "base/layout.css"].flatMap((file) =>
-      [...withoutComments(read(`src/css/${file}`)).matchAll(/[\d.]+rem\b/g)].map(
-        ([value]) => `${file}: ${value}`,
-      ),
+  it("uses tokens instead of literal rem lengths in handwritten CSS", () => {
+    const sources = [
+      ...readdirSync(new URL("../src/css/", import.meta.url), { recursive: true })
+        .filter((file) => /^(?:base|drupal)\/.*\.css$/.test(file))
+        .map((file) => `src/css/${file}`),
+      ...COMPONENT_STYLES.map((file) => `components/${file}`),
+    ];
+    const raw = sources.flatMap((file) =>
+      [
+        ...withoutComments(read(file))
+          // The component typography test checks these sizes against the scale.
+          .replace(/font-size:\s*calc\([\d.]+rem\s*\*\s*var\(--fs\)\);/g, "")
+          .matchAll(/[\d.]+rem\b/g),
+      ].map(([value]) => `${file}: ${value}`),
     );
     assert.deepEqual(raw, []);
   });
