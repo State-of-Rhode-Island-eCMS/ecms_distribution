@@ -1,0 +1,20 @@
+/*
+ * User Settings. The panel shows while the button's
+ * aria-expanded is "true" (user-settings.js sets it). Set here, not with a
+ * hidden utility, which would win over the open state. The settings need
+ * JavaScript, so without it the component is hidden.
+ */
+@layer components {
+  [data-slot="user-settings"]:not(:has([data-slot="toggle"][aria-expanded="true"]))
+    [data-slot="panel"] {
+    display: none;
+  }
+
+  [data-slot="user-settings"] [data-slot="panel"] {
+    max-width: calc(100vw - 2 * var(--spacing-gutter));
+  }
+
+  :root.no-js [data-slot="user-settings"] {
+    display: none;
+  }
+}

@@ -1,0 +1,18 @@
+@layer components {
+  /*
+   * The links have no underline, except the current page's or section's.
+   * Drupal adds aria-current="page" to a link to the current page; the
+   * component adds aria-current="true" to the link for the section the page is
+   * in. Both rules are here, not a no-underline utility on the link, which
+   * would win over the current link's rule.
+   */
+  [data-slot="main-navigation"] a {
+    text-decoration-line: none;
+  }
+
+  [data-slot="main-navigation"] a[aria-current] {
+    text-decoration-line: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.3em;
+  }
+}

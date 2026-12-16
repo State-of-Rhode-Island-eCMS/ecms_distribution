@@ -1,0 +1,18 @@
+/*
+ * Tabs: Drupal's primary and secondary tabs (menu-local-tasks.html.twig).
+ * Drupal renders the links, so they are styled here. The current tab has an
+ * accent bar under it, over the list's bottom border.
+ */
+@layer components {
+  [data-slot="tabs"] a {
+    @apply text-label text-on-surface hover:text-link-hover -mb-0.5 inline-flex min-h-target items-center border-b-4 border-transparent no-underline hover:underline;
+  }
+
+  [data-slot="tabs"] [data-active="true"] a {
+    @apply border-accent text-heading;
+  }
+
+  [data-slot="tabs"][data-level="secondary"] a {
+    @apply mb-0 min-h-10 border-b-2;
+  }
+}

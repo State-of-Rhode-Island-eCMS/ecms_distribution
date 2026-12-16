@@ -44,3 +44,15 @@
     --text-h2-max: var(--text-h3);
   }
 }
+
+/*
+ * Sticky Help Link: below the lg breakpoint it is fixed over the bottom of the
+ * page, so leave room for it there.
+ */
+@layer base {
+  body:has([data-slot="sticky-help-link"]) {
+    @variant max-lg {
+      padding-bottom: var(--spacing-20);
+    }
+  }
+}
