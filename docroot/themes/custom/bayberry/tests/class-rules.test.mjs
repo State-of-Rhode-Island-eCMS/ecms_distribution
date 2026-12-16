@@ -174,14 +174,13 @@ describe("the class rules", () => {
     assert.equal(classProblems(tag("text-on-icon-disc")).length, 1);
   });
 
-  it("judge an element on its own classes, whatever the rest of the file pairs", () => {
+  it("judge a class attribute on its own, whatever the rest of the file pairs", () => {
     const pair = '<a class="bg-action text-on-action">';
     assert.deepEqual(classProblems(pair), []);
     assert.equal(classProblems(`${pair}<p class="text-on-action">`).length, 1);
-    assert.equal(classProblems(`${pair}<p{{ attributes.addClass('text-on-action') }}>`).length, 1);
-    // The fill may come from the variable, so this one can't be judged.
+    // Another call may add the fill, so a lone addClass() can't be judged.
     assert.deepEqual(
-      classProblems(`${pair}<p{{ attributes.addClass(fill, 'text-on-action') }}>`),
+      classProblems(`${pair}<p{{ attributes.addClass('bg-action').addClass('text-on-action') }}>`),
       [],
     );
   });

@@ -142,7 +142,9 @@ class DesignTokenHooks {
   private static function fluidCss(array $overrides): string {
     $sizes = [];
     foreach ($overrides as $token) {
-      $sizes[$token->get('path')] = $token->get('scopes')[':root'] ?? NULL;
+      // Core's value object fills in a missing unit, as toCss() does.
+      $scopes = $token->getScopes();
+      $sizes[$token->get('path')] = $scopes->has(':root') ? $scopes->get(':root')->toDtcg() : NULL;
     }
     $css = '';
     foreach (self::tokens() as $path => $token) {
