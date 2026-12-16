@@ -26,8 +26,17 @@ props:
       title: Slogan
       examples:
         - State of Rhode Island
-    show_logo:
+    logo_url:
+      type: string
+      title: Logo URL
+      description: The logo chosen in the theme settings. Without it there is no logo.
+      examples:
+        - /themes/custom/bayberry/logo.svg
+    logo_is_default:
       type: boolean
-      title: Show the logo
+      title: The logo is the theme's own
+      description: >-
+        The theme's own logo is inlined, so it takes the surface's colors. Any
+        other logo loads as an image.
       examples:
         - true

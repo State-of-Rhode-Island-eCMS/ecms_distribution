@@ -1,5 +1,5 @@
 /*
- * The site name and slogan: type styles only this component uses.
+ * The site name, slogan and custom logo: styles only this component uses.
  *
  * Tailwind source, imported by src/css/bayberry.css. It is not a component
  * stylesheet, and Drupal does not attach it: SDC attaches only
@@ -27,4 +27,17 @@
   /* Wide, not caps: at 12px the caps step makes the slogan longer than the site name. */
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
+}
+
+/*
+ * The widest a custom logo gets beside the site name: twice its height on a
+ * phone and four times from lg, where the main navigation is on the same row.
+ * A wider mark is scaled down to fit, so the name and the menu keep their room.
+ */
+@utility max-w-site-logo {
+  max-width: calc(2 * var(--spacing-8));
+
+  @variant lg {
+    max-width: calc(4 * var(--spacing-12));
+  }
 }
