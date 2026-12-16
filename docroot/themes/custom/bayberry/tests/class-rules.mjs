@@ -8,7 +8,14 @@
  * These rules refuse those, in Twig and in @apply.
  */
 import { readRoles } from "../scripts/tokens-to-css.mjs";
-import { classAttributeSets, classLists, splitOutside, withoutClassAttributes } from "./twig.mjs";
+import {
+  classAttributeSets,
+  classLists,
+  quoted,
+  splitOutside,
+  twigCode,
+  withoutClassAttributes,
+} from "./twig.mjs";
 
 /**
  * Splits a class into its variants and its utility, at the colons outside
@@ -289,6 +296,10 @@ export function classProblems(source) {
         .filter((classes) => !completed(classes))
         .flatMap((classes) => pairProblems(classes)),
       ...attributes.flatMap(({ classes, open }) => pairProblems(classes, { open })),
+      // A wrong pair in one string is wrong wherever the string is printed.
+      ...quoted(twigCode(source)).flatMap((text) =>
+        pairProblems(text.split(/\s+/), { open: true }),
+      ),
       ...accentTextProblems(source),
     ]),
   ];
@@ -312,7 +323,8 @@ function nestedStates(prelude) {
     if (splitOutside(own, /&/g).length === 1) return null;
     const around = selector.slice(0, -own.length).trim();
     const conditions =
-      own.match(/::?[\w-]+(?:\((?:[^()]|\([^()]*\))*\))?|\[[^\]]*\]|[.#][\w-]+/g) ?? [];
+      own.match(/^[a-z][\w-]*|::?[\w-]+(?:\((?:[^()]|\([^()]*\))*\))?|\[[^\]]*\]|[.#][\w-]+/g) ??
+      [];
     return [
       ...(around ? [`[${around} &]`] : []),
       ...conditions.map((condition) =>
@@ -321,6 +333,9 @@ function nestedStates(prelude) {
     ];
   });
 }
+
+/** The variants that are at-rules. They make a rule no more specific. */
+const AT_RULE_VARIANTS = /(?:\[@[^\]]*\]|(?:max-)?(?:md|lg)):/g;
 
 /**
  * The classes every rule applies to its element, over all its @apply statements.
@@ -356,15 +371,15 @@ function appliedLists(css) {
     const applied = statement.match(/^@apply\s+([\s\S]+)$/)?.[1].split(/\s+/) ?? [];
     for (const { element, prefix } of blocks.at(-1)) {
       const classes = applied.map((name) => prefix + name);
-      // A later statement replaces the color an earlier one set for the same state.
-      const key = (color) => `${color.prefix}${color.kind}`;
-      const replaced = colorsIn(classes).map(key);
-      element.classes = [
-        ...element.classes.filter(
-          (name) => !colorsIn([name]).some((c) => replaced.includes(key(c))),
-        ),
-        ...classes,
-      ];
+      // A later statement replaces the color an earlier one set for the same
+      // state, or for that state in an at-rule.
+      const set = new Set(colorsIn(classes).map(({ prefix: state, kind }) => state + kind));
+      const replaced = (name) =>
+        colorsIn([name]).some(
+          ({ prefix: state, kind }) =>
+            set.has(state + kind) || set.has(state.replace(AT_RULE_VARIANTS, "") + kind),
+        );
+      element.classes = [...element.classes.filter((name) => !replaced(name)), ...classes];
     }
     if (token === "}") blocks.pop();
   }
