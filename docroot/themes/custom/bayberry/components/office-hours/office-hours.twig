@@ -11,7 +11,7 @@
  * - timezone: the time zone the hours are in.
  *
  * office-hours.js sets data-state to "open" or "closed", which colors the dot
- * (src/css/base/elements.css).
+ * (office-hours.tailwind.css).
  */
 #}
 <p{{ attributes.addClass('text-body', 'inline-flex', 'items-center', 'gap-2', 'font-bold').setAttribute('data-slot', 'office-hours').setAttribute('data-hours', {week: week|default([]), exceptions: exceptions|default([])}|json_encode).setAttribute('data-timezone', timezone|default('America/New_York')) }}>

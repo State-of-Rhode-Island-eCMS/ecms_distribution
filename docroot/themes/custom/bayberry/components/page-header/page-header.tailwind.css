@@ -1,0 +1,137 @@
+/*
+ * Page Header: the phone menu.
+ *
+ * Below the lg breakpoint the menu opens while the Menu button's aria-expanded
+ * is "true" (page-header.js sets it). The header's row then fills the screen:
+ * the branding and the button stay where they were, and the menu and the tools
+ * wrap onto full-width rows under them. page-header.js makes the rest of the
+ * page inert and holds the header's place in the page.
+ *
+ * Without JavaScript (html.no-js) the button and the menu footer are hidden,
+ * and the navigation is always shown, on a row of its own.
+ *
+ * These sit in the components layer so utilities can still override them.
+ */
+@layer components {
+  /* After the button in the source, but last on screen, so the tools stay in
+     the header row beside the Menu button. */
+  [data-slot="page-header"] [data-slot="menu"] {
+    @variant max-lg {
+      order: 1;
+      flex-basis: 100%;
+      padding-bottom: var(--spacing-4);
+    }
+  }
+
+  :root.no-js [data-slot="page-header"] [data-slot="menu-button"],
+  :root.no-js [data-slot="page-header"] [data-slot="menu-footer"] {
+    display: none;
+  }
+
+  :root.js
+    [data-slot="page-header"]:not(:has([data-slot="menu-button"][aria-expanded="true"]))
+    [data-slot="menu"] {
+    @variant max-lg {
+      display: none;
+    }
+  }
+
+  /* The button names what it does: Menu while closed, Close while open. */
+  :where([data-slot="page-header"])
+    [data-slot="menu-button"][aria-expanded="true"]
+    > [data-slot="menu-label"],
+  :where([data-slot="page-header"])
+    [data-slot="menu-button"]:not([aria-expanded="true"])
+    > [data-slot="close-label"] {
+    display: none;
+  }
+
+  /* No scrolling the page behind the open menu. */
+  :root:has([data-slot="page-header"] [data-slot="menu-button"][aria-expanded="true"]) {
+    @variant max-lg {
+      overflow: hidden;
+    }
+  }
+
+  /*
+   * Above the page. When open, also above the sticky help link (z-30) and
+   * Drupal's admin toolbars (Toolbar's bar is up to 1250 on narrow screens,
+   * Navigation's control bar 499), which would cover the Close button; they
+   * are inert while the menu is open. Set here, not with a z-* utility, which
+   * would win over the open state.
+   */
+  [data-slot="page-header"] {
+    z-index: 20;
+  }
+
+  [data-slot="page-header"]:has([data-slot="menu-button"][aria-expanded="true"]) {
+    @variant max-lg {
+      z-index: 1300;
+    }
+  }
+
+  /* The open header's row fills the screen and scrolls on its own. */
+  [data-slot="page-header"]:has([data-slot="menu-button"][aria-expanded="true"])
+    > [data-slot="container"] {
+    @variant max-lg {
+      position: fixed;
+      inset: 0;
+      max-width: none;
+      align-content: flex-start;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-bottom: calc(var(--spacing-8) + env(safe-area-inset-bottom));
+      background-color: var(--color-surface);
+    }
+  }
+
+  /* The menu's top border runs past the gutters to the edges of the screen. */
+  [data-slot="page-header"]:has([data-slot="menu-button"][aria-expanded="true"])
+    [data-slot="menu"] {
+    @variant max-lg {
+      flex-basis: calc(100% + 2 * var(--spacing-gutter));
+      margin-inline: calc(-1 * var(--spacing-gutter));
+      padding: var(--spacing-2) var(--spacing-gutter) 0;
+      border-top: 1px solid var(--color-border);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="page-header"]:has([data-slot="menu-button"][aria-expanded="true"])
+      [data-slot="menu"] {
+      @variant max-lg {
+        transition:
+          opacity 200ms ease-out,
+          translate 200ms ease-out;
+
+        @starting-style {
+          opacity: 0;
+          translate: 0 calc(var(--spacing-3) * -1);
+        }
+      }
+    }
+  }
+
+  /* Set here, not with utilities, which would win over the no-js rule above. */
+  [data-slot="page-header"] [data-slot="menu-footer"] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-3);
+    margin-top: var(--spacing-8);
+
+    @variant lg {
+      display: none;
+    }
+  }
+
+  /* In the open menu the tools come last, on a row of their own. */
+  [data-slot="page-header"]:has([data-slot="menu-button"][aria-expanded="true"])
+    [data-slot="tools"] {
+    @variant max-lg {
+      order: 2;
+      flex-basis: 100%;
+      margin-top: var(--spacing-6);
+    }
+  }
+}

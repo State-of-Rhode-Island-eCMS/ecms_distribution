@@ -13,7 +13,7 @@
  *
  * It sits in the Official Bar. The globe and label are what shows. The select
  * lies over them, transparent, so a click or tap opens the browser's own list
- * and the keyboard works as on any select. src/css/base/elements.css draws the
+ * and the keyboard works as on any select. language-select.tailwind.css draws the
  * focus ring on the face. Below the md breakpoint only the globe shows; screen
  * readers still hear the label.
  *
@@ -24,7 +24,7 @@
  * The widget slot holds GTranslate's own output, hidden. Its script defines
  * window.doGTranslate(), which language-select.js calls when the value
  * changes. The select is marked translate="no", so the greetings stay as they
- * are. Without JavaScript, src/css/base/elements.css hides the component.
+ * are. Without JavaScript, language-select.tailwind.css hides the component.
  */
 #}
 {% set greetings = {
