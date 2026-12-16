@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\bayberry\Kernel;
 
+use Drupal\bayberry\BrandResolver;
 use Drupal\bayberry\Hook\BrandHooks;
 use Drupal\Core\Form\FormState;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -49,26 +50,11 @@ class BrandHooksTest extends BayberryKernelTestBase {
   ];
 
   /**
-   * Tests the palettes and fonts the theme ships.
-   */
-  public function testRegistries(): void {
-    $palettes = BrandHooks::palettes();
-    $this->assertContains('evergreen', $palettes);
-    $this->assertContains('governor', $palettes);
-    $this->assertContains(BrandHooks::DEFAULT_PALETTE, $palettes);
-
-    $fonts = BrandHooks::fonts();
-    foreach (['system', 'barlow_semi_condensed', 'montserrat', 'roboto_slab', 'work_sans', 'allura'] as $font) {
-      $this->assertArrayHasKey($font, $fonts);
-    }
-  }
-
-  /**
    * Tests that the install config holds the theme's default brand.
    */
   public function testDefaults(): void {
     $settings = $this->config('bayberry.settings');
-    foreach (BrandHooks::DEFAULTS as $key => $value) {
+    foreach (BrandResolver::DEFAULTS as $key => $value) {
       $this->assertSame($value, $settings->get($key));
     }
   }
@@ -95,7 +81,7 @@ class BrandHooksTest extends BayberryKernelTestBase {
     // A font not approved for the role falls back to the default: Barlow Semi
     // Condensed ships only its extrabold weight, so it can't set body text.
     // Neither can a font the theme doesn't ship. The values match the
-    // schema's pattern, so only the hook catches them.
+    // schema's pattern, so the resolver catches them.
     $this->settings(['font_display' => 'removed', 'font_body' => 'barlow_semi_condensed']);
     $files = $this->globalFiles();
     $this->assertSame('dist/settings/font-display-system.css', $files[1]);
@@ -103,7 +89,36 @@ class BrandHooksTest extends BayberryKernelTestBase {
 
     // A palette the theme doesn't ship falls back to the default.
     $this->settings(['palette' => 'removed']);
-    $this->assertSame('src/css/palettes/' . BrandHooks::DEFAULT_PALETTE . '.css', $this->globalFiles()[0]);
+    $this->assertSame(self::DEFAULTS[0], $this->globalFiles()[0]);
+  }
+
+  /**
+   * Tests that the form, library and preloads agree on a partial fallback.
+   */
+  public function testInvalidChoices(): void {
+    $this->settings(['palette' => 'removed', 'font_body' => 'barlow_semi_condensed'] + self::GOVERNOR_SETTINGS);
+    $hooks = $this->hooks(BrandHooks::class);
+    $form = [];
+    $hooks->formSystemThemeSettingsAlter($form, new FormState());
+    $this->assertSame('evergreen', $form['bayberry_palette']['palette']['#default_value']);
+    $this->assertSame('barlow_semi_condensed', $form['bayberry_brand']['font_display']['#default_value']);
+    $this->assertSame('system', $form['bayberry_brand']['font_body']['#default_value']);
+    $this->assertSame('uppercase', $form['bayberry_brand']['heading_case']['#default_value']);
+    $this->assertSame([
+      self::DEFAULTS[0],
+      self::GOVERNOR[1],
+      self::DEFAULTS[2],
+      self::DEFAULTS[3],
+      self::GOVERNOR[4],
+    ], $this->globalFiles());
+
+    $attachments = [];
+    $hooks->pageAttachmentsAlter($attachments);
+    $links = $attachments['#attached']['html_head_link'];
+    $this->assertCount(1, $links);
+    $this->assertStringEndsWith('/assets/fonts/barlow-semi-condensed-latin-800-normal.woff2', $links[0][0]['href']);
+    // Rendering the fallback leaves the saved choice available for diagnosis.
+    $this->assertSame('removed', $this->config('bayberry.settings')->get('palette'));
   }
 
   /**

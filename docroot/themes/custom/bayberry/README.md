@@ -45,7 +45,7 @@ ddev governor-drush uli      # drush against the Governor site
 ## Layout
 
 ```
-bayberry.tokens.yml      the design tokens a site may override (fonts, weights, widths, spaces, type sizes)
+bayberry.tokens.yml      the design tokens a site may override (weights, widths, spaces, type sizes and line heights)
 tokens/                  the scales every site shares, and the type styles; core does not read these
 logo.svg                 the logo, drawn in surface roles (see "The logo" below)
 bayberry.icons.yml       the "bayberry" icon pack for core's Icon API (see "Icons" below)
@@ -59,6 +59,7 @@ components/<name>/       one folder per component: .component.yml, .twig, option
 templates/               Drupal template overrides; block and menu templates hand off to components
 recipes/                 bayberry_* are reusable; bayberry_governor_* are this site's
 scripts/                 the generators and the icon copier
+src/BrandResolver.php    the available palette and brand choices and their fallbacks
 src/Hook/                hook classes: palette and brand, design tokens, page, menu, office hours, news, GTranslate
 src/OfficeHours.php      converts Office Hours values for the office-hours component
 tests/                   Node tests; PHP unit and kernel tests in tests/src/
@@ -134,7 +135,7 @@ The brand settings, at Appearance → Bayberry → Brand:
 | `font_body`    | An approved body font                          | `system`      |
 | `heading_case` | `uppercase`, or `none` to show them as written | `none`        |
 
-A site recipe sets them with the same config action as the palette. `bayberry_governor_site` sets Barlow Semi Condensed, Montserrat and `uppercase`. A setting that isn't valid for its role falls back to the theme default (`BrandHooks::DEFAULTS`, the same values as the install config). The heading case applies to `text-h1`, `text-h2` and the site name; labels, eyebrows and the slogan are uppercase on every site. The script font, used only by the Signature, is Allura on every site.
+A site recipe sets them with the same config action as the palette. `bayberry_governor_site` sets Barlow Semi Condensed, Montserrat and `uppercase`. The heading case applies to `text-h1`, `text-h2` and the site name; labels, eyebrows and the slogan are uppercase on every site. The script font, used only by the Signature, is Allura on every site.
 
 ### Approved fonts
 
@@ -153,9 +154,17 @@ Every approved font's `@font-face` rules are in the shared stylesheet (`npm run 
 
 **Adding a font.** Put its Latin and Latin Extended `woff2` files and its license in `assets/fonts` ([Fontsource](https://fontsource.org/)'s variable packages have both), add an entry to `bayberry.fonts.yml`, and run `npm test`. A display font needs the extrabold weight (800); a body font needs 400 to 800. The tests check the weights, the files and the licenses.
 
+### How Bayberry resolves a brand
+
+`src/BrandResolver.php` lists the choices the settings form offers. It finds palettes in `src/css/palettes/`, filters `bayberry.fonts.yml` by font role and lists the supported heading cases. `BrandResolver::resolve()` takes an array of settings and returns four keys in the same format as `bayberry.settings` — `palette`, `font_display`, `font_body` and `heading_case`. The logo and design token overrides are handled separately.
+
+Each missing or invalid choice falls back independently to its value in `BrandResolver::DEFAULTS`, which matches the theme's install config. For example, if a site selects Barlow Semi Condensed for both roles, the heading keeps Barlow and the body uses System. The palette and heading case stay in effect. Resolution leaves the saved settings untouched.
+
 ### How it loads
 
-`BrandHooks::libraryInfoAlter()` adds the site's palette and one small file per brand choice from `dist/settings/` (such as `font-display-montserrat.css`) to the `bayberry/global` library, after the shared stylesheet. So the page and the Canvas previews both get them, and a site downloads only its own. `BrandHooks` also preloads the heading and body fonts. The theme caches library definitions, and only the settings form clears them, so after changing a setting any other way (a recipe, `drush cset`, a config import) run `drush cr`.
+`src/Hook/BrandHooks.php` reads Drupal configuration and uses the resolver for form defaults, the global library and font preloads. It adds the selected palette and the small files for the fonts and heading case from `dist/settings/` to `bayberry/global` after the shared stylesheet. The public page and Canvas component previews both load that library. A page preloads the first face of each selected heading and body font once. System fonts need no download.
+
+Drupal caches library definitions. The theme settings form clears them when a choice changes. After changing settings through a recipe, `drush cset` or a config import, run `drush cr`.
 
 ## Type
 
