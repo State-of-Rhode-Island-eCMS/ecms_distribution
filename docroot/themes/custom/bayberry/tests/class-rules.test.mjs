@@ -254,6 +254,7 @@ describe("the class rules", () => {
       "text-heading {{ { a: 'bg-action', b: 'p-4' }[tone] }}",
       // Without the fill, the text has nothing to sit on.
       "text-on-action {{ x ? 'bg-action' }}",
+      "text-on-action {{ x ? 'bg-action' : false }}",
       "bg-action text-on-action {{ x ? 'hover:bg-action-hover' }} {{ wide ? 'p-4' : 'p-2' }}",
       // Nothing a variable adds takes a wrong pair away.
       "bg-action text-heading {{ size }}",
@@ -280,6 +281,9 @@ describe("the class rules", () => {
     assert.deepEqual(classProblems(`${map}<a class="bg-action {{ texts[tone] }}">`), []);
     assert.equal(classProblems(`${map}<a class="bg-tag {{ texts[tone] }}">`).length, 1);
     assert.equal(classProblems(`${map}<a class="bg-action">`).length, 1);
+    // addClass() puts its classes on its own element.
+    const added = "<p{{ attributes.addClass('text-on-action') }}>";
+    assert.equal(classProblems(`${added}<a class="bg-action {{ size }}">`).length, 1);
   });
 
   describe("read the colors of one rule's @apply statements together", () => {
@@ -295,6 +299,8 @@ describe("the class rules", () => {
       // It also wins over an earlier breakpoint, which is no more specific.
       ".a { @media print { @apply bg-tag; } @apply bg-action text-on-action; }",
       ".a { @variant lg { @apply bg-tag; } @apply bg-action text-on-action; }",
+      ".a { @apply print:bg-tag; @apply bg-action text-on-action; }",
+      ".a { &:hover { @apply lg:bg-tag; } @apply lg:hover:bg-action lg:hover:text-on-action; }",
       // Another element starts fresh.
       ".a { @apply bg-action text-on-action; & a { @apply text-heading; } }",
       ".a { @apply bg-action text-on-action; > span { @apply bg-tag text-on-tag; } }",
@@ -319,6 +325,7 @@ describe("the class rules", () => {
       ".a { @apply bg-action text-on-action; @variant hover { @apply bg-action-hover; } }",
       ".a { @apply bg-action text-on-action; @media (width >= 40rem) { &:hover { @apply bg-action-hover; } } }",
       ".a { &:hover { @apply bg-action-hover; } @apply bg-action text-on-action; }",
+      String.raw`.a { content: "\""; } .b { @apply bg-action text-heading; } .c { content: ""; }`,
       "@utility a { @apply bg-action text-on-action; &:hover { @apply bg-action-hover; } }",
       ".a { @apply bg-action text-on-action; & a { @apply text-on-action; } }",
       ".a { @apply bg-action text-on-action; &::after { @apply text-heading; } }",

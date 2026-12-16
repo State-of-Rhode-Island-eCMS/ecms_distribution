@@ -134,7 +134,7 @@ function possibleValues(expression) {
   const shape = outline(code);
   if (/^\(_+$/.test(shape)) return possibleValues(code.slice(1, -1));
   if (/^['"]_+$/.test(shape)) return [{ text: code.slice(1, -1), open: code.includes("#{") }];
-  if (/^(?:null|none)?$/i.test(code)) return [{ text: "", open: false }];
+  if (/^(?:null|none|false)?$/i.test(code)) return [{ text: "", open: false }];
   // A map written in place: { a: 'p-4', b: 'p-2' }[size].
   if (/^\{_+\[_+$/.test(shape)) {
     return splitOutside(enclosed(code, 1), /,/g)
