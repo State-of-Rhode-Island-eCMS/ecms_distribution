@@ -21,7 +21,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { loadTokens, readTypeStyles } from "../scripts/tokens-to-css.mjs";
 import { classProblem } from "./class-rules.mjs";
-import { quoted, twigCode, twigFiles, withoutComments } from "./twig.mjs";
+import { quoted, twigCode, twigFiles, withoutComments, withoutMapKeys } from "./twig.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const scratch = mkdtempSync(join(tmpdir(), "bayberry-"));
@@ -89,10 +89,11 @@ const PREFIXED =
  * of setAttribute() are not classes, so they are left out.
  */
 function likelyClasses(source) {
-  const code = twigCode(source)
-    .replace(/setAttribute\([^)]*\)/g, "")
-    .replace(/default\(\s*(['"]).*?\1/g, "default(")
-    .replace(/(['"])[\w-]+\1\s*:/g, "");
+  const code = withoutMapKeys(
+    twigCode(source)
+      .replace(/setAttribute\([^)]*\)/g, "")
+      .replace(/default\(\s*(['"]).*?\1/g, "default("),
+  );
   return quoted(code)
     .flatMap((text) => text.split(/\s+/))
     .filter((word) => {
@@ -146,11 +147,13 @@ describe("the compiler, asked for classes by name", () => {
     ...offSpacing,
     ...["-mt-7", "max-w-75", "min-h-11", "w-136", "size-13", "inset-7"],
     ...["max-w-xl", "max-w-7xl", "max-w-prose", "max-w-screen-md", "w-screen"],
+    ...["w-dvw", "max-w-dvw", "min-w-svw", "w-lvw", "w-dvh", "size-dvw", "inline-dvw"],
     ...["sm:flex", "xl:flex", "2xl:flex", "max-xl:flex"],
     ...["text-sm", "text-base", "text-2xl", "text-h1/6", "font-sans", "font-thin"],
     ...["leading-4", "leading-6", "leading-none", "leading-tight", "tracking-tight"],
     ...["bg-blue-500", "text-white", "bg-black", "rounded", "rounded-lg"],
     ...["border-3", "ring-3", "text-on-action/40", "bg-action/40", "bg-heading", "opacity-50"],
+    ...["border-bs-tag", "border-be-heading"],
   ];
 
   const candidates = [

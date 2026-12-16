@@ -28,6 +28,26 @@ export function classLists(source) {
   ].map((classes) => classes.split(/\s+/));
 }
 
+/**
+ * The sets of classes that are known in full: a class attribute with no {{ }},
+ * or an addClass() whose arguments are all strings.
+ */
+export function completeClassLists(source) {
+  return [
+    ...[...source.matchAll(/class="([^"{]*)"/g)].map(([, classes]) => classes),
+    ...[...twigCode(source).matchAll(/addClass\(((?:\s*(['"])[^'"()]*\2\s*,?)+)\s*\)/g)].map(
+      ([, args]) => quoted(args).join(" "),
+    ),
+  ].map((classes) => classes.split(/\s+/).filter(Boolean));
+}
+
+/**
+ * Twig code without the quoted keys of its maps. A key follows "{" or ",". In
+ * wide ? 'gap-6' : 'gap-4', the first string also stands before a colon, but it
+ * is a value.
+ */
+export const withoutMapKeys = (code) => code.replace(/([{,]\s*)(['"])[\w-]+\2\s*:/g, "$1");
+
 /** Every Twig file in components/ and templates/, as [path from the theme root, source]. */
 export function twigFiles() {
   const root = new URL("../", import.meta.url);
