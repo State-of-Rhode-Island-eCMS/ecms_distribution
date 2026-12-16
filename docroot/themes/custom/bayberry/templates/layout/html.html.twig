@@ -16,6 +16,11 @@
  *   lineHeightModifier  line-height multiplier, 1 and up
  *   wordSpaceModifier   added word spacing in em, 0 and up
  * Values outside the expected range are ignored.
+ *
+ * It also sets js-loading until the page's scripts have run or failed. The Page
+ * Header keeps its phone menu collapsed for that long, so the open menu doesn't
+ * flash before page-header.js is ready. There is no time limit: on a slow
+ * connection the menu would open, then collapse when the scripts arrive.
  */
 #}
 <!DOCTYPE html>
@@ -27,6 +32,10 @@
     <script>
       (function (root) {
         root.classList.replace('no-js', 'js');
+        root.classList.add('js-loading');
+        document.addEventListener('DOMContentLoaded', function () {
+          root.classList.remove('js-loading');
+        });
         var ranges = {
           fontSizeModifier: [1, 3],
           lineHeightModifier: [1, 3],

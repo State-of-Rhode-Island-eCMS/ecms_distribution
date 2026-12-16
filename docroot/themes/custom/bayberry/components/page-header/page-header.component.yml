@@ -5,7 +5,7 @@ group: Layout
 description: |
   The band in the site's primary color at the top of every page: site
   branding, the main navigation and tools such as the language switcher. Below the lg breakpoint the
-  navigation folds into a Menu button that opens a full-screen menu. Place it
+  navigation expands below the branding when the Menu button is activated. Place it
   once, in the page template.
 props:
   type: object

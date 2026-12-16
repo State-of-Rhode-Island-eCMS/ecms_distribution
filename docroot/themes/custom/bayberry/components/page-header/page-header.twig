@@ -14,32 +14,27 @@
  * branding takes only the space left, so its text wraps and the tools stay on
  * the row beside the Menu button.
  *
- * Below the lg breakpoint the Menu button opens the menu: the header grows to
- * fill the screen, with the branding and the button where they were, then the
- * navigation, the menu footer and the tools. page-header.js toggles the
- * button's aria-expanded and makes the rest of the page inert;
- * page-header.tailwind.css lays the menu out from aria-expanded. The menu
- * footer shows only in the open menu.
- *
- * The Menu button comes just before the menu, so the open menu is next in the
- * tab order. Without JavaScript the button and the menu footer are hidden, and
- * the navigation is always shown.
+ * Below lg the menu expands below the branding and pushes the page down.
+ * The toggle starts hidden. page-header.js reveals it after attaching its
+ * handlers. The menu is collapsed while the page loads; without the behavior,
+ * navigation and contact details are then shown.
+ * aria-expanded controls both menu visibility and the button label.
  */
 #}
 {% set menu_id = 'page-header-menu'|clean_unique_id %}
 {% set menu_footer_content %}{% block menu_footer %}{% endblock %}{% endset %}
 {% set tools_content %}{% block tools %}{% endblock %}{% endset %}
-<header{{ attributes.addClass('relative').setAttribute('data-surface', 'primary').setAttribute('data-slot', 'page-header') }}>
+<header{{ attributes.addClass('relative', 'border-b', 'border-border').setAttribute('data-surface', 'primary').setAttribute('data-slot', 'page-header') }}>
   <div class="page-width min-h-20 flex flex-wrap items-center gap-x-3" data-slot="container">
     <div class="min-h-20 me-auto flex min-w-0 items-center py-2 max-lg:flex-1 max-lg:basis-0" data-slot="branding">{% block branding %}{% endblock %}</div>
-    <button type="button" class="text-label text-on-surface ring-on-surface aria-expanded:bg-on-surface aria-expanded:text-surface min-h-target cursor-pointer px-3 ring-2 ring-inset lg:hidden" aria-expanded="false" aria-controls="{{ menu_id }}" data-slot="menu-button">
+    <button type="button" hidden class="text-label text-on-surface ring-on-surface aria-expanded:bg-on-surface aria-expanded:text-surface min-h-target cursor-pointer px-3 ring-2 ring-inset lg:hidden" aria-expanded="false" aria-controls="{{ menu_id }}" data-slot="menu-button">
       <span data-slot="menu-label">{{ menu_label|default('Menu'|t) }}</span>
       <span data-slot="close-label">{{ close_label|default('Close'|t) }}</span>
     </button>
-    <div id="{{ menu_id }}" data-slot="menu">
+    <div id="{{ menu_id }}" class="max-lg:order-1 max-lg:basis-full max-lg:pb-4" data-slot="menu">
       <div data-slot="navigation">{% block navigation %}{% endblock %}</div>
       {% if menu_footer_content|trim %}
-        <div data-slot="menu-footer">{{ menu_footer_content }}</div>
+        <div class="mt-4 flex flex-col items-start gap-3 lg:hidden" data-slot="menu-footer">{{ menu_footer_content }}</div>
       {% endif %}
     </div>
     {% if tools_content|trim %}

@@ -19,7 +19,7 @@
  * (templates/block/block--system-menu-block.html.twig), not from here.
  */
 #}
-{% set link_classes = 'max-lg:text-h2 text-link hover:text-link-hover border-border block border-b py-4 hover:underline lg:border-0 lg:py-2 lg:text-small lg:font-medium' %}
+{% set link_classes = 'max-lg:text-title text-link hover:text-link-hover border-border block border-b py-4 hover:underline lg:border-0 lg:py-2 lg:text-small lg:font-medium' %}
 {% if items|default([]) is not empty %}
   <ul{{ attributes.addClass('lg:flex', 'lg:items-center', 'lg:gap-5').setAttribute('data-slot', 'main-navigation') }}>
     {% for item in items %}
