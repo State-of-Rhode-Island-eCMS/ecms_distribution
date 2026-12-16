@@ -329,6 +329,37 @@ describe("components", () => {
     assert.deepEqual(missing, []);
   });
 
+  it("style Drupal's fields and buttons in form.css alone", () => {
+    const fields = /\.form-(?:item|text|select|submit|actions)\b|\[type\s*=\s*["']?submit/;
+    const sheets = [
+      ...["base", "drupal"].flatMap((dir) =>
+        readdirSync(new URL(`../src/css/${dir}/`, import.meta.url)).map(
+          (path) => `../src/css/${dir}/${path}`,
+        ),
+      ),
+      ...names
+        .filter((name) => existsSync(file(name, "tailwind.css")))
+        .map((name) => `../components/${name}/${name}.tailwind.css`),
+    ];
+    const styled = sheets.filter((path) =>
+      fields.test(cssWithoutComments(readFileSync(new URL(path, import.meta.url), "utf8"))),
+    );
+    assert.deepEqual(styled, ["../src/css/drupal/form.css"]);
+  });
+
+  it("opt every form template into the shared form styles", () => {
+    const forms = twigFiles().filter(([path]) =>
+      /(?:^|\/)(?:form|views-exposed-form)--[\w-]+\.html\.twig$/.test(path),
+    );
+    assert.ok(forms.length >= 2, "no form templates found");
+    assert.deepEqual(
+      forms
+        .filter(([, source]) => !/\bdrupal-form\b/.test(withoutComments(source)))
+        .map(([path]) => path),
+      [],
+    );
+  });
+
   for (const name of names) {
     describe(name, () => {
       const stylesheet = file(name, "tailwind.css");
