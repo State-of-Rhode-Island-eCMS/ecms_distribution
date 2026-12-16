@@ -9,6 +9,8 @@
   body {
     background-color: var(--color-surface);
     color: var(--color-on-surface);
+    /* A word wider than its container breaks instead of widening the page. */
+    overflow-wrap: break-word;
   }
 
   a {

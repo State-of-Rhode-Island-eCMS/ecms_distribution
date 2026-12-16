@@ -1,0 +1,90 @@
+/*
+ * Drupal forms. Drupal renders the labels, fields and buttons, so they are
+ * styled here rather than in Twig. A template opts in with the drupal-form
+ * class on the element around its fields, and arranges those fields with
+ * utilities on the same element. See form--user-account.html.twig and
+ * views-exposed-form--news.html.twig.
+ */
+@layer components {
+  .drupal-form {
+    /* A long option or label must not make a field wider than its form. */
+    .form-item {
+      @apply flex max-w-full min-w-0 flex-col gap-1.5;
+    }
+
+    label {
+      @apply text-label text-on-surface;
+    }
+
+    .form-required::after {
+      @apply text-error ml-1;
+      content: "*";
+    }
+
+    /* :where() keeps this rule weak, so the rules for a state below win. */
+    :where(
+      input:is(
+        [type="text"],
+        [type="email"],
+        [type="password"],
+        [type="search"],
+        [type="tel"],
+        [type="url"],
+        [type="number"],
+        [type="date"]
+      ),
+      textarea,
+      select
+    ) {
+      @apply text-body bg-field text-on-field border-field-border min-h-target w-full border-2 px-3 py-2;
+    }
+
+    select:not([multiple]) {
+      @apply pr-10;
+      appearance: none;
+      /* A long choice wraps where the browser allows it, and is cut with an
+         ellipsis where it doesn't. */
+      text-overflow: ellipsis;
+      white-space: normal;
+      /* A chevron in the field's text color. */
+      background-image:
+        linear-gradient(45deg, transparent 50%, currentColor 50%),
+        linear-gradient(135deg, currentColor 50%, transparent 50%);
+      background-position:
+        calc(100% - var(--spacing-5)) 50%,
+        calc(100% - var(--spacing-5) + var(--spacing-1_5)) 50%;
+      background-size: var(--spacing-1_5) var(--spacing-1_5);
+      background-repeat: no-repeat;
+
+      /* High contrast modes drop the gradients, so the browser draws its own arrow. */
+      @media (forced-colors: active) {
+        appearance: auto;
+      }
+    }
+
+    /* Drupal sets aria-invalid on every field that fails validation. */
+    [aria-invalid="true"] {
+      @apply border-error;
+    }
+
+    .form-item--error-message {
+      @apply text-small text-error font-bold;
+    }
+
+    .description {
+      @apply text-small text-on-surface-muted;
+    }
+
+    .form-type-checkbox {
+      @apply flex-row items-center gap-2;
+    }
+
+    .form-actions {
+      @apply flex max-w-full flex-wrap gap-4;
+    }
+
+    [type="submit"] {
+      @apply text-label bg-action text-on-action border-action hover:bg-action-hover hover:text-on-action-hover hover:border-action-hover min-h-target max-w-full cursor-pointer border-2 px-6 py-2 whitespace-normal;
+    }
+  }
+}
