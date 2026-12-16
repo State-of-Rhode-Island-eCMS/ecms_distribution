@@ -86,6 +86,27 @@ class DesignTokenHooksTest extends BayberryKernelTestBase {
   }
 
   /**
+   * Tests a size with no unit, which core reads as px.
+   */
+  public function testFluidHeadingWithoutUnit(): void {
+    $token = $this->container->get('entity_type.manager')->getStorage('design_token')->create([
+      'id' => 'h1_min',
+      'path' => 'text.h1-min',
+      'type' => 'dimension',
+      'scopes' => [':root' => ['value' => 48]],
+    ]);
+    // A recipe or a config import saves the config as written. Any other save
+    // fills in the unit.
+    $token->setSyncing(TRUE)->save();
+
+    $attachments = [];
+    $this->hooks(DesignTokenHooks::class)->pageAttachmentsAlter($attachments);
+    $css = (string) $attachments['#attached']['html_head'][0][0]['#value'];
+    $this->assertStringContainsString('--text-h1-min:48px;', $css);
+    $this->assertStringContainsString('--text-h1-fluid:calc(2.5rem + 2.5vw);', $css);
+  }
+
+  /**
    * Tests the line against the cases the build is tested with.
    */
   public function testFluidLineMatchesTheBuild(): void {

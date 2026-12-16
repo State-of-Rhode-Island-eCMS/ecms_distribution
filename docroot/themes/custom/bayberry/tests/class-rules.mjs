@@ -268,7 +268,7 @@ export function classProblems(source) {
   // A lone class in a string is one argument of addClass() or one item of an
   // array. classLists() also returns the whole call, so a pair that is split
   // over arguments counts as together. Such a class is judged alone only if it
-  // is never seen beside another. A list that is complete is always judged.
+  // is never seen beside another. A plain class attribute is always judged.
   const grouped = lists.filter((classes) => classes.length > 1);
   const alone = lists.filter(
     (classes) => classes.length === 1 && !grouped.some((together) => together.includes(classes[0])),

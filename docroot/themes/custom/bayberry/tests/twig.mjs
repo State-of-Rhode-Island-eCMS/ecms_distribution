@@ -29,17 +29,13 @@ export function classLists(source) {
 }
 
 /**
- * The sets of classes that are known in full: a class attribute with no {{ }},
- * or an addClass() whose arguments are all strings.
+ * The class attributes with no {{ }}, which hold all of their element's classes.
+ * An addClass() may not: another call can add more to the same element.
  */
-export function completeClassLists(source) {
-  return [
-    ...[...source.matchAll(/class="([^"{]*)"/g)].map(([, classes]) => classes),
-    ...[...twigCode(source).matchAll(/addClass\(((?:\s*(['"])[^'"()]*\2\s*,?)+)\s*\)/g)].map(
-      ([, args]) => quoted(args).join(" "),
-    ),
-  ].map((classes) => classes.split(/\s+/).filter(Boolean));
-}
+export const completeClassLists = (source) =>
+  [...source.matchAll(/class="([^"{]*)"/g)].map(([, classes]) =>
+    classes.split(/\s+/).filter(Boolean),
+  );
 
 /**
  * Twig code without the quoted keys of its maps. A key follows "{" or ",". In
