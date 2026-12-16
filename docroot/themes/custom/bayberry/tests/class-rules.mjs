@@ -248,14 +248,18 @@ export function pairProblems(classes) {
   return [...new Set(problems)];
 }
 
+/** aria-hidden="true", written in the tag or set on its attributes. */
+const ARIA_HIDDEN =
+  /aria-hidden="true"|setAttribute\(\s*(['"])aria-hidden\1\s*,\s*(['"])true\2\s*\)/;
+
 /**
  * text-accent is too light to read on a light surface, and no contrast pair
  * covers it. It may color only what assistive technology skips.
  */
 function accentTextProblems(source) {
   const uses = (text) => text.match(/(?<![\w-])text-accent(?![\w-])/g)?.length ?? 0;
-  const decorative = [...source.matchAll(/<[a-z][^>]*>/g)]
-    .filter(([tag]) => tag.includes('aria-hidden="true"'))
+  const decorative = [...source.matchAll(/<(?:[a-z]|\{\{)[^>]*>/g)]
+    .filter(([tag]) => ARIA_HIDDEN.test(tag))
     .reduce((total, [tag]) => total + uses(tag), 0);
   return uses(source) > decorative
     ? ['text-accent is for decoration; its tag needs aria-hidden="true"']
