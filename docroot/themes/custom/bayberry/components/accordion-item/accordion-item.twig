@@ -36,7 +36,7 @@
     <span class="text-h3 text-heading px-1.5 [details[open]>summary>&]:hidden" aria-hidden="true" data-slot="marker-closed">+</span>
     <span class="text-h3 text-heading px-1.5 [details:not([open])>summary>&]:hidden" aria-hidden="true" data-slot="marker-open">&minus;</span>
   </summary>
-  <div class="{{ has_icon ? 'ms-10 ps-3' : '' }} pb-4" data-slot="content">
+  <div class="{{ has_icon ? 'ms-icon-sm ps-3' : '' }} pb-4" data-slot="content">
     {% block content %}{% endblock %}
   </div>
 </details>

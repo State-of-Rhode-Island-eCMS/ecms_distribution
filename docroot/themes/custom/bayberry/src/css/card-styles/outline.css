@@ -1,0 +1,22 @@
+/*
+ * Card style "outline": a thin border on all four sides, and plain line icons
+ * in the link color.
+ *
+ * See accent.css for how these files work.
+ */
+:root,
+[data-surface] {
+  --card-rule: var(--color-border);
+  --card-rule-hover: var(--color-action);
+  --icon-fill: var(--color-surface);
+  --icon-color: var(--color-link);
+}
+
+:root {
+  --card-border-width: 1px;
+  --card-rule-width: 1px;
+  --icon-box-md: var(--spacing-8);
+  --icon-line-md: var(--spacing-8);
+  --icon-box-sm: var(--spacing-6);
+  --icon-line-sm: var(--spacing-6);
+}

@@ -49,18 +49,24 @@ class BrandResolverTest extends UnitTestCase {
       'font_display' => 'allura',
       'font_body' => 'barlow_semi_condensed',
       'heading_case' => 'lowercase',
+      'card_style' => 'shadow',
+      'footer_edge' => 'zigzag',
     ]));
     $this->assertSame($resolver->choices(), $resolver->validate([
       'palette' => TRUE,
       'font_display' => ['system'],
       'font_body' => NULL,
       'heading_case' => 0,
+      'card_style' => FALSE,
+      'footer_edge' => ['wave'],
     ]));
     $this->assertSame([], $resolver->validate([
       'palette' => 'governor',
       'font_display' => 'roboto_slab',
       'font_body' => 'work_sans',
       'heading_case' => 'uppercase',
+      'card_style' => 'outline',
+      'footer_edge' => 'wave',
       'logo' => ['use_default' => TRUE],
     ]));
   }
@@ -75,6 +81,8 @@ class BrandResolverTest extends UnitTestCase {
       'font_display' => 'allura',
       'font_body' => 'barlow_semi_condensed',
       'heading_case' => 'lowercase',
+      'card_style' => '../outline',
+      'footer_edge' => 'zigzag',
       'font_script' => 'system',
       'logo' => ['use_default' => TRUE],
     ]));
@@ -83,6 +91,8 @@ class BrandResolverTest extends UnitTestCase {
       'font_display' => ['work_sans'],
       'font_body' => NULL,
       'heading_case' => 0,
+      'card_style' => FALSE,
+      'footer_edge' => ['wave'],
     ]));
 
     // A valid palette and body font survive a removed heading font.
@@ -96,6 +106,8 @@ class BrandResolverTest extends UnitTestCase {
       'font_display' => 'system',
       'font_body' => 'work_sans',
       'heading_case' => 'none',
+      'card_style' => 'accent',
+      'footer_edge' => 'none',
     ], $brand);
     $this->assertSame(BrandResolver::DEFAULTS, $resolver->resolve([]));
   }

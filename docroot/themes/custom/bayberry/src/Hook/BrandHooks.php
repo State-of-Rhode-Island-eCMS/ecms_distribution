@@ -20,9 +20,10 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
  * the color primitives their values. The shared stylesheet maps every color
  * role onto them, so a site has no colors until its palette loads.
  *
- * The brand is the site's own choices on top of the palette: today its
- * heading font and body font, from the approved list in bayberry.fonts.yml,
- * and its heading case. Each choice is a small generated file in
+ * The brand is the site's own choices on top of the palette: its heading font
+ * and body font, from the approved list in bayberry.fonts.yml, its heading
+ * case, its card style and its footer edge. A card style is a file in
+ * src/css/card-styles/. Every other choice is a small generated file in
  * dist/settings/ (see scripts/brand-to-css.mjs).
  *
  * Each site loads only its own palette and choices.
@@ -71,6 +72,8 @@ class BrandHooks {
     }
     $files[] = 'dist/settings/font-script-' . BrandResolver::SCRIPT_FONT . '.css';
     $files[] = 'dist/settings/heading-case-' . $brand['heading_case'] . '.css';
+    $files[] = 'src/css/card-styles/' . $brand['card_style'] . '.css';
+    $files[] = 'dist/settings/footer-edge-' . $brand['footer_edge'] . '.css';
     foreach ($files as $file) {
       $libraries['global']['css']['theme'][$file] = [];
     }
@@ -232,6 +235,36 @@ class BrandHooks {
       '#default_value' => $brand['heading_case'],
       '#required' => TRUE,
       '#description' => $this->t('How the largest headings and the site name are shown.'),
+    ];
+    $styles = [];
+    foreach ($choices['card_style'] as $style) {
+      $styles[$style] = match ($style) {
+        'accent' => $this->t('Accent edge, icons on a disc'),
+        'outline' => $this->t('Thin outline, plain line icons'),
+      };
+    }
+    $form['bayberry_brand']['card_style'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Card style'),
+      '#options' => $styles,
+      '#default_value' => $brand['card_style'],
+      '#required' => TRUE,
+      '#description' => $this->t('The edges of cards, and every icon in the page content.'),
+    ];
+    $edges = [];
+    foreach ($choices['footer_edge'] as $edge) {
+      $edges[$edge] = match ($edge) {
+        'none' => $this->t('None'),
+        'wave' => $this->t('Wave'),
+      };
+    }
+    $form['bayberry_brand']['footer_edge'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Footer edge'),
+      '#options' => $edges,
+      '#default_value' => $brand['footer_edge'],
+      '#required' => TRUE,
+      '#description' => $this->t('A decorative line above the page footer.'),
     ];
   }
 

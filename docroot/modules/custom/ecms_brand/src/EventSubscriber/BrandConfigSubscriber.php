@@ -44,7 +44,14 @@ final class BrandConfigSubscriber implements EventSubscriberInterface {
     $token = str_starts_with($name, 'core.design_token.');
     $keys = match (TRUE) {
       $token => ['path', 'type', 'scopes'],
-      $name === 'bayberry.settings' => ['palette', 'font_display', 'font_body', 'heading_case'],
+      $name === 'bayberry.settings' => [
+        'palette',
+        'font_display',
+        'font_body',
+        'heading_case',
+        'card_style',
+        'footer_edge',
+      ],
       default => [],
     };
     foreach ($keys as $key) {
