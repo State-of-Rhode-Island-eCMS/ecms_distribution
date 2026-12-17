@@ -6,7 +6,6 @@ namespace Drupal\bayberry\Hook;
 
 use Drupal\bayberry\BrandResolver;
 use Drupal\Core\Cache\CacheableMetadata;
-use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Extension\ThemeExtensionList;
 use Drupal\Core\File\FileUrlGeneratorInterface;
@@ -41,7 +40,6 @@ class BrandHooks {
 
   public function __construct(
     protected readonly ConfigFactoryInterface $configFactory,
-    protected readonly CacheTagsInvalidatorInterface $cacheTagsInvalidator,
     protected readonly FileUrlGeneratorInterface $fileUrlGenerator,
     protected readonly ThemeExtensionList $themeList,
   ) {
@@ -56,11 +54,10 @@ class BrandHooks {
    * page because Canvas previews load only the libraries listed in
    * bayberry.info.yml.
    *
-   * Library definitions are cached until the library_info tag is cleared.
-   * Saving the theme settings form clears it. Changing a setting any other
-   * way, such as with a recipe or a config import, needs a cache rebuild.
+   * The ecms_brand module clears library discovery when a choice changes.
    *
    * @see \Drupal\canvas\Controller\ApiUiPreviewAssetsController
+   * @see \Drupal\ecms_brand\EventSubscriber\BrandConfigSubscriber
    */
   #[Hook('library_info_alter')]
   public function libraryInfoAlter(array &$libraries, string $extension): void {
@@ -186,35 +183,6 @@ class BrandHooks {
       '#required' => TRUE,
       '#description' => $this->t('How the largest headings and the site name are shown.'),
     ];
-
-    // A service:method callback, so core calls this object from the container
-    // rather than a static method.
-    $form['#submit'][] = self::class . ':saveBrand';
-  }
-
-  /**
-   * Form submission handler: saves the palette and brand, and applies them.
-   *
-   * Saving bayberry.settings clears the render cache, but not the cached
-   * library definitions that libraryInfoAlter() added the files to, so this
-   * clears them. It runs before the form's own handler, which core always
-   * adds last, so it saves the settings first. Clearing the cache before the
-   * new settings are stored could let another request cache the old ones.
-   */
-  public function saveBrand(array &$form, FormStateInterface $form_state): void {
-    $config = $this->configFactory->getEditable('bayberry.settings');
-    $changed = FALSE;
-    foreach (array_keys(BrandResolver::DEFAULTS) as $key) {
-      $value = (string) $form_state->getValue($key);
-      if ($config->get($key) !== $value) {
-        $config->set($key, $value);
-        $changed = TRUE;
-      }
-    }
-    if ($changed) {
-      $config->save();
-      $this->cacheTagsInvalidator->invalidateTags(['library_info']);
-    }
   }
 
 }

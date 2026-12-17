@@ -6,7 +6,10 @@ namespace Drupal\Tests\bayberry\Kernel;
 
 use Drupal\bayberry\BrandResolver;
 use Drupal\bayberry\Hook\BrandHooks;
+use Drupal\Core\Asset\AttachedAssets;
+use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Form\FormState;
+use Drupal\system\Form\ThemeSettingsForm;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -185,34 +188,88 @@ class BrandHooksTest extends BayberryKernelTestBase {
     $this->assertSame(['uppercase', 'none'], array_keys($brand['heading_case']['#options']));
     $this->assertSame('uppercase', $brand['heading_case']['#default_value']);
 
-    $this->assertSame([BrandHooks::class . ':saveBrand'], $form['#submit']);
-    // Core resolves the callback to the hook object from the container.
-    $callable = $this->container->get('callable_resolver')->getCallableFromDefinition($form['#submit'][0]);
-    $this->assertSame([$this->hooks(BrandHooks::class), 'saveBrand'], $callable);
+    // Core saves these fields along with the other theme settings.
+    $this->assertArrayNotHasKey('#submit', $form);
+    $this->assertSame(self::GOVERNOR, $this->globalFiles(TRUE));
+    $form_state = (new FormState())->setValues(['config_key' => 'bayberry.settings'] + BrandResolver::DEFAULTS);
+    ThemeSettingsForm::create($this->container)->submitForm($form, $form_state);
+    $this->assertSame(self::DEFAULTS, $this->globalFiles(TRUE));
   }
 
   /**
-   * Tests that saving the form changes the files without a cache rebuild.
+   * Tests each choice with both in-memory and persistent libraries populated.
    */
-  public function testSaveBrand(): void {
+  public function testDirectSave(): void {
+    $expected = self::DEFAULTS;
+    foreach (self::GOVERNOR_SETTINGS as $key => $value) {
+      $this->assertSame($expected, $this->globalFiles(TRUE));
+      $this->config('bayberry.settings')->set($key, $value)->save();
+      $index = match ($key) {
+        'palette' => 0,
+        'font_display' => 1,
+        'font_body' => 2,
+        'heading_case' => 4,
+      };
+      $expected[$index] = self::GOVERNOR[$index];
+      $this->assertSame($expected, $this->globalFiles());
+      $this->assertSame($expected, $this->globalFiles(TRUE));
+    }
+
+    $this->config('bayberry.settings')->delete();
+    $this->assertSame(self::DEFAULTS, $this->globalFiles(TRUE));
+  }
+
+  /**
+   * Tests the recipe action and the cached CSS assets built from the library.
+   */
+  public function testRecipeAction(): void {
+    $assets = (new AttachedAssets())->setLibraries(['bayberry/global']);
+    $resolver = $this->container->get('asset.resolver');
+    $theme = $this->container->get('extension.list.theme')->getPath('bayberry');
+    $before = array_column($resolver->getCssAssets($assets, FALSE), 'data');
+    $this->assertContains($theme . '/src/css/palettes/evergreen.css', $before);
+    $aggregates = array_column($resolver->getCssAssets($assets, TRUE), 'data');
     $this->assertSame(self::DEFAULTS, $this->globalFiles(TRUE));
 
-    // Saving the setting alone leaves the cached definitions as they were,
-    // which is why the form needs its own submit handler.
-    $this->config('bayberry.settings')->set('palette', 'governor')->save();
+    $this->container->get('plugin.manager.config_action')->applyAction('simpleConfigUpdate', 'bayberry.settings', self::GOVERNOR_SETTINGS);
+    $this->assertSame(self::GOVERNOR, $this->globalFiles(TRUE));
+    $after = array_column($resolver->getCssAssets($assets, FALSE), 'data');
+    $this->assertContains($theme . '/src/css/palettes/governor.css', $after);
+    $this->assertNotContains($theme . '/src/css/palettes/evergreen.css', $after);
+    $this->assertNotSame($aggregates, array_column($resolver->getCssAssets($assets, TRUE), 'data'));
+  }
+
+  /**
+   * Tests importing a change after the previous brand has been cached.
+   */
+  public function testConfigImport(): void {
+    $this->installConfig(['system']);
+    $this->config('system.theme')->set('default', 'bayberry')->save();
+    $sync = $this->container->get('config.storage.sync');
+    $this->copyConfig($this->container->get('config.storage'), $sync);
+    $sync->write('bayberry.settings', self::GOVERNOR_SETTINGS + $sync->read('bayberry.settings'));
     $this->assertSame(self::DEFAULTS, $this->globalFiles(TRUE));
-    $this->config('bayberry.settings')->set('palette', 'evergreen')->save();
-
-    $form = [];
-    $form_state = (new FormState())->setValues(self::GOVERNOR_SETTINGS);
-    $this->hooks(BrandHooks::class)->saveBrand($form, $form_state);
-
-    $this->assertSame('governor', $this->config('bayberry.settings')->get('palette'));
+    $this->configImporter()->import();
     $this->assertSame(self::GOVERNOR, $this->globalFiles(TRUE));
   }
 
   /**
-   * Saves theme settings and clears the library definitions.
+   * Tests that unrelated changes leave the library_info tag alone.
+   */
+  public function testUnrelatedChanges(): void {
+    $cache = $this->container->get('cache.default');
+    $cache->set('brand_test', TRUE, CacheBackendInterface::CACHE_PERMANENT, ['library_info']);
+    $this->config('bayberry.settings')->save();
+    $this->config('bayberry.settings')->set('logo.use_default', FALSE)->save();
+    $this->config('system.site')->set('name', 'Test site')->save();
+    $this->assertNotFalse($cache->get('brand_test'));
+
+    $this->config('bayberry.settings')->set('palette', 'governor')->save();
+    $this->assertFalse($cache->get('brand_test'));
+  }
+
+  /**
+   * Saves theme settings through the config API.
    *
    * @param array<string, string> $values
    *   The settings to change.
@@ -223,7 +280,6 @@ class BrandHooksTest extends BayberryKernelTestBase {
       $config->set($key, $value);
     }
     $config->save();
-    $this->container->get('library.discovery')->clear();
   }
 
   /**
