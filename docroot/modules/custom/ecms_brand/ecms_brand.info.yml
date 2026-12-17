@@ -1,5 +1,5 @@
 name: 'eCMS Brand'
 type: module
-description: 'Refreshes Bayberry’s stylesheet choices when the site changes its palette, fonts or heading case.'
+description: 'Publishes site token stylesheets and refreshes Bayberry’s assets when the brand changes.'
 package: eCMS
 core_version_requirement: ^11.4
