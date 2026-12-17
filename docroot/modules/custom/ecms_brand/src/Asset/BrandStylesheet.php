@@ -81,14 +81,22 @@ final class BrandStylesheet {
 
   /**
    * Keeps the current file and recent versions referenced by cached pages.
+   *
+   * Touching the current file makes the grace period start when a version is
+   * replaced. Otherwise a version published long ago would be deleted at once.
    */
   public function prune(?string $current, int $cutoff): void {
     if (!is_dir(self::directory())) {
       return;
     }
     foreach (new \DirectoryIterator(self::directory()) as $file) {
-      if ($file->isFile() && preg_match('/^tokens-[a-f0-9]{64}\.css$/D', $file->getFilename())
-        && $file->getPathname() !== $current && $file->getMTime() < $cutoff) {
+      if (!$file->isFile() || !preg_match('/^tokens-[a-f0-9]{64}\.css$/D', $file->getFilename())) {
+        continue;
+      }
+      if ($file->getPathname() === $current) {
+        @touch($current);
+      }
+      elseif ($file->getMTime() < $cutoff) {
         $this->files->delete($file->getPathname());
       }
     }

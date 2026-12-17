@@ -13,7 +13,7 @@ It is built on these rules:
 
 - Node 24 on your own machine (`.nvmrc`). The DDEV container stays on Node 10 for the distribution's older build, so run the commands below on the host.
 - Drupal core 11.4 with the Design Tokens patch in `patches/` (applied by Composer), and Canvas 1.14.
-- The distribution's `ecms_brand` module. Both the Governor and shared site recipes install it through the dependency in `bayberry.info.yml`. On an existing Bayberry site, enable it once with `drush en ecms_brand` for that site. Locally, use `ddev governor-drush en ecms_brand`.
+- The distribution's `ecms_brand` module. Both the Governor and shared site recipes install it through the dependency in `bayberry.info.yml`. The theme's hook classes use its services, so Drupal can't rebuild the container of a Bayberry site that lacks the module, and `drush en ecms_brand` may then fail too. Before launch, reinstall a site that had Bayberry before this dependency. To keep such a site, enable the module before deploying the token stylesheet code.
 
 ## Commands
 
@@ -502,7 +502,7 @@ Adding, changing or deleting a `core.design_token.*` override refreshes the libr
 
 The `ecms_brand` module writes `assets://ecms_brand/tokens-<sha256>.css` on library discovery. The filename changes with the CSS even when aggregation is off. Drupal registers the file by its path relative to the Drupal root so Canvas can also fetch it directly. Use a writable, web-accessible Drupal asset directory specific to the site and shared across that site's web servers. Deploy the configuration and shared build. Leave generated token files out of Git and recipes.
 
-If a write fails, the site keeps its built-in styles and logs an `ecms_brand` error. Check the site's asset directory and permissions. Cron with Bayberry active retries failed writes, recreates missing files and removes old, inactive versions after Drupal's aggregate retention interval (`aggregate_gc_threshold`, 45 days by default). For immediate recovery after restoring storage, rebuild Drupal's caches and reload the page.
+If a write fails, the site keeps its built-in styles and logs an `ecms_brand` error. Check the site's asset directory and permissions. Cron with Bayberry active retries failed writes, recreates missing files and removes replaced versions after Drupal's aggregate retention interval (`aggregate_gc_threshold`, 45 days by default). The interval counts from the last cron run that found the version in use. For immediate recovery after restoring storage, rebuild Drupal's caches and reload the page.
 
 To check delivery on a disposable site, override `text.h2-min` with `2.25rem`. Reload the published page, the Canvas editor and the Heading preview in the component library. Check `--text-h2-min` on each document root. With standard text settings, a normal H2 at a 640px viewport should grow from 34px to 38px. A compact band keeps its own H2 size. Delete the override and verify the default returns with warm caches.
 
