@@ -1,4 +1,10 @@
 services:
+  Drupal\ecms_brand\BrandValidator:
+    arguments: ['@theme.manager']
+  Drupal\ecms_brand\EventSubscriber\BrandImportSubscriber:
+    arguments: ['@Drupal\ecms_brand\BrandValidator']
+    tags:
+      - { name: event_subscriber }
   logger.channel.ecms_brand:
     parent: logger.channel_base
     arguments: ['ecms_brand']

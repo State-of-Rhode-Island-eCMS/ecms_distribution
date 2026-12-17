@@ -73,13 +73,25 @@ final class BrandResolver {
    *   The four settings with missing or invalid values replaced by defaults.
    */
   public function resolve(array $settings): array {
-    $brand = self::DEFAULTS;
+    $valid = array_diff_key($settings, $this->validate($settings));
+    return array_replace(self::DEFAULTS, array_intersect_key($valid, self::DEFAULTS));
+  }
+
+  /**
+   * Checks a complete brand, including missing and malformed choices.
+   *
+   * @return array<string, string[]>
+   *   The allowed choices keyed by each invalid setting. Ignore core settings
+   *   such as logo and favicon, which share the same configuration object.
+   */
+  public function validate(array $settings): array {
+    $errors = [];
     foreach ($this->choices() as $key => $allowed) {
-      if (in_array($settings[$key] ?? NULL, $allowed, TRUE)) {
-        $brand[$key] = $settings[$key];
+      if (!in_array($settings[$key] ?? NULL, $allowed, TRUE)) {
+        $errors[$key] = $allowed;
       }
     }
-    return $brand;
+    return $errors;
   }
 
   /**
