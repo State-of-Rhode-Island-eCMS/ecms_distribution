@@ -14,7 +14,7 @@ abstract class BayberryKernelTestBase extends KernelTestBase {
   /**
    * {@inheritdoc}
    */
-  protected static $modules = ['system', 'user'];
+  protected static $modules = ['system', 'user', 'ecms_brand'];
 
   /**
    * {@inheritdoc}

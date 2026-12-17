@@ -13,6 +13,7 @@ It is built on these rules:
 
 - Node 24 on your own machine (`.nvmrc`). The DDEV container stays on Node 10 for the distribution's older build, so run the commands below on the host.
 - Drupal core 11.4 with the Design Tokens patch in `patches/` (applied by Composer), and Canvas 1.14.
+- The distribution's `ecms_brand` module. Both the Governor and shared site recipes install it through the dependency in `bayberry.info.yml`. On an existing Bayberry site, enable it once with `drush en ecms_brand` for that site. Locally, use `ddev governor-drush en ecms_brand`.
 
 ## Commands
 
@@ -164,7 +165,11 @@ Each missing or invalid choice falls back independently to its value in `BrandRe
 
 `src/Hook/BrandHooks.php` reads Drupal configuration and uses the resolver for form defaults, the global library and font preloads. It adds the selected palette and the small files for the fonts and heading case from `dist/settings/` to `bayberry/global` after the shared stylesheet. The public page and Canvas component previews both load that library. A page preloads the first face of each selected heading and body font once. System fonts need no download.
 
-Drupal caches library definitions. The theme settings form clears them when a choice changes. After changing settings through a recipe, `drush cset` or a config import, run `drush cr`.
+### When a brand changes
+
+Drupal's theme settings form saves the four choices in `bayberry.settings`. The `ecms_brand` module listens for configuration saves and deletions. A change to `palette`, `font_display`, `font_body` or `heading_case` clears Drupal's in-memory library definitions and invalidates the `library_info` cache tag. That refreshes the list of stylesheets even when the save happens outside the theme form, such as through `drush cset`, a recipe action or a config import. Reload the page or preview to see the change. No manual cache rebuild or Tailwind build is needed to switch between existing choices.
+
+Saving the same choices or changing only the logo leaves library discovery alone. Drupal handles the rendered branding block separately. When adding a setting that changes the files in `bayberry/global`, update `BrandConfigSubscriber` in `docroot/modules/custom/ecms_brand/src/EventSubscriber/` and cover it in `tests/src/Kernel/BrandHooksTest.php`.
 
 ## Type
 
