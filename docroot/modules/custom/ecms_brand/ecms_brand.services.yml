@@ -3,7 +3,7 @@ services:
     parent: logger.channel_base
     arguments: ['ecms_brand']
   Drupal\ecms_brand\Asset\BrandStylesheet:
-    arguments: ['@file_system', '@logger.channel.ecms_brand']
+    arguments: ['@file_system', '@logger.channel.ecms_brand', '@cache_tags.invalidator']
   Drupal\ecms_brand\EventSubscriber\BrandConfigSubscriber:
     arguments: ['@library.discovery', '@cache_tags.invalidator']
     tags:
