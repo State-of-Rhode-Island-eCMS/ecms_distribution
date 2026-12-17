@@ -221,7 +221,7 @@ export const inRem = (size) => parseFloat(size) / (size.endsWith("px") ? 16 : 1)
 /**
  * The line a fluid size follows: its min at a 20rem viewport, its max at 60rem.
  *
- * DesignTokenHooks::fluidLine() works out the same line when a site overrides
+ * DesignTokenResolver::fluidLine() works out the same line when a site overrides
  * either size. tests/fixtures/fluid-type.json holds cases for both.
  */
 export function fluidLine(min, max) {
@@ -285,7 +285,7 @@ export function readTypeStyles(tokens = loadTokens()) {
         if (property === "font-size" && typeof value === "object") {
           const min = tokenOnly(style, "font-size min", value.min);
           const max = tokenOnly(style, "font-size max", value.max);
-          // DesignTokenHooks finds a style's two sizes by these names.
+          // DesignTokenResolver finds a style's two sizes by these names.
           if (min.path !== `text.${style}-min` || max.path !== `text.${style}-max`) {
             throw new Error(
               `Type style "${style}" must grow from {text.${style}-min} to {text.${style}-max}.`,

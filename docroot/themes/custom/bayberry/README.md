@@ -61,6 +61,7 @@ templates/               Drupal template overrides; block and menu templates han
 recipes/                 bayberry_* are reusable; bayberry_governor_* are this site's
 scripts/                 the generators and the icon copier
 src/BrandResolver.php    the available palette and brand choices and their fallbacks
+src/DesignTokenResolver.php  validates site overrides and calculates fluid sizes
 src/Hook/                hook classes: palette and brand, logo, design tokens, page, menu, office hours, news, GTranslate
 src/OfficeHours.php      converts Office Hours values for the office-hours component
 tests/                   Node tests; PHP unit and kernel tests in tests/src/
@@ -187,7 +188,7 @@ Every style takes its values from a short scale:
 
 `text-h1` and `text-h2` are fluid. Each grows from its smallest size at a 20rem viewport to its largest at 60rem. Write the unit (`rem` or `px`) explicitly in recipe overrides. Drupal treats an omitted unit as `px`, so a value of `3` alone means `3px`.
 
-A site can override either size or both. The sizes in between follow the pair in effect, through a variable for the line between them, such as `--text-h1-fluid`. The build writes the default line, and `DesignTokenHooks` writes a new one with the override. The line is not a token, so a site can't set it. Both work it out the same way, and `tests/fixtures/fluid-type.json` holds the cases that the Node and PHP tests share. If the smallest size is larger than the largest, the heading stays at the smallest. Keep the largest within 2.5 times the smallest, so that a visitor who zooms in still gets larger text. `npm test` checks both in a recipe's overrides.
+A site can override either size or both. The sizes in between follow the pair in effect, through a variable for the line between them, such as `--text-h1-fluid`. The build writes the default line, and `DesignTokenResolver` writes a new one with the override. The line is not a token, so a site can't set it. Both work it out the same way, and `tests/fixtures/fluid-type.json` holds the cases that the Node and PHP tests share. If the smallest size is larger than the largest, the heading stays at the smallest. Keep the largest within 2.5 times the smallest, so that a visitor who zooms in still gets larger text. `npm test` checks both in a recipe's overrides.
 
 ## Spacing, widths and breakpoints
 
@@ -476,7 +477,7 @@ A token has one name. Its path is its CSS variable with the dots as hyphens, whi
 
 So a site's override reaches the class with nothing in between. Token paths carry no provider name, because a Bayberry site runs no other theme that declares tokens. A key in `bayberry.tokens.yml` has no underscore: core writes `_` as `-`, and Tailwind uses `_` as a decimal point (`--spacing-1_5` is `p-1.5`), so the half steps stay in `tokens/scales.yml`. The build fails on either mistake, and on two tokens that would write the same variable.
 
-The build writes every token's default into the stylesheet, so the theme renders the same with or without the patch. With the patch, a site can override a token through a `design_token` config entity, and `src/Hook/DesignTokenHooks.php` attaches the overrides to the page:
+The build writes every token's default into the stylesheet, so the theme renders the same with or without the patch. With the patch, a site can override a token through a `design_token` config entity. This example changes the weight used by the H1 and H2 styles.
 
 ```yaml
 # config: core.design_token.font_weight_extrabold
@@ -487,7 +488,23 @@ scopes:
   ":root": 900
 ```
 
-An override applies to the whole page: its scope is `:root`. To change one band, use a component option, such as the Dynamic Section's Spacing. Core accepts any path and any CSS selector, so `DesignTokenHooks` attaches only overrides of a token in `bayberry.tokens.yml`, with that token's type, at `:root`, and drops the rest. That keeps a site from setting a font the brand settings don't list. `npm test` fails if a `core.design_token` file in a recipe breaks the same rule, so a recipe can't ship an override that would be dropped.
+An override applies to the whole site. To change one band, use a component option such as the Dynamic Section's Compact spacing. Keep colors in the palette and choose approved fonts in the brand settings.
+
+### How overrides reach Canvas
+
+`DesignTokenResolver` accepts one entity per path declared in `bayberry.tokens.yml`, with the declared type and exactly one scope (`:root`). Dimensions accept `rem` or `px`. An omitted unit means `px`, as in core. Sizes, widths and line heights must be positive, spacing can be zero and font weights are integers from 1 through 1000. Invalid entries and conflicting definitions of the same path produce a warning in the `bayberry` log. Those paths keep their shared defaults. Valid entries are serialized in declaration order, including recalculated fluid sizes.
+
+`DesignTokenHooks` adds the resulting stylesheet to `bayberry/global`. Published pages, Canvas page previews and the component picker all load that library. A page-head style would miss the picker's iframe. The overrides are unlayered, so they take precedence over the shared defaults in Tailwind's theme layer. A site with no valid overrides has no extra stylesheet.
+
+Adding, changing or deleting a `core.design_token.*` override refreshes the library definition and cached pages. Reload an open Canvas editor to see the change. No manual cache rebuild or Tailwind build is needed. Removing the last override restores the shared defaults.
+
+### Generated assets and recovery
+
+The `ecms_brand` module writes `assets://ecms_brand/tokens-<sha256>.css` on library discovery. The filename changes with the CSS even when aggregation is off. Drupal registers the file by its path relative to the Drupal root so Canvas can also fetch it directly. Use a writable, web-accessible Drupal asset directory specific to the site and shared across that site's web servers. Deploy the configuration and shared build. Leave generated token files out of Git and recipes.
+
+If a write fails, the site keeps its built-in styles and logs an `ecms_brand` error. Check the site's asset directory and permissions. Cron with Bayberry active retries failed writes, recreates missing files and removes old, inactive versions after Drupal's aggregate retention interval (`aggregate_gc_threshold`, 45 days by default). For immediate recovery after restoring storage, rebuild Drupal's caches and reload the page.
+
+To check delivery on a disposable site, override `text.h2-min` with `2.25rem`. Reload the published page, the Canvas editor and the Heading preview in the component library. Check `--text-h2-min` on each document root. With standard text settings, a normal H2 at a 640px viewport should grow from 34px to 38px. A compact band keeps its own H2 size. Delete the override and verify the default returns with warm caches.
 
 The patch is `patches/drupal-core-3531854-design-tokens-api-mr17039.patch`. It is the 11.x merge request trimmed for 11.4: tests are left out, and so is the update hook `system_update_11501()`. A site installed after the patch gets the `design_token` entity type automatically. On a site that already existed, `drush updatedb` installs it through `system_post_update_install_design_token_entity_type()`, which the patch adds. The ACSF deploy hook runs `drush updatedb` on every site.
 

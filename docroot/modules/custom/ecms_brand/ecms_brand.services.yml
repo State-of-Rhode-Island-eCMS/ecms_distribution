@@ -1,5 +1,10 @@
 services:
+  logger.channel.ecms_brand:
+    parent: logger.channel_base
+    arguments: ['ecms_brand']
+  Drupal\ecms_brand\Asset\BrandStylesheet:
+    arguments: ['@file_system', '@logger.channel.ecms_brand']
   Drupal\ecms_brand\EventSubscriber\BrandConfigSubscriber:
-    arguments: ['@library.discovery']
+    arguments: ['@library.discovery', '@cache_tags.invalidator']
     tags:
       - { name: event_subscriber }
