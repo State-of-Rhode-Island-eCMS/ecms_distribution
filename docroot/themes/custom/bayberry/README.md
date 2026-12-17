@@ -398,6 +398,7 @@ ddev governor-drush cset -y bayberry.settings palette governor
 ddev governor-drush cset -y bayberry.settings font_display barlow_semi_condensed
 ddev governor-drush cset -y bayberry.settings logo.use_default true --input-format=yaml
 ddev governor-drush cset -y bayberry.settings favicon.use_default true --input-format=yaml
+ddev governor-drush cset -y bayberry.settings favicon.mimetype image/vnd.microsoft.icon
 for size in h1_min h1_max h2_min h2_max h3; do ddev governor-drush cdel -y core.design_token.text_$size; done
 ```
 
