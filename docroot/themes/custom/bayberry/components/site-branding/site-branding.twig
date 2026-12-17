@@ -29,7 +29,7 @@
       {{- source(componentMetadata.path ~ '/../../logo.svg', ignore_missing = true) -}}
     </span>
   {% elseif has_logo %}
-    <img class="{{ has_name ? 'max-w-site-logo h-8 w-auto flex-none object-contain object-left lg:h-12' : 'max-h-16 max-w-full' }}" src="{{ logo_url }}" alt="" data-slot="logo">
+    <img class="{{ has_name ? 'max-w-site-logo h-10 w-auto flex-none object-contain object-left lg:h-16' : 'max-h-24 max-w-full' }}" src="{{ logo_url }}" alt="" data-slot="logo">
   {% endif %}
 {% endset %}
 {% set text %}

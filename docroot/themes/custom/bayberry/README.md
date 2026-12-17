@@ -95,27 +95,29 @@ The goal is an editor that customizes the brand in a UI, starting from a palette
 
 A palette is a file in `src/css/palettes/` that gives the color primitives their values. It holds nothing else: no roles, no rules for a surface. The shared stylesheet doesn't include any palette; each site loads only its own (see "How it loads" below).
 
-| Palette     | Used by                                       |
-| ----------- | --------------------------------------------- |
-| `evergreen` | New sites, until they get their own. Default. |
-| `governor`  | The Office of the Governor.                   |
+| Palette              | Used by                                                          |
+| -------------------- | ---------------------------------------------------------------- |
+| `evergreen`          | New sites, until they get their own. Default.                    |
+| `governor`           | The Office of the Governor.                                      |
+| `governor_inaugural` | The Office of the Governor, once its inaugural brand is adopted. |
 
 **Choosing one.** The `bayberry.settings:palette` setting names the palette. Drupal_Admin changes it at Appearance → Bayberry → Palette; a site recipe sets it with a config action, as `bayberry_governor_site` does. A setting that names no palette falls back to `evergreen`.
 
 **The primitives.** Every palette defines exactly these, as hex values. The steps are lightness: 100 is near white, 950 near black.
 
-| Primitive                    | What it's for                                                                                                            |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `primary-600`, `primary-700` | The main color: headings, links and buttons on light surfaces, and the primary surface (600 in light mode, 700 in dark). |
-| `primary-300`                | Headings, links and buttons on dark surfaces.                                                                            |
-| `primary-400`                | Borders on the primary surface.                                                                                          |
-| `secondary-500`, `-200`      | The footer's button, and its hover.                                                                                      |
-| `accent`                     | Card rules, icon discs, the hero underline and the focus halo.                                                           |
-| `ink-900`                    | Text on light surfaces, and the dark-mode page.                                                                          |
-| `ink-950`, `ink-800`         | The darker footer and fields in dark mode, and the primary-light surface in dark mode.                                   |
-| `ink-600`                    | Borders in dark mode and on the inverse surfaces.                                                                        |
-| `neutral-100` to `-400`      | The primary-light surface (100), borders (200, 300) and strong borders in dark mode (400).                               |
-| `neutral-600`                | Muted text, strong borders and field borders in light mode.                                                              |
+| Primitive                    | What it's for                                                                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `primary-600`, `primary-700` | The main color: headings on light surfaces, and the primary surface (600 in light mode, 700 in dark). 700 is also the hover color of links on light surfaces. |
+| `action-600`                 | Links and buttons on light surfaces. The same as `primary-600`, unless the brand gives them a color of their own.                                             |
+| `primary-300`                | Headings, links and buttons on dark surfaces.                                                                                                                 |
+| `primary-400`                | Borders on the primary surface.                                                                                                                               |
+| `secondary-500`, `-200`      | The footer's button, and its hover.                                                                                                                           |
+| `accent`                     | Card rules, icon discs, the hero underline and the focus halo.                                                                                                |
+| `ink-900`                    | Text on light surfaces, and the dark-mode page.                                                                                                               |
+| `ink-950`, `ink-800`         | The darker footer and fields in dark mode, and the primary-light surface in dark mode.                                                                        |
+| `ink-600`                    | Borders in dark mode and on the inverse surfaces.                                                                                                             |
+| `neutral-100` to `-400`      | The primary-light surface (100), borders (200, 300) and strong borders in dark mode (400).                                                                    |
+| `neutral-600`                | Muted text, strong borders and field borders in light mode.                                                                                                   |
 
 White, the status colors (open, closed, error) and the tag color are in `src/css/base/colors.css`. They mean the same thing on every site, so a palette can't change them. Choose a palette's colors so that they work with them: `npm test` checks every pair.
 
@@ -379,6 +381,28 @@ The main menu underlines the link for the current page, and for the section a pa
 
 The photos come from the prototype, which is public.
 
+### The Governor's inaugural brand
+
+`bayberry_governor_inaugural` applies Governor Foulkes' inaugural brand: the `governor_inaugural` palette, Montserrat headings with smaller heading sizes, the "Hope is ours" seal and an anchor favicon. It changes the brand and nothing else, so pages that editors have changed stay as they are. `bayberry_governor_site` doesn't include it. The site keeps its first look until the brand is adopted.
+
+```sh
+ddev governor-drush recipe themes/custom/bayberry/recipes/bayberry_governor_inaugural
+```
+
+Applying it again is safe. It stops without changing anything if the site has its own override of one of these heading sizes.
+
+To go back to the first look:
+
+```sh
+ddev governor-drush cset -y bayberry.settings palette governor
+ddev governor-drush cset -y bayberry.settings font_display barlow_semi_condensed
+ddev governor-drush cset -y bayberry.settings logo.use_default true --input-format=yaml
+ddev governor-drush cset -y bayberry.settings favicon.use_default true --input-format=yaml
+for size in h1_min h1_max h2_min h2_max h3; do ddev governor-drush cdel -y core.design_token.text_$size; done
+```
+
+The seal and favicon are in `assets/brand/governor/`. They come from the prototype, which took the paths from the brand style sheet. Replace both files with the designers' final artwork when it arrives. The seal is the version for navy, because the header and footer are navy in light and dark mode.
+
 Each form is a bordered Card holding a heading and the Fillout form block, which points at a Fillout form media item in `content/media`. The Card is the form's frame, as in the prototype. Fillout draws its own gray panel and white card inside its iframe, which our CSS can't reach. The gray panel is a setting in each Fillout form's theme: make its outer background transparent and only the Card and Fillout's white card remain. Fillout forms are light-only, so that white card stays on a dark surface too. The prototype's "Have a problem" form, which posted to a Cloudflare Worker, is the Fillout form "Tell us about your problem" under "Call us".
 
 The Signature component writes a name in the script face (Allura, `text-signature`), with an optional title under it. Screen readers hear "Signed, Helena Foulkes".
@@ -395,7 +419,7 @@ A site picks its logo in Drupal's theme settings, under "Logo image". Each Site 
 
 `logo.svg` is the Rhode Island anchor and stars with the HOPE banner. Each fill is a surface role with a fallback, such as `var(--color-accent, #a87a00)`. Inlined, it takes the colors of the band it sits on, in light and dark mode. Loaded as an image file, it falls back to the colors for a white background.
 
-A custom logo is never inlined, because an uploaded SVG can hold scripts. `LogoHooks` tells the two apart by the theme setting, not by the filename. Beside the site name a custom logo is 32px high, and 48px from the lg breakpoint. On its own it is at most 64px high. It keeps its proportions. A wide one is scaled down to at most 64px wide beside the name on a phone, 192px from lg, and the width of its column in the footer.
+A custom logo is never inlined, because an uploaded SVG can hold scripts. `LogoHooks` tells the two apart by the theme setting, not by the filename. Beside the site name a custom logo is 40px high, and 64px from the lg breakpoint. On its own it is at most 96px high. That is larger than the theme's own logo, because a custom one is often a seal with lettering in it. It keeps its proportions. A wide one is scaled down to at most 80px wide beside the name on a phone, 192px from lg, and the width of its column in the footer.
 
 A custom logo keeps its own colors, so one file has to be readable on both the header (`primary`) and the footer (`inverse`), in light and dark mode. There is no separate upload for dark surfaces.
 
