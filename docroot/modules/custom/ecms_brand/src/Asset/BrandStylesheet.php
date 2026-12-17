@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\ecms_brand\Asset;
 
+use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
 use Drupal\Core\File\Exception\FileException;
 use Drupal\Core\File\Exception\FileWriteException;
 use Drupal\Core\File\FileExists;
@@ -19,6 +20,7 @@ final class BrandStylesheet {
   public function __construct(
     private readonly FileSystemInterface $files,
     private readonly LoggerInterface $logger,
+    private readonly CacheTagsInvalidatorInterface $cacheTags,
   ) {}
 
   /**
@@ -66,6 +68,9 @@ final class BrandStylesheet {
         throw new FileWriteException("Cannot write $uri.");
       }
       $this->files->move($temporary, $uri, FileExists::Replace);
+      // Pages cached while the file was missing or could not be written lack
+      // the overrides. Any library rebuild can repair it, not only cron.
+      $this->cacheTags->invalidateTags(['config:design_token_list']);
       return $uri;
     }
     catch (FileException $e) {

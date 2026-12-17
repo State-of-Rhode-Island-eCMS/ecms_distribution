@@ -237,9 +237,23 @@ class DesignTokenHooksTest extends BayberryKernelTestBase {
     // Block creation of the directory without modifying filesystem permissions.
     touch($directory);
     $this->assertSame('', $this->css());
+    $cache = $this->container->get('cache.default');
+    $cache->set('token_page', TRUE, CacheBackendInterface::CACHE_PERMANENT, ['config:design_token_list']);
     $this->container->get('file_system')->delete($directory);
     $this->hooks(BrandAssetHooks::class)->cron();
     $this->assertSame(':root{--leading-body:1.75;}', $this->css());
+    $this->assertFalse($cache->get('token_page'));
+
+    // Another library rebuild can repair the file before cron sees the failure.
+    $this->container->get('file_system')->deleteRecursive($directory);
+    touch($directory);
+    $this->container->get('library.discovery')->clear();
+    $this->assertSame('', $this->css());
+    $cache->set('token_page', TRUE, CacheBackendInterface::CACHE_PERMANENT, ['config:design_token_list']);
+    $this->container->get('file_system')->delete($directory);
+    $this->container->get('library.discovery')->clear();
+    $this->assertSame(':root{--leading-body:1.75;}', $this->css());
+    $this->assertFalse($cache->get('token_page'));
   }
 
   /**
