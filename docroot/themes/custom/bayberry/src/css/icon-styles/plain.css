@@ -1,0 +1,13 @@
+/* Icon sizes and colors. Rebind the colors on nested surfaces. */
+:root,
+[data-surface] {
+  --icon-fill: var(--color-surface);
+  --icon-color: var(--color-link);
+}
+
+:root {
+  --icon-box-md: var(--spacing-8);
+  --icon-line-md: var(--spacing-8);
+  --icon-box-sm: var(--spacing-6);
+  --icon-line-sm: var(--spacing-6);
+}

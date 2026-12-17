@@ -8,4 +8,5 @@ font_display: system
 font_body: system
 heading_case: none
 card_style: accent
+icon_style: disc
 footer_edge: none

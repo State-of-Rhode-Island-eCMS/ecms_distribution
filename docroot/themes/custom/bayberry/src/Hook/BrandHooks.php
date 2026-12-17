@@ -22,8 +22,8 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
  *
  * The brand is the site's own choices on top of the palette: its heading font
  * and body font, from the approved list in bayberry.fonts.yml, its heading
- * case, its card style and its footer edge. A card style is a file in
- * src/css/card-styles/. Every other choice is a small generated file in
+ * case, card style, icon style and footer edge. Card and icon styles live in
+ * src/css/{card,icon}-styles/. The other choices use generated files in
  * dist/settings/ (see scripts/brand-to-css.mjs).
  *
  * Each site loads only its own palette and choices.
@@ -73,6 +73,7 @@ class BrandHooks {
     $files[] = 'dist/settings/font-script-' . BrandResolver::SCRIPT_FONT . '.css';
     $files[] = 'dist/settings/heading-case-' . $brand['heading_case'] . '.css';
     $files[] = 'src/css/card-styles/' . $brand['card_style'] . '.css';
+    $files[] = 'src/css/icon-styles/' . $brand['icon_style'] . '.css';
     $files[] = 'dist/settings/footer-edge-' . $brand['footer_edge'] . '.css';
     foreach ($files as $file) {
       $libraries['global']['css']['theme'][$file] = [];
@@ -239,8 +240,8 @@ class BrandHooks {
     $styles = [];
     foreach ($choices['card_style'] as $style) {
       $styles[$style] = match ($style) {
-        'accent' => $this->t('Accent edge, icons on a disc'),
-        'outline' => $this->t('Thin outline, plain line icons'),
+        'accent' => $this->t('Accent edge'),
+        'outline' => $this->t('Thin outline'),
       };
     }
     $form['bayberry_brand']['card_style'] = [
@@ -249,7 +250,22 @@ class BrandHooks {
       '#options' => $styles,
       '#default_value' => $brand['card_style'],
       '#required' => TRUE,
-      '#description' => $this->t('The edges of cards, and every icon in the page content.'),
+      '#description' => $this->t('Border width and the automatic top edge on Icon Cards. An explicit accent edge on a Card is always shown.'),
+    ];
+    $icons = [];
+    foreach ($choices['icon_style'] as $style) {
+      $icons[$style] = match ($style) {
+        'disc' => $this->t('Icon on a disc'),
+        'plain' => $this->t('Plain line icon'),
+      };
+    }
+    $form['bayberry_brand']['icon_style'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Icon style'),
+      '#options' => $icons,
+      '#default_value' => $brand['icon_style'],
+      '#required' => TRUE,
+      '#description' => $this->t('Icons in page content, including Icon Cards, accordions and phone links.'),
     ];
     $edges = [];
     foreach ($choices['footer_edge'] as $edge) {
