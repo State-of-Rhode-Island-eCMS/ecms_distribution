@@ -18,6 +18,8 @@
   --bb-primary-700: #0f1a4a;
 
   --bb-action-600: #115aa0; /* Ocean State Blue */
+  --bb-action-light: #fdbb2c; /* Hope Gold */
+  --bb-action-light-hover: #ffe06a; /* Sunny Yellow */
 
   --bb-secondary-200: #ffe06a; /* Sunny Yellow */
   --bb-secondary-500: #fdbb2c; /* Hope Gold */

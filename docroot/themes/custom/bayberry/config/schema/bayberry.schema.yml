@@ -33,3 +33,19 @@ bayberry.settings:
           choices:
             - uppercase
             - none
+    card_style:
+      type: string
+      label: "Card style"
+      constraints:
+        Choice:
+          choices:
+            - accent
+            - outline
+    footer_edge:
+      type: string
+      label: "Footer edge"
+      constraints:
+        Choice:
+          choices:
+            - none
+            - wave

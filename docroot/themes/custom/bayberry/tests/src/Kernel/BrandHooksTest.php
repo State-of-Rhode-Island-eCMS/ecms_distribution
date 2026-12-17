@@ -33,20 +33,24 @@ class BrandHooksTest extends BayberryKernelTestBase {
     'dist/settings/font-body-system.css',
     'dist/settings/font-script-allura.css',
     'dist/settings/heading-case-none.css',
+    'src/css/card-styles/accent.css',
+    'dist/settings/footer-edge-none.css',
   ];
 
   /**
-   * The settings bayberry_governor_site applies.
+   * The Governor's first palette and type, with every other choice not default.
    */
   private const GOVERNOR_SETTINGS = [
     'palette' => 'governor',
     'font_display' => 'barlow_semi_condensed',
     'font_body' => 'montserrat',
     'heading_case' => 'uppercase',
+    'card_style' => 'outline',
+    'footer_edge' => 'wave',
   ];
 
   /**
-   * The files the Governor's settings load.
+   * The files those settings load.
    */
   private const GOVERNOR = [
     'src/css/palettes/governor.css',
@@ -54,6 +58,8 @@ class BrandHooksTest extends BayberryKernelTestBase {
     'dist/settings/font-body-montserrat.css',
     'dist/settings/font-script-allura.css',
     'dist/settings/heading-case-uppercase.css',
+    'src/css/card-styles/outline.css',
+    'dist/settings/footer-edge-wave.css',
   ];
 
   /**
@@ -83,6 +89,8 @@ class BrandHooksTest extends BayberryKernelTestBase {
       'dist/settings/font-body-work_sans.css',
       'dist/settings/font-script-allura.css',
       'dist/settings/heading-case-none.css',
+      'src/css/card-styles/outline.css',
+      'dist/settings/footer-edge-wave.css',
     ], $this->globalFiles());
 
     // A font not approved for the role falls back to the default: Barlow Semi
@@ -103,7 +111,7 @@ class BrandHooksTest extends BayberryKernelTestBase {
    * Tests that the form, library and preloads agree on a partial fallback.
    */
   public function testInvalidChoices(): void {
-    $this->settings(['palette' => 'removed', 'font_body' => 'barlow_semi_condensed'] + self::GOVERNOR_SETTINGS);
+    $this->settings(['palette' => 'removed', 'font_body' => 'barlow_semi_condensed', 'card_style' => 'removed'] + self::GOVERNOR_SETTINGS);
     $hooks = $this->hooks(BrandHooks::class);
     $form = [];
     $hooks->formSystemThemeSettingsAlter($form, new FormState());
@@ -117,6 +125,8 @@ class BrandHooksTest extends BayberryKernelTestBase {
       self::DEFAULTS[2],
       self::DEFAULTS[3],
       self::GOVERNOR[4],
+      self::DEFAULTS[5],
+      self::GOVERNOR[6],
     ], $this->globalFiles());
 
     $attachments = [];
@@ -191,6 +201,10 @@ class BrandHooksTest extends BayberryKernelTestBase {
     $this->assertSame('montserrat', $brand['font_body']['#default_value']);
     $this->assertSame(['uppercase', 'none'], array_keys($brand['heading_case']['#options']));
     $this->assertSame('uppercase', $brand['heading_case']['#default_value']);
+    $this->assertSame(['accent', 'outline'], array_keys($brand['card_style']['#options']));
+    $this->assertSame('outline', $brand['card_style']['#default_value']);
+    $this->assertSame(['none', 'wave'], array_keys($brand['footer_edge']['#options']));
+    $this->assertSame('wave', $brand['footer_edge']['#default_value']);
 
     // Core saves these fields along with the other theme settings.
     $this->assertArrayNotHasKey('#submit', $form);
@@ -213,6 +227,8 @@ class BrandHooksTest extends BayberryKernelTestBase {
         'font_display' => 1,
         'font_body' => 2,
         'heading_case' => 4,
+        'card_style' => 5,
+        'footer_edge' => 6,
       };
       $expected[$index] = self::GOVERNOR[$index];
       $this->assertSame($expected, $this->globalFiles());
@@ -273,6 +289,7 @@ class BrandHooksTest extends BayberryKernelTestBase {
       ['logo' => ['use_default' => FALSE]],
       ['palete' => 'evergreen'],
       ['heading_case' => 'lowercase'],
+      ['card_style' => 'shadow', 'footer_edge' => 'zigzag'],
     ] as $changes) {
       try {
         $actions->applyAction('setBayberryBrand', 'bayberry.settings', $changes);
@@ -413,7 +430,7 @@ class BrandHooksTest extends BayberryKernelTestBase {
   }
 
   /**
-   * Gets the palette and brand files in the global library.
+   * Gets the palette, card style and settings files in the global library.
    *
    * @param bool $new_request
    *   Whether to read the definitions as a new request would: from the
@@ -435,7 +452,7 @@ class BrandHooksTest extends BayberryKernelTestBase {
     $files = [];
     foreach ($library['css'] as $css) {
       $path = str_replace($theme_path, '', $css['data']);
-      if (str_starts_with($path, 'src/css/palettes/') || str_starts_with($path, 'dist/settings/')) {
+      if (preg_match('#^(src/css/(palettes|card-styles)|dist/settings)/#', $path)) {
         $files[] = $path;
       }
     }

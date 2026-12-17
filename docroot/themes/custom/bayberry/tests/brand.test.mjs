@@ -9,6 +9,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { parse } from "yaml";
 import {
+  CARD_STYLES,
+  FOOTER_EDGES,
   HEADING_CASES,
   ROLES,
   SETTABLE_ROLES,
@@ -86,12 +88,13 @@ describe("approved fonts", () => {
 describe("settings files", () => {
   const files = settingsFiles(FONTS);
 
-  it("exist for every font in every role it allows, and every heading case", () => {
+  it("exist for every font in every role it allows, every heading case and every footer edge", () => {
     const expected = [
       ...Object.entries(FONTS).flatMap(([name, font]) =>
         font.roles.map((role) => `font-${role}-${name}.css`),
       ),
       ...HEADING_CASES.map((headingCase) => `heading-case-${headingCase}.css`),
+      ...Object.keys(FOOTER_EDGES).map((edge) => `footer-edge-${edge}.css`),
     ].sort();
     assert.deepEqual(Object.keys(files).sort(), expected);
     for (const file of expected) {
@@ -118,6 +121,7 @@ describe("settings files", () => {
       .sort();
     assert.deepEqual(fontTokens, ROLES.map((role) => `--font-${role}`).sort());
     assert.match(read("src/css/base/typography.css"), /--heading-case: none;/);
+    assert.match(read("components/page-footer/page-footer.tailwind.css"), /--footer-edge: 0px;/);
   });
 });
 
@@ -133,19 +137,31 @@ describe("brand settings", () => {
     ])
     .filter(([, actions]) => actions);
 
+  /** The settings with a fixed list of choices, and BrandResolver's constant for each. */
+  const CHOICES = {
+    heading_case: HEADING_CASES,
+    card_style: CARD_STYLES,
+    footer_edge: Object.keys(FOOTER_EDGES),
+  };
+  const CONSTANTS = {
+    heading_case: "HEADING_CASES",
+    card_style: "CARD_STYLES",
+    footer_edge: "FOOTER_EDGES",
+  };
+
   /** What is wrong with a set of brand settings, if anything. */
   const problems = (values) => [
     ...SETTABLE_ROLES.filter((role) => `font_${role}` in values)
       .filter((role) => !FONTS[values[`font_${role}`]]?.roles.includes(role))
       .map((role) => `font_${role}: "${values[`font_${role}`]}" is not an approved ${role} font`),
-    ...("heading_case" in values && !HEADING_CASES.includes(values.heading_case)
-      ? [`heading_case: "${values.heading_case}"`]
-      : []),
+    ...Object.entries(CHOICES)
+      .filter(([key, choices]) => key in values && !choices.includes(values[key]))
+      .map(([key]) => `${key}: "${values[key]}"`),
   ];
 
-  it("default to approved fonts and a heading case", () => {
+  it("default to approved fonts and listed choices", () => {
     assert.deepEqual(problems(settings), []);
-    for (const key of ["font_display", "font_body", "heading_case"]) {
+    for (const key of ["font_display", "font_body", ...Object.keys(CHOICES)]) {
       assert.ok(key in settings, `config/install/bayberry.settings.yml has no ${key}`);
     }
   });
@@ -163,11 +179,13 @@ describe("brand settings", () => {
       font_display: settings.font_display,
       font_body: settings.font_body,
       heading_case: settings.heading_case,
+      card_style: settings.card_style,
+      footer_edge: settings.footer_edge,
     });
   });
 
   it("use the validated action for brand choices in recipes", () => {
-    const keys = ["palette", "font_display", "font_body", "heading_case"];
+    const keys = ["palette", "font_display", "font_body", ...Object.keys(CHOICES)];
     for (const [recipe, actions] of recipeSettings) {
       for (const [action, values] of Object.entries(actions)) {
         if (action === "setBayberryBrand") {
@@ -215,21 +233,85 @@ describe("brand settings", () => {
     );
   });
 
-  it("agree with BrandResolver on the roles and heading cases", () => {
+  it("agree with BrandResolver on the roles and the listed choices", () => {
     const roles = [
       ...(brandResolver.match(/ROLES = \[([^\]]*)\]/)?.[1] ?? "").matchAll(/'([a-z]+)' =>/g),
     ].map(([, role]) => role);
     assert.deepEqual(roles, SETTABLE_ROLES);
-    const cases = [
-      ...(brandResolver.match(/HEADING_CASES = \[([^\]]*)\]/)?.[1] ?? "").matchAll(/'([a-z]+)'/g),
-    ].map(([, value]) => value);
-    assert.deepEqual(cases, HEADING_CASES);
+    for (const [key, choices] of Object.entries(CHOICES)) {
+      const list = brandResolver.match(new RegExp(`${CONSTANTS[key]} = \\[([^\\]]*)\\]`))?.[1];
+      assert.deepEqual(
+        [...(list ?? "").matchAll(/'([a-z]+)'/g)].map(([, value]) => value),
+        choices,
+      );
+    }
   });
 
-  it("agree with the settings' schema on the heading cases", () => {
-    const schema = parse(read("config/schema/bayberry.schema.yml"));
-    const choices = schema["bayberry.settings"].mapping.heading_case.constraints.Choice.choices;
-    assert.deepEqual(choices, HEADING_CASES);
+  it("agree with the settings' schema on the listed choices", () => {
+    const { mapping } = parse(read("config/schema/bayberry.schema.yml"))["bayberry.settings"];
+    for (const [key, choices] of Object.entries(CHOICES)) {
+      assert.deepEqual(mapping[key].constraints.Choice.choices, choices);
+    }
+  });
+});
+
+describe("card styles", () => {
+  const dir = new URL("../src/css/card-styles/", import.meta.url);
+  const withoutComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "").trim();
+  const styles = Object.fromEntries(
+    CARD_STYLES.map((style) => [
+      style,
+      withoutComments(readFileSync(new URL(`${style}.css`, dir), "utf8")),
+    ]),
+  );
+  const variables = (css) =>
+    Object.fromEntries(
+      [...css.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]),
+    );
+
+  it("are the files in src/css/card-styles, and nothing else", () => {
+    assert.deepEqual(
+      readdirSync(dir).sort(),
+      CARD_STYLES.map((style) => `${style}.css`),
+    );
+  });
+
+  it("set the same variables, and every one the stylesheet reads", () => {
+    const readByCss = [read("src/css/base/cards.css"), read("components/icon/icon.tailwind.css")]
+      .flatMap((css) => [...css.matchAll(/var\((--(?:card|icon)-[\w-]+)\)/g)])
+      .map(([, name]) => name);
+    for (const [style, css] of Object.entries(styles)) {
+      assert.deepEqual(Object.keys(variables(css)).sort(), [...new Set(readByCss)].sort(), style);
+    }
+  });
+
+  it("set only variables: colors on every surface, sizes once", () => {
+    // Like a palette, the file isn't compiled, so a rule of its own would
+    // escape the other tests.
+    for (const [style, css] of Object.entries(styles)) {
+      const [, colors, sizes] =
+        css.match(/^:root,\s*\[data-surface\] \{([^{}]*)\}\s*:root \{([^{}]*)\}$/) ?? [];
+      assert.ok(colors && sizes, `${style}.css needs one rule for colors and one for sizes`);
+      for (const value of Object.values(variables(colors))) {
+        assert.match(value, /^var\(--color-[\w-]+\)$/, style);
+      }
+      for (const value of Object.values(variables(sizes))) {
+        assert.match(value, /^([124]px|var\(--spacing-\d+\))$/, style);
+      }
+    }
+  });
+
+  it("draw icons with a pair of colors whose contrast is tested", () => {
+    // tokens.test.mjs tests these pairs at 4.5:1 on every surface.
+    const tested = {
+      "--color-icon-disc": "--color-on-icon-disc",
+      "--color-surface": "--color-link",
+    };
+    for (const [style, css] of Object.entries(styles)) {
+      const { "--icon-fill": fill, "--icon-color": color } = variables(css);
+      const name = (value) => value.slice("var(".length, -1);
+      assert.equal(name(color), tested[name(fill)], style);
+    }
   });
 });
 

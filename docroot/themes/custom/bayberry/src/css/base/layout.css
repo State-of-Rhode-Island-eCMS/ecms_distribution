@@ -44,3 +44,15 @@
     --text-h2-max: var(--text-h3);
   }
 }
+
+/*
+ * Room for the footer's decorative edge in the last band of the page, which it
+ * lies over (components/page-footer/page-footer.tailwind.css). Nothing is added
+ * when the site has no edge. In the utilities layer, because the band's own
+ * padding is a utility.
+ */
+@layer utilities {
+  [data-slot="main-content"] > [data-slot="dynamic-section"]:last-child {
+    padding-bottom: calc(var(--spacing-section) + var(--footer-edge));
+  }
+}
