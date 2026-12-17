@@ -34,6 +34,7 @@ class BrandHooksTest extends BayberryKernelTestBase {
     'dist/settings/font-script-allura.css',
     'dist/settings/heading-case-none.css',
     'src/css/card-styles/accent.css',
+    'src/css/icon-styles/disc.css',
     'dist/settings/footer-edge-none.css',
   ];
 
@@ -46,6 +47,7 @@ class BrandHooksTest extends BayberryKernelTestBase {
     'font_body' => 'montserrat',
     'heading_case' => 'uppercase',
     'card_style' => 'outline',
+    'icon_style' => 'plain',
     'footer_edge' => 'wave',
   ];
 
@@ -59,6 +61,7 @@ class BrandHooksTest extends BayberryKernelTestBase {
     'dist/settings/font-script-allura.css',
     'dist/settings/heading-case-uppercase.css',
     'src/css/card-styles/outline.css',
+    'src/css/icon-styles/plain.css',
     'dist/settings/footer-edge-wave.css',
   ];
 
@@ -90,6 +93,7 @@ class BrandHooksTest extends BayberryKernelTestBase {
       'dist/settings/font-script-allura.css',
       'dist/settings/heading-case-none.css',
       'src/css/card-styles/outline.css',
+      'src/css/icon-styles/plain.css',
       'dist/settings/footer-edge-wave.css',
     ], $this->globalFiles());
 
@@ -127,6 +131,7 @@ class BrandHooksTest extends BayberryKernelTestBase {
       self::GOVERNOR[4],
       self::DEFAULTS[5],
       self::GOVERNOR[6],
+      self::GOVERNOR[7],
     ], $this->globalFiles());
 
     $attachments = [];
@@ -203,6 +208,8 @@ class BrandHooksTest extends BayberryKernelTestBase {
     $this->assertSame('uppercase', $brand['heading_case']['#default_value']);
     $this->assertSame(['accent', 'outline'], array_keys($brand['card_style']['#options']));
     $this->assertSame('outline', $brand['card_style']['#default_value']);
+    $this->assertSame(['disc', 'plain'], array_keys($brand['icon_style']['#options']));
+    $this->assertSame('plain', $brand['icon_style']['#default_value']);
     $this->assertSame(['none', 'wave'], array_keys($brand['footer_edge']['#options']));
     $this->assertSame('wave', $brand['footer_edge']['#default_value']);
 
@@ -228,7 +235,8 @@ class BrandHooksTest extends BayberryKernelTestBase {
         'font_body' => 2,
         'heading_case' => 4,
         'card_style' => 5,
-        'footer_edge' => 6,
+        'icon_style' => 6,
+        'footer_edge' => 7,
       };
       $expected[$index] = self::GOVERNOR[$index];
       $this->assertSame($expected, $this->globalFiles());
@@ -289,7 +297,7 @@ class BrandHooksTest extends BayberryKernelTestBase {
       ['logo' => ['use_default' => FALSE]],
       ['palete' => 'evergreen'],
       ['heading_case' => 'lowercase'],
-      ['card_style' => 'shadow', 'footer_edge' => 'zigzag'],
+      ['card_style' => 'shadow', 'icon_style' => 'glow', 'footer_edge' => 'zigzag'],
     ] as $changes) {
       try {
         $actions->applyAction('setBayberryBrand', 'bayberry.settings', $changes);
@@ -448,7 +456,7 @@ class BrandHooksTest extends BayberryKernelTestBase {
   }
 
   /**
-   * Gets the palette, card style and settings files in the global library.
+   * Gets the palette, card, icon and settings files in the global library.
    *
    * @param bool $new_request
    *   Whether to read the definitions as a new request would: from the
@@ -470,7 +478,7 @@ class BrandHooksTest extends BayberryKernelTestBase {
     $files = [];
     foreach ($library['css'] as $css) {
       $path = str_replace($theme_path, '', $css['data']);
-      if (preg_match('#^(src/css/(palettes|card-styles)|dist/settings)/#', $path)) {
+      if (preg_match('#^(src/css/(palettes|card-styles|icon-styles)|dist/settings)/#', $path)) {
         $files[] = $path;
       }
     }

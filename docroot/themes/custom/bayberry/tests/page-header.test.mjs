@@ -176,6 +176,39 @@ describe("page header disclosure", () => {
     assert.equal(button.getAttribute("aria-expanded"), "true");
   });
 
+  it("joins the header to the primary band while keeping mobile link separators", () => {
+    const header = read("components/page-header/page-header.twig").match(/<header[^>]*>/)[0];
+    assert.match(header, /setAttribute\('data-surface', 'primary'\)/);
+    assert.doesNotMatch(header, /\bborder(?:-|\b)/);
+    const navigation = read("components/main-navigation/main-navigation.twig");
+    assert.match(navigation, /\bborder-b\b/);
+    assert.match(navigation, /\blg:border-0\b/);
+  });
+
+  it("pairs the inline body links with a scaled 18px site name", () => {
+    const navigation = read("components/main-navigation/main-navigation.twig");
+    const classes = navigation.match(/set link_classes = '([^']+)'/)?.[1].split(/\s+/);
+    assert.ok(classes.includes("max-lg:text-title"));
+    assert.ok(classes.includes("lg:text-body"));
+    assert.ok(classes.includes("lg:font-medium"));
+    const branding = read("components/site-branding/site-branding.tailwind.css");
+    const name = branding.split("@utility text-site-name {")[1].split("@utility")[0];
+    assert.match(name, /font-size: calc\(1rem \* var\(--fs\)\)/);
+    assert.match(name, /@variant lg \{\s*font-size: calc\(1\.125rem \* var\(--fs\)\)/);
+  });
+
+  it("aligns Menu on its own flex line and preserves the Canvas Tools drop target", () => {
+    const header = read("components/page-header/page-header.twig");
+    const button = header.match(/<button[^>]*data-slot="menu-button"[^>]*>/)?.[0];
+    assert.match(button, /\bms-auto\b/);
+    const css = read("components/page-header/page-header.tailwind.css");
+    const rule = css.match(
+      /\[data-slot="tools"\]:has\(> \.canvas--slot-empty-placeholder:only-child\)\s*\{([^}]+)\}/,
+    )?.[1];
+    assert.match(rule, /width: 100%/);
+    assert.doesNotMatch(rule, /display:\s*none|visibility:\s*hidden/);
+  });
+
   it("keeps the JavaScript breakpoint aligned with the shared scale", () => {
     const scales = parse(read("tokens/scales.yml"));
     assert.equal(scales.breakpoint.lg.$value.unit, "rem");

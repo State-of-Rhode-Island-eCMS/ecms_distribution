@@ -10,6 +10,7 @@ import { describe, it } from "node:test";
 import { parse } from "yaml";
 import {
   CARD_STYLES,
+  ICON_STYLES,
   FOOTER_EDGES,
   HEADING_CASES,
   ROLES,
@@ -141,11 +142,13 @@ describe("brand settings", () => {
   const CHOICES = {
     heading_case: HEADING_CASES,
     card_style: CARD_STYLES,
+    icon_style: ICON_STYLES,
     footer_edge: Object.keys(FOOTER_EDGES),
   };
   const CONSTANTS = {
     heading_case: "HEADING_CASES",
     card_style: "CARD_STYLES",
+    icon_style: "ICON_STYLES",
     footer_edge: "FOOTER_EDGES",
   };
 
@@ -180,6 +183,7 @@ describe("brand settings", () => {
       font_body: settings.font_body,
       heading_case: settings.heading_case,
       card_style: settings.card_style,
+      icon_style: settings.icon_style,
       footer_edge: settings.footer_edge,
     });
   });
@@ -198,6 +202,23 @@ describe("brand settings", () => {
     }
     const governor = recipeSettings.find(([recipe]) => recipe === "bayberry_governor_site");
     assert.deepEqual(Object.keys(governor[1].setBayberryBrand).sort(), keys.sort());
+  });
+
+  it("checks the same Canvas section before installing the inaugural tokens", () => {
+    const recipe = parse(read("recipes/bayberry_governor_inaugural/recipe.yml"));
+    const check = parse(read("recipes/bayberry_governor_brand_check/recipe.yml"));
+    assert.deepEqual(recipe.recipes, ["bayberry_governor_brand_check"]);
+    const name = "canvas.page_variant.governor";
+    const target = check.config.actions[name].checkBayberryBrandTarget;
+    const prefix = "component_tree." + target.uuid + ".inputs.";
+    assert.deepEqual(recipe.config.actions[name].setProperties, {
+      [prefix + "surface"]: "primary-light",
+      [prefix + "accent_rule"]: false,
+    });
+    assert.deepEqual(
+      Object.keys(recipe.config.actions["bayberry.settings"].setBayberryBrand).sort(),
+      ["palette", "font_display", "font_body", ...Object.keys(CHOICES)].sort(),
+    );
   });
 
   it("are approved in every recipe that sets them", () => {
@@ -255,63 +276,96 @@ describe("brand settings", () => {
   });
 });
 
-describe("card styles", () => {
-  const dir = new URL("../src/css/card-styles/", import.meta.url);
-  const withoutComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "").trim();
-  const styles = Object.fromEntries(
-    CARD_STYLES.map((style) => [
-      style,
-      withoutComments(readFileSync(new URL(`${style}.css`, dir), "utf8")),
-    ]),
-  );
-  const variables = (css) =>
-    Object.fromEntries(
-      [...css.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]),
+for (const [kind, choices, source] of [
+  ["card", CARD_STYLES, "src/css/base/cards.css"],
+  ["icon", ICON_STYLES, "components/icon/icon.tailwind.css"],
+]) {
+  describe(kind + " styles", () => {
+    const dir = new URL("../src/css/" + kind + "-styles/", import.meta.url);
+    const withoutComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "").trim();
+    const styles = Object.fromEntries(
+      choices.map((style) => [
+        style,
+        withoutComments(readFileSync(new URL(`${style}.css`, dir), "utf8")),
+      ]),
     );
+    const variables = (css) =>
+      Object.fromEntries(
+        [...css.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]),
+      );
 
-  it("are the files in src/css/card-styles, and nothing else", () => {
-    assert.deepEqual(
-      readdirSync(dir).sort(),
-      CARD_STYLES.map((style) => `${style}.css`),
+    it("match the available styles exactly", () => {
+      assert.deepEqual(
+        readdirSync(dir).sort(),
+        choices.map((style) => `${style}.css`),
+      );
+    });
+
+    it("set the same variables, and every one the stylesheet reads", () => {
+      const readByCss = [...read(source).matchAll(/var\((--(?:card|icon)-[\w-]+)\)/g)].map(
+        ([, name]) => name,
+      );
+      for (const [style, css] of Object.entries(styles)) {
+        assert.deepEqual(Object.keys(variables(css)).sort(), [...new Set(readByCss)].sort(), style);
+      }
+    });
+
+    it("set only variables: colors on every surface, sizes once", () => {
+      // Like a palette, the file isn't compiled, so a rule of its own would
+      // escape the other tests.
+      for (const [style, css] of Object.entries(styles)) {
+        const [, colors, sizes] =
+          css.match(/^:root,\s*\[data-surface\] \{([^{}]*)\}\s*:root \{([^{}]*)\}$/) ?? [];
+        assert.ok(colors && sizes, `${style}.css needs one rule for colors and one for sizes`);
+        for (const value of Object.values(variables(colors))) {
+          assert.match(value, /^var\(--color-[\w-]+\)$/, style);
+        }
+        for (const value of Object.values(variables(sizes))) {
+          assert.match(value, /^([124]px|var\(--spacing-\d+\))$/, style);
+        }
+      }
+    });
+
+    if (kind === "icon") {
+      it("draw icons with a pair of colors whose contrast is tested", () => {
+        // tokens.test.mjs tests these pairs at 4.5:1 on every surface.
+        const tested = {
+          "--color-icon-disc": "--color-on-icon-disc",
+          "--color-surface": "--color-link",
+        };
+        for (const [style, css] of Object.entries(styles)) {
+          const { "--icon-fill": fill, "--icon-color": color } = variables(css);
+          const name = (value) => value.slice("var(".length, -1);
+          assert.equal(name(color), tested[name(fill)], style);
+        }
+      });
+    }
+  });
+}
+
+describe("brand treatments", () => {
+  it("keeps explicit Card borders independent of the automatic Icon Card rule", () => {
+    const card = read("components/card/card.twig");
+    assert.match(card, /'accent-top': \['card-border', 'border-t-4', 'border-t-accent'\]/);
+    assert.match(card, /none: \[\]/);
+    assert.match(read("components/icon-card/icon-card.twig"), /'card-border', 'card-rule'/);
+  });
+
+  it("keeps the wave within the footer regardless of the last component", () => {
+    assert.match(
+      read("components/page-footer/page-footer.twig"),
+      /<footer[^>]*>\s*<div data-slot="footer-edge"/,
+    );
+    assert.doesNotMatch(read("src/css/base/layout.css"), /--footer-edge/);
+    assert.doesNotMatch(
+      read("components/page-footer/page-footer.tailwind.css"),
+      /position:\s*absolute/,
     );
   });
 
-  it("set the same variables, and every one the stylesheet reads", () => {
-    const readByCss = [read("src/css/base/cards.css"), read("components/icon/icon.tailwind.css")]
-      .flatMap((css) => [...css.matchAll(/var\((--(?:card|icon)-[\w-]+)\)/g)])
-      .map(([, name]) => name);
-    for (const [style, css] of Object.entries(styles)) {
-      assert.deepEqual(Object.keys(variables(css)).sort(), [...new Set(readByCss)].sort(), style);
-    }
-  });
-
-  it("set only variables: colors on every surface, sizes once", () => {
-    // Like a palette, the file isn't compiled, so a rule of its own would
-    // escape the other tests.
-    for (const [style, css] of Object.entries(styles)) {
-      const [, colors, sizes] =
-        css.match(/^:root,\s*\[data-surface\] \{([^{}]*)\}\s*:root \{([^{}]*)\}$/) ?? [];
-      assert.ok(colors && sizes, `${style}.css needs one rule for colors and one for sizes`);
-      for (const value of Object.values(variables(colors))) {
-        assert.match(value, /^var\(--color-[\w-]+\)$/, style);
-      }
-      for (const value of Object.values(variables(sizes))) {
-        assert.match(value, /^([124]px|var\(--spacing-\d+\))$/, style);
-      }
-    }
-  });
-
-  it("draw icons with a pair of colors whose contrast is tested", () => {
-    // tokens.test.mjs tests these pairs at 4.5:1 on every surface.
-    const tested = {
-      "--color-icon-disc": "--color-on-icon-disc",
-      "--color-surface": "--color-link",
-    };
-    for (const [style, css] of Object.entries(styles)) {
-      const { "--icon-fill": fill, "--icon-color": color } = variables(css);
-      const name = (value) => value.slice("var(".length, -1);
-      assert.equal(name(color), tested[name(fill)], style);
-    }
+  it("marks the current menu item with the surface action color", () => {
+    const css = read("components/main-navigation/main-navigation.tailwind.css");
+    assert.match(css, /a\[aria-current\]\s*\{[^}]*text-decoration-color: var\(--color-action\)/);
   });
 });
 

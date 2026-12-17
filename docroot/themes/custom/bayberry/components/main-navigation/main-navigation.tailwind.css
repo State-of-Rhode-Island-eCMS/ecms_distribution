@@ -12,6 +12,7 @@
 
   [data-slot="main-navigation"] a[aria-current] {
     text-decoration-line: underline;
+    text-decoration-color: var(--color-action);
     text-decoration-thickness: 3px;
     text-underline-offset: 0.3em;
   }

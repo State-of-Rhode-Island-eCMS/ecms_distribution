@@ -138,10 +138,10 @@ describe("the built stylesheet", () => {
 
 describe("files a site loads beside the stylesheet", () => {
   it("read only spacing the stylesheet defines", () => {
-    // Tailwind leaves out a theme variable nothing in the build uses. The card
-    // styles and the settings files aren't in the build, so a step only they
+    // Tailwind leaves out a theme variable nothing in the build uses. Card styles,
+    // icon styles and settings files aren't in the build, so a step only they
     // use would be missing, and an icon would lose its size.
-    const folders = ["src/css/card-styles/", "dist/settings/"];
+    const folders = ["src/css/card-styles/", "src/css/icon-styles/", "dist/settings/"];
     const missing = folders.flatMap((folder) =>
       readdirSync(join(root, folder)).flatMap((file) =>
         [...readFileSync(join(root, folder, file), "utf8").matchAll(/var\((--spacing-[\w-]+)\)/g)]

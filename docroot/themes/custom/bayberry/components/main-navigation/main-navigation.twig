@@ -5,9 +5,9 @@
  *
  * Props:
  * - items: the menu tree's items, keyed by menu link ID. Each has a title and
- *   a url (a Drupal Url object), and in_section when the current page is below
- *   the link's page (MenuHooks::preprocessMenu()). Child items are not
- *   shown.
+ *   a url (a Drupal Url object), current_page for an unrouted local match,
+ *   and in_section when the current page is below the link's page.
+ *   MenuHooks::preprocessMenu() sets these flags. Only top-level items show.
  *
  * Links are built with link() so Drupal marks the current page's link with
  * aria-current="page". The link for the section the page is in gets
@@ -19,13 +19,15 @@
  * (templates/block/block--system-menu-block.html.twig), not from here.
  */
 #}
-{% set link_classes = 'max-lg:text-title text-link hover:text-link-hover border-border block border-b py-4 hover:underline lg:border-0 lg:py-2 lg:text-small lg:font-medium' %}
+{% set link_classes = 'max-lg:text-title text-link hover:text-link-hover border-border block border-b py-4 hover:underline lg:border-0 lg:py-2 lg:text-body lg:font-medium' %}
 {% if items|default([]) is not empty %}
   <ul{{ attributes.addClass('lg:flex', 'lg:items-center', 'lg:gap-5').setAttribute('data-slot', 'main-navigation') }}>
     {% for item in items %}
       <li data-slot="item">
         {%- set link_attributes = { class: link_classes|split(' '), 'data-slot': 'link' } -%}
-        {%- if item.in_section|default(false) -%}
+        {%- if item.current_page|default(false) -%}
+          {%- set link_attributes = link_attributes|merge({ 'aria-current': 'page' }) -%}
+        {%- elseif item.in_section|default(false) -%}
           {%- set link_attributes = link_attributes|merge({ 'aria-current': 'true' }) -%}
         {%- endif -%}
         {{- link(item.title, item.url, link_attributes) -}}

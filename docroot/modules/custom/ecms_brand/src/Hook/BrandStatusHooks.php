@@ -41,12 +41,13 @@ final class BrandStatusHooks {
         'value' => $errors ? $this->t('Review saved choices') : $this->t('All choices are valid'),
         'description' => $errors
           ? ['#theme' => 'item_list', '#items' => array_values($errors)]
-          : $this->t('Palette @palette. Heading font @display. Body font @body. Heading case @case. Card style @card. Footer edge @edge.', [
+          : $this->t('Palette @palette. Heading font @display. Body font @body. Heading case @case. Card style @card. Icon style @icon. Footer edge @edge.', [
             '@palette' => $settings['palette'],
             '@display' => $settings['font_display'],
             '@body' => $settings['font_body'],
             '@case' => $settings['heading_case'],
             '@card' => $settings['card_style'],
+            '@icon' => $settings['icon_style'],
             '@edge' => $settings['footer_edge'],
           ]),
       ],

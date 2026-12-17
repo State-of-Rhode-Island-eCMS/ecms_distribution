@@ -50,6 +50,7 @@ class BrandResolverTest extends UnitTestCase {
       'font_body' => 'barlow_semi_condensed',
       'heading_case' => 'lowercase',
       'card_style' => 'shadow',
+      'icon_style' => 'raised',
       'footer_edge' => 'zigzag',
     ]));
     $this->assertSame($resolver->choices(), $resolver->validate([
@@ -58,6 +59,7 @@ class BrandResolverTest extends UnitTestCase {
       'font_body' => NULL,
       'heading_case' => 0,
       'card_style' => FALSE,
+      'icon_style' => [],
       'footer_edge' => ['wave'],
     ]));
     $this->assertSame([], $resolver->validate([
@@ -66,6 +68,7 @@ class BrandResolverTest extends UnitTestCase {
       'font_body' => 'work_sans',
       'heading_case' => 'uppercase',
       'card_style' => 'outline',
+      'icon_style' => 'plain',
       'footer_edge' => 'wave',
       'logo' => ['use_default' => TRUE],
     ]));
@@ -82,6 +85,7 @@ class BrandResolverTest extends UnitTestCase {
       'font_body' => 'barlow_semi_condensed',
       'heading_case' => 'lowercase',
       'card_style' => '../outline',
+      'icon_style' => '../disc',
       'footer_edge' => 'zigzag',
       'font_script' => 'system',
       'logo' => ['use_default' => TRUE],
@@ -92,6 +96,7 @@ class BrandResolverTest extends UnitTestCase {
       'font_body' => NULL,
       'heading_case' => 0,
       'card_style' => FALSE,
+      'icon_style' => [],
       'footer_edge' => ['wave'],
     ]));
 
@@ -107,6 +112,7 @@ class BrandResolverTest extends UnitTestCase {
       'font_body' => 'work_sans',
       'heading_case' => 'none',
       'card_style' => 'accent',
+      'icon_style' => 'disc',
       'footer_edge' => 'none',
     ], $brand);
     $this->assertSame(BrandResolver::DEFAULTS, $resolver->resolve([]));
