@@ -180,12 +180,48 @@ class DesignTokenHooksTest extends BayberryKernelTestBase {
     $this->assertFileExists($recent);
     $this->assertFileExists($unrelated);
 
-    // A version in use for longer than the interval gets the full grace period
-    // once it is replaced.
+    // Cron renewed the current version even though discovery was cached.
     $this->config('core.design_token.weight')->set('scopes.:root', 700)->save();
     $this->assertNotSame($css, $this->css());
     $this->hooks(BrandAssetHooks::class)->cron();
     $this->assertFileExists($current);
+  }
+
+  /**
+   * Cron must keep a version reactivated and replaced between two runs.
+   */
+  public function testBriefRollbackBetweenCronRuns(): void {
+    $this->container->get('entity_type.manager')->getStorage('design_token')->create([
+      'id' => 'weight',
+      'path' => 'font-weight.bold',
+      'type' => 'fontWeight',
+      'scopes' => [':root' => 900],
+    ])->save();
+    $discovery = $this->container->get('library.discovery');
+    $current = static fn () => $discovery->getLibraryByName('bayberry', 'global')['ecms_brand'];
+    $first = $current();
+    $config = $this->config('core.design_token.weight');
+    $config->set('scopes.:root', 700)->save();
+    $second = $current();
+    $this->assertNotSame($first, $second);
+
+    // The inactive version reaches its cleanup deadline before the next run.
+    touch($first, 1);
+    clearstatcache();
+    $config->set('scopes.:root', 900)->save();
+    $this->assertSame($first, $current());
+    $config->set('scopes.:root', 700)->save();
+    $this->assertSame($second, $current());
+    $this->hooks(BrandAssetHooks::class)->cron();
+    $this->assertFileExists($first);
+    $this->assertSame(':root{--font-weight-bold:900;}', file_get_contents($first));
+
+    // Once unused for another interval it is eligible for cleanup again.
+    touch($first, 1);
+    clearstatcache();
+    $this->hooks(BrandAssetHooks::class)->cron();
+    $this->assertFileDoesNotExist($first);
+    $this->assertFileExists($second);
   }
 
   /**
