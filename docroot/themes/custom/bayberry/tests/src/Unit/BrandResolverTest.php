@@ -23,6 +23,7 @@ class BrandResolverTest extends UnitTestCase {
     $resolver = new BrandResolver();
     $this->assertSame(BrandResolver::DEFAULTS, $resolver->resolve([]));
     $choices = $resolver->choices();
+    $this->assertSame([], $resolver->validate(BrandResolver::DEFAULTS));
     $this->assertSame(array_keys(BrandResolver::DEFAULTS), array_keys($choices));
     $this->assertContains('governor', $choices['palette']);
     $this->assertContains('barlow_semi_condensed', $choices['font_display']);
@@ -32,8 +33,36 @@ class BrandResolverTest extends UnitTestCase {
       $this->assertContains(BrandResolver::DEFAULTS[$key], $values);
       foreach ($values as $value) {
         $this->assertSame($value, $resolver->resolve([$key => $value])[$key]);
+        $this->assertSame([], $resolver->validate([$key => $value] + BrandResolver::DEFAULTS));
       }
     }
+  }
+
+  /**
+   * Reports every missing or invalid choice while ignoring core settings.
+   */
+  public function testValidation(): void {
+    $resolver = new BrandResolver();
+    $this->assertSame($resolver->choices(), $resolver->validate([]));
+    $this->assertSame($resolver->choices(), $resolver->validate([
+      'palette' => 'governer',
+      'font_display' => 'allura',
+      'font_body' => 'barlow_semi_condensed',
+      'heading_case' => 'lowercase',
+    ]));
+    $this->assertSame($resolver->choices(), $resolver->validate([
+      'palette' => TRUE,
+      'font_display' => ['system'],
+      'font_body' => NULL,
+      'heading_case' => 0,
+    ]));
+    $this->assertSame([], $resolver->validate([
+      'palette' => 'governor',
+      'font_display' => 'roboto_slab',
+      'font_body' => 'work_sans',
+      'heading_case' => 'uppercase',
+      'logo' => ['use_default' => TRUE],
+    ]));
   }
 
   /**

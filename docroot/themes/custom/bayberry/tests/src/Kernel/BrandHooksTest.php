@@ -8,7 +8,11 @@ use Drupal\bayberry\BrandResolver;
 use Drupal\bayberry\Hook\BrandHooks;
 use Drupal\Core\Asset\AttachedAssets;
 use Drupal\Core\Cache\CacheBackendInterface;
+use Drupal\Core\Config\Action\ConfigActionException;
+use Drupal\Core\Config\ConfigImporterException;
+use Drupal\Core\Extension\Requirement\RequirementSeverity;
 use Drupal\Core\Form\FormState;
+use Drupal\ecms_brand\Hook\BrandStatusHooks;
 use Drupal\system\Form\ThemeSettingsForm;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -231,7 +235,7 @@ class BrandHooksTest extends BayberryKernelTestBase {
     $aggregates = array_column($resolver->getCssAssets($assets, TRUE), 'data');
     $this->assertSame(self::DEFAULTS, $this->globalFiles(TRUE));
 
-    $this->container->get('plugin.manager.config_action')->applyAction('simpleConfigUpdate', 'bayberry.settings', self::GOVERNOR_SETTINGS);
+    $this->container->get('plugin.manager.config_action')->applyAction('setBayberryBrand', 'bayberry.settings', self::GOVERNOR_SETTINGS);
     $this->assertSame(self::GOVERNOR, $this->globalFiles(TRUE));
     $after = array_column($resolver->getCssAssets($assets, FALSE), 'data');
     $this->assertContains($theme . '/src/css/palettes/governor.css', $after);
@@ -250,6 +254,150 @@ class BrandHooksTest extends BayberryKernelTestBase {
     $sync->write('bayberry.settings', self::GOVERNOR_SETTINGS + $sync->read('bayberry.settings'));
     $this->assertSame(self::DEFAULTS, $this->globalFiles(TRUE));
     $this->configImporter()->import();
+    $this->assertSame(self::GOVERNOR, $this->globalFiles(TRUE));
+  }
+
+  /**
+   * Rejects all invalid fields together without writing or clearing caches.
+   */
+  public function testValidatedRecipeUpdates(): void {
+    $this->settings(self::GOVERNOR_SETTINGS);
+    $this->config('bayberry.settings')->set('logo.path', 'public://agency.svg')->save();
+    $actions = $this->container->get('plugin.manager.config_action');
+    $before = $this->config('bayberry.settings')->getRawData();
+    $this->assertSame(self::GOVERNOR, $this->globalFiles(TRUE));
+    $cache = $this->container->get('cache.default');
+    $cache->set('brand_test', TRUE, CacheBackendInterface::CACHE_PERMANENT, ['library_info']);
+    foreach ([
+      ['palette' => 'evergreen', 'font_body' => 'barlow_semi_condensed', 'font_display' => 'allura'],
+      ['logo' => ['use_default' => FALSE]],
+      ['palete' => 'evergreen'],
+      ['heading_case' => 'lowercase'],
+    ] as $changes) {
+      try {
+        $actions->applyAction('setBayberryBrand', 'bayberry.settings', $changes);
+        $this->fail('Invalid changes should fail.');
+      }
+      catch (ConfigActionException $e) {
+        foreach (array_keys($changes) as $key) {
+          if ($key !== 'palette') {
+            $this->assertStringContainsString($key, $e->getMessage());
+          }
+        }
+      }
+      $this->assertSame($before, $this->config('bayberry.settings')->getRawData());
+      $this->assertNotFalse($cache->get('brand_test'));
+      $this->assertSame(self::GOVERNOR, $this->globalFiles(TRUE));
+    }
+    $actions->applyAction('setBayberryBrand', 'bayberry.settings', ['font_body' => 'work_sans']);
+    $before['font_body'] = 'work_sans';
+    $this->assertSame($before, $this->config('bayberry.settings')->getRawData());
+    $this->assertFalse($cache->get('brand_test'));
+  }
+
+  /**
+   * A bad staged brand stops the whole import, even under another theme.
+   */
+  public function testRejectInvalidImport(): void {
+    $this->installConfig(['system']);
+    $this->config('system.theme')->set('default', 'bayberry')->save();
+    $this->settings(self::GOVERNOR_SETTINGS);
+    $this->container->get('theme_installer')->install(['stark']);
+    $this->container->get('theme.manager')->setActiveTheme($this->container->get('theme.initialization')->getActiveThemeByName('stark'));
+    $sync = $this->container->get('config.storage.sync');
+    $this->copyConfig($this->container->get('config.storage'), $sync);
+    $site = $sync->read('system.site');
+    $sync->write('system.site', ['name' => 'Staged name'] + $site);
+    $brand = $sync->read('bayberry.settings');
+    $candidate = ['palette' => 'governer', 'font_body' => 'barlow_semi_condensed'] + $brand;
+    unset($candidate['heading_case']);
+    $sync->write('bayberry.settings', $candidate);
+    try {
+      $this->configImporter()->import();
+      $this->fail('Invalid staged choices should prevent the import.');
+    }
+    catch (ConfigImporterException $e) {
+      foreach (['governer', 'font_body', 'heading_case'] as $problem) {
+        $this->assertStringContainsString($problem, $e->getMessage());
+      }
+    }
+    $this->assertSame($brand, $this->config('bayberry.settings')->getRawData());
+    $this->assertSame($site, $this->config('system.site')->getRawData());
+  }
+
+  /**
+   * An import cannot leave the installed theme without its settings.
+   */
+  public function testRejectSettingsDeletion(): void {
+    $this->installConfig(['system']);
+    $this->config('system.theme')->set('default', 'bayberry')->save();
+    $sync = $this->container->get('config.storage.sync');
+    $this->copyConfig($this->container->get('config.storage'), $sync);
+    $sync->delete('bayberry.settings');
+    $this->expectException(ConfigImporterException::class);
+    $this->expectExceptionMessage('Cannot delete bayberry.settings');
+    $this->configImporter()->import();
+  }
+
+  /**
+   * An import can install Bayberry when ecms_brand is already enabled.
+   */
+  public function testImportInstallsTheme(): void {
+    $this->installConfig(['system']);
+    $this->config('system.theme')->set('default', 'bayberry')->save();
+    $this->settings(self::GOVERNOR_SETTINGS);
+    $themes = $this->container->get('theme_installer');
+    $themes->install(['stark']);
+    $sync = $this->container->get('config.storage.sync');
+    $this->copyConfig($this->container->get('config.storage'), $sync);
+    $this->config('system.theme')->set('default', 'stark')->save();
+    $themes->uninstall(['bayberry']);
+    $this->configImporter()->import();
+    $this->assertTrue(\Drupal::service('theme_handler')->themeExists('bayberry'));
+    $this->assertSame('governor', $this->config('bayberry.settings')->get('palette'));
+  }
+
+  /**
+   * A previously removed palette does not hold up unrelated changes.
+   */
+  public function testUnrelatedImport(): void {
+    $this->installConfig(['system']);
+    $this->config('system.theme')->set('default', 'bayberry')->save();
+    $this->settings(['palette' => 'removed']);
+    $sync = $this->container->get('config.storage.sync');
+    $this->copyConfig($this->container->get('config.storage'), $sync);
+    $sync->write('system.site', ['name' => 'New site name'] + $sync->read('system.site'));
+    $this->configImporter()->import();
+    $this->assertSame('New site name', $this->config('system.site')->get('name'));
+    $this->assertSame('removed', $this->config('bayberry.settings')->get('palette'));
+  }
+
+  /**
+   * Low-level writes remain visible and can be repaired in one valid update.
+   */
+  public function testReportAndRepair(): void {
+    $this->settings(['palette' => 'removed', 'font_display' => 'allura']);
+    $status = $this->hooks(BrandStatusHooks::class);
+    $warning = $status->runtime()['ecms_brand'];
+    $this->assertSame(RequirementSeverity::Warning, $warning['severity']);
+    $this->assertCount(2, $warning['description']['#items']);
+    $this->assertStringContainsString('evergreen', (string) $warning['description']['#items'][0]);
+    $this->assertSame(self::DEFAULTS, $this->globalFiles());
+    $form = [];
+    $state = new FormState();
+    $this->hooks(BrandHooks::class)->formSystemThemeSettingsAlter($form, $state);
+    $this->assertCount(2, $form['bayberry_warnings']['#items']);
+    $validate = $this->container->get('callable_resolver')->getCallableFromDefinition($form['#validate'][0]);
+    $state->setValues(['palette' => 'removed', 'font_body' => 'barlow_semi_condensed'] + self::GOVERNOR_SETTINGS);
+    $validate($form, $state);
+    $this->assertSame(['palette', 'font_body'], array_keys($state->getErrors()));
+    $state->clearErrors();
+    $state->setValues(self::GOVERNOR_SETTINGS);
+    $validate($form, $state);
+    $this->assertSame([], $state->getErrors());
+    $this->assertSame('removed', $this->config('bayberry.settings')->get('palette'));
+    $this->container->get('plugin.manager.config_action')->applyAction('setBayberryBrand', 'bayberry.settings', self::GOVERNOR_SETTINGS);
+    $this->assertSame(RequirementSeverity::OK, $status->runtime()['ecms_brand']['severity']);
     $this->assertSame(self::GOVERNOR, $this->globalFiles(TRUE));
   }
 

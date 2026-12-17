@@ -125,7 +125,7 @@ White, the status colors (open, closed, error) and the tag color are in `src/css
 2. Set every primitive. Keep each step at about the same lightness as in the other palettes; the roles assume it.
 3. Run `npm test`. It fails if a primitive is missing or extra, if the file holds anything but six-digit hex primitives, or if any text, control or focus pair falls below WCAG 2.1 AA on any surface in either scheme. A failure names the pair, its ratio and the minimum.
 4. Check it in a browser: set the palette at Appearance → Bayberry, then look at the home page in light and dark mode.
-5. Set it from the site's recipe (`bayberry.settings: simpleConfigUpdate: palette: <name>`).
+5. Set it from the site's recipe with `setBayberryBrand` as shown below.
 
 ### Brand
 
@@ -161,6 +161,27 @@ Every approved font's `@font-face` rules are in the shared stylesheet (`npm run 
 `src/BrandResolver.php` lists the choices the settings form offers. It finds palettes in `src/css/palettes/`, filters `bayberry.fonts.yml` by font role and lists the supported heading cases. `BrandResolver::resolve()` takes an array of settings and returns four keys in the same format as `bayberry.settings` — `palette`, `font_display`, `font_body` and `heading_case`. The logo and design token overrides are handled separately.
 
 Each missing or invalid choice falls back independently to its value in `BrandResolver::DEFAULTS`, which matches the theme's install config. For example, if a site selects Barlow Semi Condensed for both roles, the heading keeps Barlow and the body uses System. The palette and heading case stay in effect. Resolution leaves the saved settings untouched.
+
+### Validating and saving a brand
+
+Use **Appearance → Bayberry** for manual changes. In a site recipe, include `bayberry_theme` first, directly or through another recipe. The theme installs `ecms_brand`, which provides the `setBayberryBrand` action. For example, the Governor recipe uses these choices.
+
+```yaml
+config:
+  actions:
+    bayberry.settings:
+      setBayberryBrand:
+        palette: governor
+        font_display: barlow_semi_condensed
+        font_body: montserrat
+        heading_case: uppercase
+```
+
+The action accepts any nonempty subset of these four keys. It merges the proposed choices with the stored settings and checks the complete brand before saving once. An invalid choice or an unknown key stops the action without changing the brand. A partial update must also correct any invalid choices already present. Keep logo, favicon and other core settings outside this action. A failure does not undo earlier steps in the recipe.
+
+The form, action and import checks use `BrandResolver::validate()`. The allowed choices come from the same palette files, font roles and heading cases used for rendering. During a configuration import on a site with `ecms_brand` enabled, a change to `bayberry.settings` must supply a complete valid brand. Errors stop the import before any staged configuration is written. The import also rejects deletion of the settings while Bayberry remains installed. An unrelated import leaves existing brand choices alone. An import that also installs Bayberry is not checked, because the theme holds the rules. Check the status report after it.
+
+Direct writes such as `drush cset` and `simpleConfigUpdate` can bypass these checks. A deployment can also remove a previously valid choice. Check **Reports → Status report → Bayberry brand configuration** for unavailable choices and their fallbacks. The settings form warns when it shows fallback values. Review all four selections before saving to repair the stored settings. These checks cover the brand choices only. Design token overrides have their own rules below.
 
 ### How it loads
 

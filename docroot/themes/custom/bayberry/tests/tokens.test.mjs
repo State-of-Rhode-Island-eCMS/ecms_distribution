@@ -201,7 +201,10 @@ describe("palettes", () => {
       .map((recipe) => new URL(`${recipe}/recipe.yml`, recipesDir))
       .filter((file) => existsSync(file))
       .map((file) => parse(readFileSync(file, "utf8"))?.config?.actions?.["bayberry.settings"])
-      .flatMap((actions) => (actions ? [actions.simpleConfigUpdate?.palette] : []));
+      .flatMap((actions) => {
+        const brand = actions?.setBayberryBrand;
+        return brand && "palette" in brand ? [brand.palette] : [];
+      });
     assert.deepEqual(
       chosen.filter((name) => !PALETTES.includes(name)),
       [],
