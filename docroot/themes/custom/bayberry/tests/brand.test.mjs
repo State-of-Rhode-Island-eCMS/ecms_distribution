@@ -191,6 +191,22 @@ describe("brand settings", () => {
     );
   });
 
+  it("name a logo and favicon the theme has, in every recipe that sets them", () => {
+    // Drupal doesn't check the path: a wrong one is a broken image on every page.
+    const missing = recipeSettings.flatMap(([recipe, actions]) =>
+      ["logo.path", "favicon.path"]
+        .map((key) => actions.simpleConfigUpdate?.[key])
+        .filter((path) => path !== undefined)
+        .filter(
+          (path) =>
+            !path.startsWith("themes/custom/bayberry/") ||
+            !existsSync(new URL(`../../../../${path}`, import.meta.url)),
+        )
+        .map((path) => `${recipe}: ${path}`),
+    );
+    assert.deepEqual(missing, []);
+  });
+
   it("use an approved script font for the Signature", () => {
     const script = brandResolver.match(/SCRIPT_FONT = '([a-z0-9_]+)'/)?.[1];
     assert.ok(

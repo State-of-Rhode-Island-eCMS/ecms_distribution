@@ -12,7 +12,9 @@
  *
  * The branding sets the header row's height. Below the lg breakpoint the
  * branding takes only the space left, so its text wraps and the tools stay on
- * the row beside the Menu button.
+ * the row beside the Menu button. It never gets narrower than the longest word
+ * of the site name. With enlarged text on a narrow phone, the Menu button moves
+ * to a row of its own instead of covering the name.
  *
  * Below lg the menu expands below the branding and pushes the page down.
  * The toggle starts hidden. page-header.js reveals it after attaching its
@@ -26,8 +28,8 @@
 {% set tools_content %}{% block tools %}{% endblock %}{% endset %}
 <header{{ attributes.addClass('relative', 'border-b', 'border-border').setAttribute('data-surface', 'primary').setAttribute('data-slot', 'page-header') }}>
   <div class="page-width min-h-20 flex flex-wrap items-center gap-x-3" data-slot="container">
-    <div class="min-h-20 me-auto flex min-w-0 items-center py-2 max-lg:flex-1 max-lg:basis-0" data-slot="branding">{% block branding %}{% endblock %}</div>
-    <button type="button" hidden class="text-label text-on-surface ring-on-surface aria-expanded:bg-on-surface aria-expanded:text-surface min-h-target cursor-pointer px-3 ring-2 ring-inset lg:hidden" aria-expanded="false" aria-controls="{{ menu_id }}" data-slot="menu-button">
+    <div class="min-h-20 me-auto flex items-center py-2 max-lg:max-w-full max-lg:flex-1 max-lg:basis-0 lg:min-w-0" data-slot="branding">{% block branding %}{% endblock %}</div>
+    <button type="button" hidden class="text-label text-on-surface ring-on-surface aria-expanded:bg-on-surface aria-expanded:text-surface min-h-target my-2 cursor-pointer px-3 ring-2 ring-inset lg:hidden" aria-expanded="false" aria-controls="{{ menu_id }}" data-slot="menu-button">
       <span data-slot="menu-label">{{ menu_label|default('Menu'|t) }}</span>
       <span data-slot="close-label">{{ close_label|default('Close'|t) }}</span>
     </button>
