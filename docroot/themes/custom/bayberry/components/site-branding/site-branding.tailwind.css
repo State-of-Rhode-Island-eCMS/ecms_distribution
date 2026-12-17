@@ -16,7 +16,7 @@
   text-transform: var(--heading-case);
 
   @variant lg {
-    font-size: calc(1.5rem * var(--fs));
+    font-size: calc(1.125rem * var(--fs));
   }
 }
 

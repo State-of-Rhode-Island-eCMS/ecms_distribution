@@ -337,13 +337,19 @@ Canvas does not offer the Page title or Primary tabs blocks, so the page templat
 
 The GTranslate block comes from the `ecms_gtranslate` recipe in Project Browser. Once it is installed, the Official Bar shows the block on every page; there is nothing to place. It shows a globe and "Select Language", as in the ecms theme. Under them is a select of greetings, one for each language in the GTranslate settings. `src/Hook/GtranslateHooks.php` passes those languages to the `language-select` component. `language-select.js` calls GTranslate's own script to translate the page.
 
+### Header and navigation
+
+At the lg breakpoint (60rem, normally 960px), the site name grows from 16px to 18px. The navigation switches to inline links using `text-body` at medium weight (16px at standard settings). Both respond to User Settings.
+
+On narrow screens the branding can wrap. When the Menu or Close button needs a separate row, its auto margin keeps it at the end of the row. Canvas inserts a drop target in the empty Tools slot. The header gives that placeholder a separate row in the editor so it stays available without shifting the menu. Real tools keep their normal place beside the menu.
+
 Below the lg breakpoint (60rem), the Page Header's Menu button expands navigation below the branding and pushes the page down. Mobile links use `text-title`, the 20px bold body type style that responds to User Settings. The page scrolls naturally. A long menu can carry the Close button above the screen.
 
 The toggle is rendered with the native `hidden` attribute. `page-header.js` reveals it after installing handlers. The component stylesheet collapses navigation when the toggle is ready and `aria-expanded="false"`. It also collapses navigation while the page loads, so the open menu doesn't flash and push the page down. The inline script in `html.html.twig` marks that time with `js-loading` on `<html>`, and ends it when the page's scripts have run or failed. If the toggle isn't ready by then, the navigation and mobile contact details are shown. Desktop navigation is always visible. Escape closes an open menu and returns focus to the toggle, unless focus is elsewhere in the page. Changing breakpoints resets the disclosure and moves focus out of content being hidden. Drupal's unload detach removes the instance's listeners and restores the fallback.
 
 The Governor template places a CTA labeled "Contact this office" in `menu_footer`, followed by the phone number and Office Hours. It links to the existing `#need-help` band. The behavior closes navigation before focusing and scrolling to that destination. Ordinary links retain native browser navigation, including modified clicks. The main menu's "How can we help you" link opens the constituent services page. The contact shortcut is available by opening Menu or reaching the contact band further down the page.
 
-Validate the interaction at 320px, 390px, 768px, 840px, 959px, 960px and desktop widths, including 2× text, increased line and word spacing, a narrow page-width token, keyboard navigation, failed scripts and Drupal toolbars. Run `npm test` for disclosure behavior, recipe placement and component conventions.
+Check the public page and Canvas mobile preview at 320px, 390px, 480px, 768px, 840px and 959px. With empty Tools, check the right gutter with Menu open and closed, including at 2× text. Check that the placeholder still accepts content. At 960px, 1024px and wider, check that the Governor name and inline navigation fit together at standard settings. Also test increased line and word spacing, a narrow page-width token, keyboard navigation, failed scripts and Drupal toolbars. Run `npm test` for disclosure behavior, recipe placement and component conventions.
 
 ### The Official Bar and User Settings
 
