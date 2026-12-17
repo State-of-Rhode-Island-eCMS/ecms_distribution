@@ -1,5 +1,5 @@
 name: "Governor inaugural brand"
-description: "Governor Foulkes' inaugural colors, type, seal and favicon. Changes the brand only, so it is safe on a site with edited pages."
+description: "Governor Foulkes' inaugural colors, type, card style, seal and favicon. Leaves pages alone, so it is safe on a site with edited content."
 type: "Bayberry"
 # Applied on its own, after bayberry_governor_site. That recipe doesn't include
 # this one: the site keeps its first look until the brand is adopted. See
@@ -17,6 +17,8 @@ config:
         font_display: montserrat
         font_body: montserrat
         heading_case: uppercase
+        card_style: outline
+        footer_edge: wave
       # The "Rhode Island, Hope is ours" seal, and its anchor for the browser tab.
       simpleConfigUpdate:
         logo.use_default: false
@@ -24,3 +26,9 @@ config:
         favicon.use_default: false
         favicon.path: themes/custom/bayberry/assets/brand/governor/favicon.svg
         favicon.mimetype: image/svg+xml
+    # The "Need help?" band: the pale tint, with no accent rule. Only these two
+    # values change, so an edited page template keeps its edits.
+    canvas.page_variant.governor:
+      setProperties:
+        component_tree.44444444-4444-4444-8444-444444444441.inputs.surface: primary-light
+        component_tree.44444444-4444-4444-8444-444444444441.inputs.accent_rule: false

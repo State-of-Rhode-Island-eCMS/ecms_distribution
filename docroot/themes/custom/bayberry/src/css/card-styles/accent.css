@@ -1,0 +1,27 @@
+/*
+ * Card style "accent": a 2px border with a thick accent edge on top, and icons
+ * on an accent-colored disc. The theme's default.
+ *
+ * A site loads one file from this folder, chosen by its card_style setting.
+ * Each file sets the same variables; tests/brand.test.mjs checks that. The
+ * colors are set again on every surface, so they follow the surface a card or
+ * an icon sits on. They name only roles, whose contrast is tested.
+ *
+ * Read by src/css/base/cards.css and components/icon/icon.tailwind.css.
+ */
+:root,
+[data-surface] {
+  --card-rule: var(--color-accent);
+  --card-rule-hover: var(--color-accent);
+  --icon-fill: var(--color-icon-disc);
+  --icon-color: var(--color-on-icon-disc);
+}
+
+:root {
+  --card-border-width: 2px;
+  --card-rule-width: 4px;
+  --icon-box-md: var(--spacing-12);
+  --icon-line-md: var(--spacing-6);
+  --icon-box-sm: var(--spacing-10);
+  --icon-line-sm: var(--spacing-5);
+}

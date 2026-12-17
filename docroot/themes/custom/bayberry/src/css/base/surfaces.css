@@ -109,9 +109,9 @@
   --color-border-strong: light-dark(var(--bb-white), var(--bb-white));
   --color-accent: light-dark(var(--bb-accent), var(--bb-accent));
   --color-on-accent: light-dark(var(--bb-ink-900), var(--bb-ink-900));
-  --color-action: light-dark(var(--bb-white), var(--bb-white));
+  --color-action: light-dark(var(--bb-action-light), var(--bb-action-light));
   --color-on-action: light-dark(var(--bb-primary-600), var(--bb-primary-700));
-  --color-action-hover: light-dark(var(--bb-neutral-100), var(--bb-neutral-100));
+  --color-action-hover: light-dark(var(--bb-action-light-hover), var(--bb-action-light-hover));
   --color-on-action-hover: light-dark(var(--bb-primary-700), var(--bb-primary-700));
   --color-focus-ring: light-dark(var(--bb-white), var(--bb-white));
   --color-focus-halo: light-dark(var(--bb-ink-900), var(--bb-ink-900));

@@ -14,7 +14,7 @@
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -56,7 +56,8 @@ const classesIn = (css) =>
   );
 
 const entry = join(root, "src/css/bayberry.css");
-const built = classesIn(compile(entry, "bayberry.css"));
+const stylesheet = compile(entry, "bayberry.css");
+const built = classesIn(stylesheet);
 
 /**
  * Classes that are meant to have no rule here: hooks for scripts and for other
@@ -133,6 +134,24 @@ describe("the built stylesheet", () => {
       );
     });
   }
+});
+
+describe("files a site loads beside the stylesheet", () => {
+  it("read only spacing the stylesheet defines", () => {
+    // Tailwind leaves out a theme variable nothing in the build uses. The card
+    // styles and the settings files aren't in the build, so a step only they
+    // use would be missing, and an icon would lose its size.
+    const folders = ["src/css/card-styles/", "dist/settings/"];
+    const missing = folders.flatMap((folder) =>
+      readdirSync(join(root, folder)).flatMap((file) =>
+        [...readFileSync(join(root, folder, file), "utf8").matchAll(/var\((--spacing-[\w-]+)\)/g)]
+          .map(([, name]) => name)
+          .filter((name) => !stylesheet.includes(`${name}:`))
+          .map((name) => `${folder}${file}: ${name}`),
+      ),
+    );
+    assert.deepEqual(missing, []);
+  });
 });
 
 describe("the compiler, asked for classes by name", () => {
