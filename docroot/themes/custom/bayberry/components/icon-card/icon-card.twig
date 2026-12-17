@@ -26,7 +26,7 @@
 
 <{{ is_link ? 'a' : 'div' }}{{ card_attributes }}>
   {{ include('bayberry:icon', { name: icon|split(':')|last, size: 'md' }, with_context = false) }}
-  <{{ tag }} class="text-h3 text-heading mt-4" data-slot="title">{{ title }}</{{ tag }}>
+  <{{ tag }} class="text-h3 text-heading mt-4 max-w-full" data-slot="title">{{ title }}</{{ tag }}>
   {% if description|default('') %}
     <p class="text-body text-on-surface mt-2" data-slot="description">{{ description }}</p>
   {% endif %}

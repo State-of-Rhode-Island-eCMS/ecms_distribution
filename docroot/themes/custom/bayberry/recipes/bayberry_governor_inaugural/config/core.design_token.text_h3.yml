@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies: {  }
+id: text_h3
+path: text.h3
+type: dimension
+scopes:
+  ":root":
+    value: 1.25
+    unit: rem
