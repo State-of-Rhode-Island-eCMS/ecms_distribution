@@ -195,7 +195,7 @@ config:
 
 The action accepts any nonempty subset of these six keys. It merges the proposed choices with the stored settings and checks the complete brand before saving once. An invalid choice or an unknown key stops the action without changing the brand. A partial update must also correct any invalid choices already present. Keep logo, favicon and other core settings outside this action. A failure does not undo earlier steps in the recipe.
 
-The form, action and import checks use `BrandResolver::validate()`. The allowed choices are the same ones used for rendering. During a configuration import on a site with `ecms_brand` enabled, a change to `bayberry.settings` must supply a complete valid brand. Errors stop the import before any staged configuration is written. The import also rejects deletion of the settings while Bayberry remains installed. An unrelated import leaves existing brand choices alone.
+The form, action and import checks use `BrandResolver::validate()`. The allowed choices are the same ones used for rendering. During a configuration import on a site with `ecms_brand` enabled, a change to `bayberry.settings` must supply a complete valid brand. Errors stop the import before any staged configuration is written. The import also rejects deletion of the settings while Bayberry remains installed. An unrelated import leaves existing brand choices alone. An import that also installs Bayberry is not checked, because the theme holds the rules. Check the status report after it.
 
 Direct writes such as `drush cset` and `simpleConfigUpdate` can bypass these checks. A deployment can also remove a previously valid choice. Check **Reports → Status report → Bayberry brand configuration** for unavailable choices and their fallbacks. The settings form warns when it shows fallback values. Review all the selections before saving to repair the stored settings. These checks cover the brand choices only. Design token overrides have their own rules below.
 
@@ -419,6 +419,7 @@ ddev governor-drush cset -y bayberry.settings card_style accent
 ddev governor-drush cset -y bayberry.settings footer_edge none
 ddev governor-drush cset -y bayberry.settings logo.use_default true --input-format=yaml
 ddev governor-drush cset -y bayberry.settings favicon.use_default true --input-format=yaml
+ddev governor-drush cset -y bayberry.settings favicon.mimetype image/vnd.microsoft.icon
 for size in h1_min h1_max h2_min h2_max h3; do ddev governor-drush cdel -y core.design_token.text_$size; done
 BAND=component_tree.44444444-4444-4444-8444-444444444441.inputs
 ddev governor-drush cset -y canvas.page_variant.governor $BAND.surface default

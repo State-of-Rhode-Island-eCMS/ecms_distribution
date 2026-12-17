@@ -26,13 +26,18 @@ final class BrandImportSubscriber implements EventSubscriberInterface {
   }
 
   /**
-   * Leaves unrelated imports and theme uninstallation alone.
+   * Leaves unrelated imports, theme installation and uninstallation alone.
    */
   public function onValidate(ConfigImporterEvent $event): void {
     $importer = $event->getConfigImporter();
     $changes = $importer->getStorageComparer();
     $source = $changes->getSourceStorage();
     $name = BrandValidator::CONFIG;
+    // Bayberry holds the rules, and this check runs before the import installs
+    // it. The status report covers the brand that such an import brings.
+    if (in_array('bayberry', $importer->getExtensionChangelist('theme', 'install'), TRUE)) {
+      return;
+    }
     if (in_array($name, $changes->getChangelist('delete'), TRUE)) {
       if (isset($source->read('core.extension')['theme']['bayberry'])) {
         $importer->logError('Cannot delete bayberry.settings while Bayberry remains installed.');
