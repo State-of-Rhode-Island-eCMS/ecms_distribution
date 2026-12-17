@@ -112,11 +112,61 @@ class BrandHooks {
   }
 
   /**
+   * Checks proposed or stored settings for the ecms_brand module.
+   *
+   * @param array $settings
+   *   Complete theme settings, including any proposed changes.
+   * @param array $changed_keys
+   *   Keys supplied by the brand-only recipe action, if applicable.
+   *
+   * @return \Drupal\Core\StringTranslation\TranslatableMarkup[]
+   *   Problems keyed by setting. The module can ask this theme directly even
+   *   when another theme renders the administrative page.
+   */
+  #[Hook('ecms_brand_validate')]
+  public function validateBrand(array $settings, array $changed_keys = []): array {
+    $errors = [];
+    foreach (array_diff($changed_keys, array_keys($this->resolver->choices())) as $key) {
+      $errors[$key] = $this->t('Unknown Bayberry brand setting “@key”.', ['@key' => $key]);
+    }
+    foreach ($this->resolver->validate($settings) as $key => $allowed) {
+      $args = [
+        '@key' => $key,
+        '@allowed' => implode(', ', $allowed),
+        '@default' => BrandResolver::DEFAULTS[$key],
+      ];
+      $errors[$key] = is_string($settings[$key] ?? NULL) && $settings[$key] !== ''
+        ? $this->t('“@value” is unavailable for @key. Choose from @allowed. The fallback is @default.', $args + ['@value' => $settings[$key]])
+        : $this->t('A valid @key is required. Choose from @allowed. The fallback is @default.', $args);
+    }
+    return $errors;
+  }
+
+  /**
+   * Validates the submitted values before core saves the theme settings.
+   */
+  public function validateSettings(array &$form, FormStateInterface $form_state): void {
+    foreach ($this->validateBrand($form_state->getValues()) as $key => $message) {
+      $form_state->setErrorByName($key, $message);
+    }
+  }
+
+  /**
    * Implements hook_form_system_theme_settings_alter().
    */
   #[Hook('form_system_theme_settings_alter')]
   public function formSystemThemeSettingsAlter(array &$form, FormStateInterface $form_state): void {
-    $brand = $this->resolver->resolve($this->configFactory->get('bayberry.settings')->get());
+    $settings = $this->configFactory->get('bayberry.settings')->get();
+    $brand = $this->resolver->resolve($settings);
+    $form['#validate'][] = self::class . ':validateSettings';
+    if ($errors = $this->validateBrand($settings)) {
+      $form['bayberry_warnings'] = [
+        '#theme' => 'item_list',
+        '#title' => $this->t('Some saved choices are unavailable. Saving will use the selections shown below.'),
+        '#items' => array_values($errors),
+        '#weight' => -12,
+      ];
+    }
     $choices = $this->resolver->choices();
     $fonts = $this->resolver->fonts();
     $palettes = [];
