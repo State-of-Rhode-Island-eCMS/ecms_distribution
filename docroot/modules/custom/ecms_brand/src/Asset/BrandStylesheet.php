@@ -40,6 +40,9 @@ final class BrandStylesheet {
     $path = $this->ensure($css);
     $library['ecms_brand'] = $path ?? FALSE;
     if ($path !== NULL) {
+      // A rollback can select an old file and switch away again before cron.
+      // Record its use at library discovery, even when no write was needed.
+      $this->markInUse($path);
       $library['css']['theme']['/' . $path] = [];
     }
   }
@@ -85,10 +88,18 @@ final class BrandStylesheet {
   }
 
   /**
+   * Records the last known use of a stylesheet without changing its content.
+   */
+  private function markInUse(string $path): void {
+    if (!@touch($path)) {
+      $this->logger->warning('Cannot refresh the retention timestamp for @path.', ['@path' => $path]);
+    }
+  }
+
+  /**
    * Keeps the current file and recent versions referenced by cached pages.
    *
-   * Touching the current file makes the grace period start when a version is
-   * replaced. Otherwise a version published long ago would be deleted at once.
+   * Renew the current file even when library discovery has stayed cached.
    */
   public function prune(?string $current, int $cutoff): void {
     if (!is_dir(self::directory())) {
@@ -99,7 +110,7 @@ final class BrandStylesheet {
         continue;
       }
       if ($file->getPathname() === $current) {
-        @touch($current);
+        $this->markInUse($current);
       }
       elseif ($file->getMTime() < $cutoff) {
         $this->files->delete($file->getPathname());
