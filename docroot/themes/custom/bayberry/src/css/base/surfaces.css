@@ -159,7 +159,7 @@
 
 /* official: the thin "Official State of Rhode Island website" top bar. */
 [data-surface="official"] {
-  --color-surface: light-dark(var(--bb-ink-900), var(--bb-ink-950));
+  --color-surface: light-dark(var(--bb-primary-800), var(--bb-ink-950));
   --color-on-surface: light-dark(var(--bb-white), var(--bb-white));
   --color-on-surface-muted: light-dark(var(--bb-neutral-200), var(--bb-neutral-200));
   --color-heading: light-dark(var(--bb-white), var(--bb-white));

@@ -176,6 +176,15 @@ describe("page header disclosure", () => {
     assert.equal(button.getAttribute("aria-expanded"), "true");
   });
 
+  it("joins the header to the primary band while keeping mobile link separators", () => {
+    const header = read("components/page-header/page-header.twig").match(/<header[^>]*>/)[0];
+    assert.match(header, /setAttribute\('data-surface', 'primary'\)/);
+    assert.doesNotMatch(header, /\bborder(?:-|\b)/);
+    const navigation = read("components/main-navigation/main-navigation.twig");
+    assert.match(navigation, /\bborder-b\b/);
+    assert.match(navigation, /\blg:border-0\b/);
+  });
+
   it("pairs the inline body links with a scaled 18px site name", () => {
     const navigation = read("components/main-navigation/main-navigation.twig");
     const classes = navigation.match(/set link_classes = '([^']+)'/)?.[1].split(/\s+/);

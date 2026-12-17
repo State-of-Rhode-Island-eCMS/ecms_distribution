@@ -27,7 +27,7 @@
 {% set menu_id = 'page-header-menu'|clean_unique_id %}
 {% set menu_footer_content %}{% block menu_footer %}{% endblock %}{% endset %}
 {% set tools_content %}{% block tools %}{% endblock %}{% endset %}
-<header{{ attributes.addClass('relative', 'border-b', 'border-border').setAttribute('data-surface', 'primary').setAttribute('data-slot', 'page-header') }}>
+<header{{ attributes.addClass('relative').setAttribute('data-surface', 'primary').setAttribute('data-slot', 'page-header') }}>
   <div class="page-width min-h-20 flex flex-wrap items-center gap-x-3" data-slot="container">
     <div class="min-h-20 me-auto flex items-center py-2 max-lg:max-w-full max-lg:flex-1 max-lg:basis-0 lg:min-w-0" data-slot="branding">{% block branding %}{% endblock %}</div>
     <button type="button" hidden class="text-label text-on-surface ring-on-surface aria-expanded:bg-on-surface aria-expanded:text-surface min-h-target my-2 ms-auto cursor-pointer px-3 ring-2 ring-inset lg:hidden" aria-expanded="false" aria-controls="{{ menu_id }}" data-slot="menu-button">
