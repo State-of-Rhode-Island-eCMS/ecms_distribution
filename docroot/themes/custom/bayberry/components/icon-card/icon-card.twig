@@ -17,11 +17,11 @@
 {% set tag = heading_level|default('h3') in ['h2', 'h3', 'h4'] ? heading_level|default('h3') : 'h3' %}
 {% set is_link = link_url|default('') is not empty %}
 {% set card_attributes = attributes
-  .addClass('border-border', 'border-t-accent', 'flex', 'grow', 'flex-col', 'items-start', 'border-2', 'border-t-4', 'p-6', 'no-underline')
+  .addClass('card-border', 'card-rule', 'flex', 'grow', 'flex-col', 'items-start', 'p-6', 'no-underline')
   .setAttribute('data-surface', 'default')
   .setAttribute('data-slot', 'icon-card') %}
 {% if is_link %}
-  {% set card_attributes = card_attributes.addClass('hover:border-action', 'hover:border-t-accent').setAttribute('href', link_url) %}
+  {% set card_attributes = card_attributes.addClass('hover:border-action', 'hover:card-rule-hover').setAttribute('href', link_url) %}
 {% endif %}
 
 <{{ is_link ? 'a' : 'div' }}{{ card_attributes }}>

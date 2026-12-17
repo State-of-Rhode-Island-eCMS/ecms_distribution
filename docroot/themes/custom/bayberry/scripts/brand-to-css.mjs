@@ -1,8 +1,10 @@
 /**
  * Writes the CSS for the approved fonts and the site's brand choices.
  *
- * A site's brand is its own choices on top of its starting palette: today its
- * heading font, body font and heading case, saved in bayberry.settings.
+ * A site's brand is its own choices on top of its starting palette: its
+ * heading font, body font, heading case, card style and footer edge, saved in
+ * bayberry.settings. The card styles are CSS files of their own, in
+ * src/css/card-styles/.
  *
  * Source:
  *   bayberry.fonts.yml    the approved fonts
@@ -14,7 +16,8 @@
  *                                 uses it, so unused fonts cost nothing.
  *   dist/settings/*.css           one small file per choice a site can make:
  *                                 font-<role>-<font>.css sets --font-<role>,
- *                                 heading-case-<case>.css sets --heading-case.
+ *                                 heading-case-<case>.css sets --heading-case,
+ *                                 footer-edge-<edge>.css sets --footer-edge.
  *                                 BrandHooks::libraryInfoAlter() adds the
  *                                 site's choices to the global library, after
  *                                 the shared stylesheet, so the page and the
@@ -36,6 +39,12 @@ export const SETTABLE_ROLES = ["display", "body"];
 
 /** The heading cases: uppercase, or none to show headings as written. */
 export const HEADING_CASES = ["uppercase", "none"];
+
+/** How cards and icons look. Each is a file in src/css/card-styles/, written by hand. */
+export const CARD_STYLES = ["accent", "outline"];
+
+/** The edges above the footer, and each one's height. */
+export const FOOTER_EDGES = { none: "0px", wave: "var(--spacing-6)" };
 
 /** Same pattern as the settings' schema, so a name can be part of a file path. */
 export const MACHINE_NAME = /^[a-z][a-z0-9_]*$/;
@@ -127,6 +136,9 @@ export function settingsFiles(fonts = readFonts()) {
   }
   for (const headingCase of HEADING_CASES) {
     files[`heading-case-${headingCase}.css`] = settingRule("--heading-case", headingCase);
+  }
+  for (const [edge, height] of Object.entries(FOOTER_EDGES)) {
+    files[`footer-edge-${edge}.css`] = settingRule("--footer-edge", height);
   }
   return files;
 }

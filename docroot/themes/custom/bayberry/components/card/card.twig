@@ -6,7 +6,8 @@
  * Props:
  * - surface: inherit | default | primary | primary-light | inverse. Sets
  *   data-surface, which recolors everything inside. "inherit" sets nothing.
- * - border: none | border | accent-top.
+ * - border: none | border | accent-top. The site's card_style setting decides
+ *   how they look: with "outline", accent-top is a plain border.
  *
  * Slots:
  * - content: the card's content. Items stack with a gap between them.
@@ -17,8 +18,8 @@
 #}
 {% set border_classes = {
   none: [],
-  border: ['border-border', 'border-2'],
-  'accent-top': ['border-border', 'border-t-accent', 'border-2', 'border-t-4'],
+  border: ['card-border'],
+  'accent-top': ['card-border', 'card-rule'],
 } %}
 
 {% set card_attributes = attributes

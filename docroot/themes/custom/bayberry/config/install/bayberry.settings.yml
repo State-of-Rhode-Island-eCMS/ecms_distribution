@@ -7,3 +7,5 @@ palette: evergreen
 font_display: system
 font_body: system
 heading_case: none
+card_style: accent
+footer_edge: none

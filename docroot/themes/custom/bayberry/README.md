@@ -54,6 +54,7 @@ assets/icons/            the pack's icons, copied from Lucide by `npm run icons`
 assets/social/           social media marks for the social-links component (see "Social media links" below)
 bayberry.fonts.yml       the approved fonts a site's brand can choose (see "Palettes and brand" below)
 src/css/palettes/        one file per palette; each site loads only its own
+src/css/card-styles/     one file per card style; each site loads only its own
 src/css/base/            the shared system: surfaces, system colors, letter spacing, User Settings, page widths, elements
 src/css/generated/       the Tailwind theme, type styles and font faces, built from the tokens, the fonts and base/surfaces.css; not committed
 components/<name>/       one folder per component: .component.yml, .twig, optional .js, optional .tailwind.css
@@ -85,7 +86,7 @@ With no class on `<html>` the page follows the operating system's color scheme. 
 Bayberry is one design system. A site's look has two layers:
 
 - **Its palette**, the starting place: the colors, chosen from the palettes developers add to the theme.
-- **Its brand**, the site's own choices on top of the palette: today its heading font, its body font and its heading case.
+- **Its brand**, the site's own choices on top of the palette: its heading font, its body font, its heading case, its card style and its footer edge.
 
 Everything else is the same on every site: the scales, the type styles, the color roles, the breakpoints and the components.
 
@@ -105,19 +106,20 @@ A palette is a file in `src/css/palettes/` that gives the color primitives their
 
 **The primitives.** Every palette defines exactly these, as hex values. The steps are lightness: 100 is near white, 950 near black.
 
-| Primitive                    | What it's for                                                                                                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `primary-600`, `primary-700` | The main color: headings on light surfaces, and the primary surface (600 in light mode, 700 in dark). 700 is also the hover color of links on light surfaces. |
-| `action-600`                 | Links and buttons on light surfaces. The same as `primary-600`, unless the brand gives them a color of their own.                                             |
-| `primary-300`                | Headings, links and buttons on dark surfaces.                                                                                                                 |
-| `primary-400`                | Borders on the primary surface.                                                                                                                               |
-| `secondary-500`, `-200`      | The footer's button, and its hover.                                                                                                                           |
-| `accent`                     | Card rules, icon discs, the hero underline and the focus halo.                                                                                                |
-| `ink-900`                    | Text on light surfaces, and the dark-mode page.                                                                                                               |
-| `ink-950`, `ink-800`         | The darker footer and fields in dark mode, and the primary-light surface in dark mode.                                                                        |
-| `ink-600`                    | Borders in dark mode and on the inverse surfaces.                                                                                                             |
-| `neutral-100` to `-400`      | The primary-light surface (100), borders (200, 300) and strong borders in dark mode (400).                                                                    |
-| `neutral-600`                | Muted text, strong borders and field borders in light mode.                                                                                                   |
+| Primitive                      | What it's for                                                                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `primary-600`, `primary-700`   | The main color: headings on light surfaces, and the primary surface (600 in light mode, 700 in dark). 700 is also the hover color of links on light surfaces. |
+| `action-600`                   | Links and buttons on light surfaces. The same as `primary-600`, unless the brand gives them a color of their own.                                             |
+| `action-light`, `-light-hover` | Buttons on the primary surface, and their hover. White in most palettes.                                                                                      |
+| `primary-300`                  | Headings, links and buttons on dark surfaces.                                                                                                                 |
+| `primary-400`                  | Borders on the primary surface.                                                                                                                               |
+| `secondary-500`, `-200`        | The footer's button, and its hover.                                                                                                                           |
+| `accent`                       | Card rules, icon discs, the hero underline and the focus halo.                                                                                                |
+| `ink-900`                      | Text on light surfaces, and the dark-mode page.                                                                                                               |
+| `ink-950`, `ink-800`           | The darker footer and fields in dark mode, and the primary-light surface in dark mode.                                                                        |
+| `ink-600`                      | Borders in dark mode and on the inverse surfaces.                                                                                                             |
+| `neutral-100` to `-400`        | The primary-light surface (100), borders (200, 300) and strong borders in dark mode (400).                                                                    |
+| `neutral-600`                  | Muted text, strong borders and field borders in light mode.                                                                                                   |
 
 White, the status colors (open, closed, error) and the tag color are in `src/css/base/colors.css`. They mean the same thing on every site, so a palette can't change them. Choose a palette's colors so that they work with them: `npm test` checks every pair.
 
@@ -133,13 +135,23 @@ White, the status colors (open, closed, error) and the tag color are in `src/css
 
 The brand settings, at Appearance → Bayberry → Brand:
 
-| Setting        | Values                                         | Theme default |
-| -------------- | ---------------------------------------------- | ------------- |
-| `font_display` | An approved heading font (see below)           | `system`      |
-| `font_body`    | An approved body font                          | `system`      |
-| `heading_case` | `uppercase`, or `none` to show them as written | `none`        |
+| Setting        | Values                                                                                                                                | Theme default |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `font_display` | An approved heading font (see below)                                                                                                  | `system`      |
+| `font_body`    | An approved body font                                                                                                                 | `system`      |
+| `heading_case` | `uppercase`, or `none` to show them as written                                                                                        | `none`        |
+| `card_style`   | `accent`: a 2px border with a thick accent edge, and icons on a disc. `outline`: a 1px border, and plain line icons in the link color | `accent`      |
+| `footer_edge`  | `wave`, a line of waves above the footer, or `none`                                                                                   | `none`        |
 
-A site recipe sets them with the same config action as the palette. `bayberry_governor_site` sets Barlow Semi Condensed, Montserrat and `uppercase`. The heading case applies to `text-h1`, `text-h2` and the site name; labels, eyebrows and the slogan are uppercase on every site. The script font, used only by the Signature, is Allura on every site.
+A site recipe sets them with the same config action as the palette. `bayberry_governor_site` sets Barlow Semi Condensed, Montserrat and `uppercase`, and the default card style and footer edge. The heading case applies to `text-h1`, `text-h2` and the site name; labels, eyebrows and the slogan are uppercase on every site. The script font, used only by the Signature, is Allura on every site.
+
+### Card styles
+
+A card style is a file in `src/css/card-styles/` that sets variables and nothing else: the widths and colors of the edges of Card and Icon Card, and the colors and sizes of the Icon component. Its colors name roles, such as `var(--color-link)`, and are set on every surface, so they follow the surface a card sits on. `src/css/base/cards.css` and `components/icon/icon.tailwind.css` read the variables. Like a palette, the file isn't compiled.
+
+To add one, copy `accent.css`, then add its name to `BrandResolver::CARD_STYLES`, the settings schema, the settings form and `scripts/brand-to-css.mjs`. `npm test` checks that the lists agree, that every file sets the same variables, and that an icon's two colors are a pair whose contrast is tested.
+
+With `outline`, the Card component's "Border with an accent top edge" option looks the same as "Border".
 
 ### Approved fonts
 
@@ -160,7 +172,7 @@ Every approved font's `@font-face` rules are in the shared stylesheet (`npm run 
 
 ### How Bayberry resolves a brand
 
-`src/BrandResolver.php` lists the choices the settings form offers. It finds palettes in `src/css/palettes/`, filters `bayberry.fonts.yml` by font role and lists the supported heading cases. `BrandResolver::resolve()` takes an array of settings and returns four keys in the same format as `bayberry.settings` — `palette`, `font_display`, `font_body` and `heading_case`. The logo and design token overrides are handled separately.
+`src/BrandResolver.php` lists the choices the settings form offers. It finds palettes in `src/css/palettes/`, filters `bayberry.fonts.yml` by font role and lists the supported heading cases, card styles and footer edges. `BrandResolver::resolve()` takes an array of settings and returns six keys in the same format as `bayberry.settings` — `palette`, `font_display`, `font_body`, `heading_case`, `card_style` and `footer_edge`. The logo and design token overrides are handled separately.
 
 Each missing or invalid choice falls back independently to its value in `BrandResolver::DEFAULTS`, which matches the theme's install config. For example, if a site selects Barlow Semi Condensed for both roles, the heading keeps Barlow and the body uses System. The palette and heading case stay in effect. Resolution leaves the saved settings untouched.
 
@@ -177,21 +189,23 @@ config:
         font_display: barlow_semi_condensed
         font_body: montserrat
         heading_case: uppercase
+        card_style: accent
+        footer_edge: none
 ```
 
-The action accepts any nonempty subset of these four keys. It merges the proposed choices with the stored settings and checks the complete brand before saving once. An invalid choice or an unknown key stops the action without changing the brand. A partial update must also correct any invalid choices already present. Keep logo, favicon and other core settings outside this action. A failure does not undo earlier steps in the recipe.
+The action accepts any nonempty subset of these six keys. It merges the proposed choices with the stored settings and checks the complete brand before saving once. An invalid choice or an unknown key stops the action without changing the brand. A partial update must also correct any invalid choices already present. Keep logo, favicon and other core settings outside this action. A failure does not undo earlier steps in the recipe.
 
-The form, action and import checks use `BrandResolver::validate()`. The allowed choices come from the same palette files, font roles and heading cases used for rendering. During a configuration import on a site with `ecms_brand` enabled, a change to `bayberry.settings` must supply a complete valid brand. Errors stop the import before any staged configuration is written. The import also rejects deletion of the settings while Bayberry remains installed. An unrelated import leaves existing brand choices alone.
+The form, action and import checks use `BrandResolver::validate()`. The allowed choices are the same ones used for rendering. During a configuration import on a site with `ecms_brand` enabled, a change to `bayberry.settings` must supply a complete valid brand. Errors stop the import before any staged configuration is written. The import also rejects deletion of the settings while Bayberry remains installed. An unrelated import leaves existing brand choices alone.
 
-Direct writes such as `drush cset` and `simpleConfigUpdate` can bypass these checks. A deployment can also remove a previously valid choice. Check **Reports → Status report → Bayberry brand configuration** for unavailable choices and their fallbacks. The settings form warns when it shows fallback values. Review all four selections before saving to repair the stored settings. These checks cover the brand choices only. Design token overrides have their own rules below.
+Direct writes such as `drush cset` and `simpleConfigUpdate` can bypass these checks. A deployment can also remove a previously valid choice. Check **Reports → Status report → Bayberry brand configuration** for unavailable choices and their fallbacks. The settings form warns when it shows fallback values. Review all the selections before saving to repair the stored settings. These checks cover the brand choices only. Design token overrides have their own rules below.
 
 ### How it loads
 
-`src/Hook/BrandHooks.php` reads Drupal configuration and uses the resolver for form defaults, the global library and font preloads. It adds the selected palette and the small files for the fonts and heading case from `dist/settings/` to `bayberry/global` after the shared stylesheet. The public page and Canvas component previews both load that library. A page preloads the first face of each selected heading and body font once. System fonts need no download.
+`src/Hook/BrandHooks.php` reads Drupal configuration and uses the resolver for form defaults, the global library and font preloads. It adds the selected palette, the card style from `src/css/card-styles/`, and the small files for the fonts, heading case and footer edge from `dist/settings/` to `bayberry/global` after the shared stylesheet. The public page and Canvas component previews both load that library. A page preloads the first face of each selected heading and body font once. System fonts need no download.
 
 ### When a brand changes
 
-Drupal's theme settings form saves the four choices in `bayberry.settings`. The `ecms_brand` module listens for configuration saves and deletions. A change to `palette`, `font_display`, `font_body` or `heading_case` clears Drupal's in-memory library definitions and invalidates the `library_info` cache tag. That refreshes the list of stylesheets even when the save happens outside the theme form, such as through `drush cset`, a recipe action or a config import. Reload the page or preview to see the change. No manual cache rebuild or Tailwind build is needed to switch between existing choices.
+Drupal's theme settings form saves the six choices in `bayberry.settings`. The `ecms_brand` module listens for configuration saves and deletions. A change to any of them clears Drupal's in-memory library definitions and invalidates the `library_info` cache tag. That refreshes the list of stylesheets even when the save happens outside the theme form, such as through `drush cset`, a recipe action or a config import. Reload the page or preview to see the change. No manual cache rebuild or Tailwind build is needed to switch between existing choices.
 
 Saving the same choices or changing only the logo leaves library discovery alone. Drupal handles the rendered branding block separately. When adding a setting that changes the files in `bayberry/global`, update `BrandConfigSubscriber` in `docroot/modules/custom/ecms_brand/src/EventSubscriber/` and cover it in `tests/src/Kernel/BrandHooksTest.php`.
 
@@ -383,22 +397,32 @@ The photos come from the prototype, which is public.
 
 ### The Governor's inaugural brand
 
-`bayberry_governor_inaugural` applies Governor Foulkes' inaugural brand: the `governor_inaugural` palette, Montserrat headings with smaller heading sizes, the "Hope is ours" seal and an anchor favicon. It changes the brand and nothing else, so pages that editors have changed stay as they are. `bayberry_governor_site` doesn't include it. The site keeps its first look until the brand is adopted.
+`bayberry_governor_inaugural` applies Governor Foulkes' inaugural brand: the `governor_inaugural` palette, Montserrat headings with smaller heading sizes, the outline card style, the wave above the footer, the "Hope is ours" seal and an anchor favicon. In the page template it changes two values of the "Need help?" band: the pale tint on, the accent rule off. Pages, and other changes to the template, stay as they are. `bayberry_governor_site` doesn't include this recipe. The site keeps its first look until the brand is adopted.
 
 ```sh
 ddev governor-drush recipe themes/custom/bayberry/recipes/bayberry_governor_inaugural
 ```
 
-Applying it again is safe. It stops without changing anything if the site has its own override of one of these heading sizes.
+Applying it again is safe. It stops and changes nothing if the site has its own override of one of these heading sizes, or if the "Need help?" band was deleted from the page template. For a deleted band the error is a `TypeError` from Canvas; take the `canvas.page_variant.governor` action out of the recipe.
 
-To go back to the first look:
+Two parts of the design are page content, so an editor makes them, in Canvas on the Home page:
+
+1. Select the first button in the Hero and set its Style to **Button**. On the navy band it is gold.
+2. Select the "Get involved" section and set its Theme to **Default**. Otherwise it runs into the "Need help?" band, which has the same tint.
+
+To go back to the first look, undo those two edits and run:
 
 ```sh
 ddev governor-drush cset -y bayberry.settings palette governor
 ddev governor-drush cset -y bayberry.settings font_display barlow_semi_condensed
+ddev governor-drush cset -y bayberry.settings card_style accent
+ddev governor-drush cset -y bayberry.settings footer_edge none
 ddev governor-drush cset -y bayberry.settings logo.use_default true --input-format=yaml
 ddev governor-drush cset -y bayberry.settings favicon.use_default true --input-format=yaml
 for size in h1_min h1_max h2_min h2_max h3; do ddev governor-drush cdel -y core.design_token.text_$size; done
+BAND=component_tree.44444444-4444-4444-8444-444444444441.inputs
+ddev governor-drush cset -y canvas.page_variant.governor $BAND.surface default
+ddev governor-drush cset -y canvas.page_variant.governor $BAND.accent_rule true --input-format=yaml
 ```
 
 The seal and favicon are in `assets/brand/governor/`. They come from the prototype, which took the paths from the brand style sheet. Replace both files with the designers' final artwork when it arrives. The seal is the version for navy, because the header and footer are navy in light and dark mode.
