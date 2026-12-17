@@ -9,9 +9,9 @@
  * Component stylesheets and one-off type utilities live in the component's
  * folder as <name>.tailwind.css. These imports compile into the shared build.
  *
- * A site's palette (src/css/palettes/), its card style (src/css/card-styles/)
- * and its other brand choices (dist/settings/) are not imported here. Each site loads only its
- * own, as separate files the theme adds to its global library. See
+ * Each site loads its palette, card and icon styles, and generated settings
+ * outside the shared stylesheet. The theme adds just the selected files to its
+ * global library. See
  * BrandHooks::libraryInfoAlter().
  */
 @import "tailwindcss" source(none);

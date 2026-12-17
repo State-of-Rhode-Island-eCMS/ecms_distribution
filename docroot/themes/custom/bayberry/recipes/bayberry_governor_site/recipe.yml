@@ -26,6 +26,7 @@ config:
         font_body: montserrat
         heading_case: uppercase
         card_style: accent
+        icon_style: disc
         footer_edge: none
     # The office is in Providence. Office hours are shown in this time zone.
     system.date:

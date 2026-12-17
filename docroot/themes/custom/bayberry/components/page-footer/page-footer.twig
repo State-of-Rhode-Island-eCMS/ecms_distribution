@@ -13,8 +13,9 @@
  */
 #}
 {% set legal_content %}{% block legal %}{% endblock %}{% endset %}
-<footer{{ attributes.addClass('relative', 'pt-12', 'pb-5').setAttribute('data-surface', 'inverse').setAttribute('data-slot', 'page-footer') }}>
-  <div class="page-width grid gap-8 md:grid-cols-2 lg:grid-cols-[1.2fr_0.9fr_0.8fr_1.4fr]" data-slot="columns">
+<footer{{ attributes.addClass('pb-5').setAttribute('data-surface', 'inverse').setAttribute('data-slot', 'page-footer') }}>
+  <div data-slot="footer-edge" data-surface="primary-light" aria-hidden="true"></div>
+  <div class="page-width grid gap-8 pt-12 md:grid-cols-2 lg:grid-cols-[1.2fr_0.9fr_0.8fr_1.4fr]" data-slot="columns">
     <div class="flex min-w-0 flex-col gap-4" data-slot="column">{% block column_1 %}{% endblock %}</div>
     <div class="flex min-w-0 flex-col gap-4" data-slot="column">{% block column_2 %}{% endblock %}</div>
     <div class="flex min-w-0 flex-col gap-4" data-slot="column">{% block column_3 %}{% endblock %}</div>

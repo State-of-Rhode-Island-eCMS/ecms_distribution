@@ -1,0 +1,12 @@
+name: "Check Governor brand prerequisites"
+description: "Check the stored brand and the Need help section before changing the site."
+type: "Bayberry"
+# Drupal installs a recipe's config files before running its actions. Keep
+# this read-only check ahead of the inaugural recipe's five token entities.
+config:
+  actions:
+    canvas.page_variant.governor:
+      checkBayberryBrandTarget:
+        uuid: 44444444-4444-4444-8444-444444444441
+        component_id: sdc.bayberry.dynamic-section
+        anchor_id: need-help

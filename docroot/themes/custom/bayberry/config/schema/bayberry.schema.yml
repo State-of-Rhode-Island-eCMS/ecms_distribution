@@ -41,6 +41,14 @@ bayberry.settings:
           choices:
             - accent
             - outline
+    icon_style:
+      type: string
+      label: "Icon style"
+      constraints:
+        Choice:
+          choices:
+            - disc
+            - plain
     footer_edge:
       type: string
       label: "Footer edge"

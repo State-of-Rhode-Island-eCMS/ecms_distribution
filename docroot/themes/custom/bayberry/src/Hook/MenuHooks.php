@@ -34,7 +34,7 @@ class MenuHooks {
    * In the main menu, flags the link for the section the current page is in,
    * by path: on /get-involved/share-an-idea, the link to /get-involved. Pages
    * below a section are not in the menu, so Drupal's active trail can't find
-   * the section. Drupal itself marks a link to the current page.
+   * the section. Drupal marks routed links to the current page.
    *
    * @see components/main-navigation
    */
@@ -48,13 +48,30 @@ class MenuHooks {
     $current = $this->alias($this->currentPath->getPath());
     foreach ($variables['items'] as &$item) {
       $url = $item['url'] ?? NULL;
-      // A route with an empty path would match every page: <front>, and
-      // <nolink> for a heading-only item.
-      if (!$url instanceof Url || !$url->isRouted() || $url->getInternalPath() === '') {
+      if (!$url instanceof Url || $url->isExternal()) {
         continue;
       }
-      $section = $this->alias('/' . $url->getInternalPath());
-      $item['in_section'] = str_starts_with($current, rtrim($section, '/') . '/');
+      // An internal alias can be cached as a base: URI before its route
+      // resolves. Core only marks routed links, so handle these locally too.
+      if ($url->isRouted()) {
+        $path = $url->getInternalPath();
+      }
+      else {
+        if ($url->getOption('query') || $url->getOption('fragment') || strpbrk($url->getUri(), '?#') !== FALSE) {
+          continue;
+        }
+        $path = substr($url->getUri(), strlen('base:'));
+      }
+      $path = trim($path, '/');
+      if ($path === '') {
+        // A front page or heading-only link would match every section.
+        continue;
+      }
+      $section = rtrim($this->alias('/' . $path), '/');
+      $item['in_section'] = str_starts_with($current, $section . '/');
+      if (!$url->isRouted()) {
+        $item['current_page'] = rtrim($current, '/') === $section;
+      }
     }
   }
 
