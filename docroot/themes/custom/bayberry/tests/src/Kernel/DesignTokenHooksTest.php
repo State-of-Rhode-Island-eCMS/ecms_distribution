@@ -179,6 +179,13 @@ class DesignTokenHooksTest extends BayberryKernelTestBase {
     $this->assertFileExists($current);
     $this->assertFileExists($recent);
     $this->assertFileExists($unrelated);
+
+    // A version in use for longer than the interval gets the full grace period
+    // once it is replaced.
+    $this->config('core.design_token.weight')->set('scopes.:root', 700)->save();
+    $this->assertNotSame($css, $this->css());
+    $this->hooks(BrandAssetHooks::class)->cron();
+    $this->assertFileExists($current);
   }
 
   /**
