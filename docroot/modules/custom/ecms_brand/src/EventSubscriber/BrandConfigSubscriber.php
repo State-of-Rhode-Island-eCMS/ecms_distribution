@@ -50,6 +50,7 @@ final class BrandConfigSubscriber implements EventSubscriberInterface {
         'font_body',
         'heading_case',
         'card_style',
+        'icon_style',
         'footer_edge',
       ],
       default => [],

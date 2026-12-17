@@ -2,9 +2,9 @@
  * Writes the CSS for the approved fonts and the site's brand choices.
  *
  * A site's brand is its own choices on top of its starting palette: its
- * heading font, body font, heading case, card style and footer edge, saved in
- * bayberry.settings. The card styles are CSS files of their own, in
- * src/css/card-styles/.
+ * heading font, body font, heading case, card style, icon style and footer edge,
+ * saved in bayberry.settings. Card and icon styles have their own CSS files
+ * in src/css/card-styles/ and src/css/icon-styles/.
  *
  * Source:
  *   bayberry.fonts.yml    the approved fonts
@@ -40,8 +40,11 @@ export const SETTABLE_ROLES = ["display", "body"];
 /** The heading cases: uppercase, or none to show headings as written. */
 export const HEADING_CASES = ["uppercase", "none"];
 
-/** How cards and icons look. Each is a file in src/css/card-styles/, written by hand. */
+/** How cards look. Each is a file in src/css/card-styles/, written by hand. */
 export const CARD_STYLES = ["accent", "outline"];
+
+/** The icon treatments in src/css/icon-styles/. */
+export const ICON_STYLES = ["disc", "plain"];
 
 /** The edges above the footer, and each one's height. */
 export const FOOTER_EDGES = { none: "0px", wave: "var(--spacing-6)" };

@@ -1,8 +1,8 @@
 /*
  * The icon's colors and sizes: a line icon on a disc, or a plain one.
  *
- * Tailwind source, imported by src/css/bayberry.css. The site's card_style
- * setting chooses the values, from src/css/card-styles/. The box is the disc;
+ * Tailwind source, imported by src/css/bayberry.css. The site's icon_style
+ * setting chooses the values, from src/css/icon-styles/. The box is the disc;
  * for a plain icon it is the same size as the icon.
  */
 @utility icon-mark {

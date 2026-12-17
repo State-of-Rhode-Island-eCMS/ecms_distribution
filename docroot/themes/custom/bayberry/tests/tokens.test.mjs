@@ -176,6 +176,30 @@ describe("surfaces", () => {
     }
   }
 
+  it("keeps the Official Bar darker than the header in both schemes", () => {
+    for (const palette of PALETTES) {
+      for (const scheme of SCHEMES) {
+        const bar = resolved(palette, "official", scheme)["--color-surface"];
+        const header = resolved(palette, "primary", scheme)["--color-surface"];
+        assert.ok(luminance(bar) < luminance(header), palette + " in " + scheme);
+      }
+    }
+  });
+
+  it("uses the approved light-mode bar colors without recoloring the footer", () => {
+    for (const [palette, color] of Object.entries({
+      evergreen: "#0b241b",
+      governor: "#040d40",
+      governor_inaugural: "#0f1a4a",
+    })) {
+      assert.equal(resolved(palette, "official", "light")["--color-surface"], color);
+      assert.equal(
+        resolved(palette, "inverse", "light")["--color-surface"],
+        primitives(paletteCss(palette))["--bb-ink-900"],
+      );
+    }
+  });
+
   it("matches the Theme options of the Dynamic Section component", () => {
     const file = new URL(
       "../components/dynamic-section/dynamic-section.component.yml",

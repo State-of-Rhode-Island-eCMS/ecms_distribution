@@ -71,6 +71,30 @@ class MenuHooksTest extends BayberryKernelTestBase {
   }
 
   /**
+   * Menu aliases can be cached as local base URLs after a rebuild.
+   */
+  public function testUnroutedAliases(): void {
+    $variables = [
+      'menu_name' => 'main',
+      'items' => [
+        'page' => ['url' => Url::fromUri('base:get-involved/share-an-idea')],
+        'parent' => ['url' => Url::fromUri('base:get-involved')],
+        'prefix' => ['url' => Url::fromUri('base:get')],
+        'fragment' => ['url' => Url::fromUri('base:get-involved/share-an-idea#form')],
+      ],
+    ];
+    $this->hooks(MenuHooks::class)->preprocessMenu($variables);
+    $items = $variables['items'];
+    $this->assertTrue($items['page']['current_page']);
+    $this->assertFalse($items['page']['in_section']);
+    $this->assertFalse($items['parent']['current_page']);
+    $this->assertTrue($items['parent']['in_section']);
+    $this->assertFalse($items['prefix']['in_section']);
+    $this->assertArrayNotHasKey('current_page', $items['fragment']);
+    $this->assertContains('url.path', $variables['#cache']['contexts']);
+  }
+
+  /**
    * Tests that other menus are left alone.
    */
   public function testOtherMenu(): void {
