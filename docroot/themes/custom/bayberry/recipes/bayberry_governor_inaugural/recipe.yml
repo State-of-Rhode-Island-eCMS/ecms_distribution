@@ -28,7 +28,8 @@ config:
         favicon.path: themes/custom/bayberry/assets/brand/governor/favicon.svg
         favicon.mimetype: image/svg+xml
     # The "Need help?" band: the pale tint, with no accent rule. Only these two
-    # values change, so an edited page template keeps its edits.
+    # values change, so the template keeps its published edits. Canvas deletes an
+    # unpublished draft of the template when this saves it.
     canvas.page_variant.governor:
       setProperties:
         component_tree.44444444-4444-4444-8444-444444444441.inputs.surface: primary-light

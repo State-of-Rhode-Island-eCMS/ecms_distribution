@@ -415,7 +415,7 @@ The photos come from the prototype, which is public.
 
 Deploying the code makes the brand available. Apply `bayberry_governor_inaugural` separately on the existing Governor site to activate it. Use `bayberry_governor_site` only for the initial build.
 
-1. Coordinate with the template editor, publish or reconcile pending template edits and take a site backup. Record the active `bayberry.settings`, heading token entities and the Need help section's surface and accent rule.
+1. Coordinate with the template editor, publish or reconcile pending template edits and take a site backup. Applying the recipe deletes any unpublished Canvas draft of the page template. Record the active `bayberry.settings`, heading token entities and the Need help section's surface and accent rule.
 2. Run database updates and rebuild caches. Check **Reports → Status report → Bayberry brand configuration**. Repair any invalid choices so Drupal can import the old settings if a recipe fails.
 3. Apply the inaugural recipe once, targeting the correct site. These commands use the local DDEV Governor site.
 
@@ -439,7 +439,7 @@ Make these changes in Canvas and publish the edited pages.
 
 Verify the single pale Need help band, gold current menu underline, hero action and footer on mobile and desktop. Compare a cached public page, Canvas editor and component picker after a reload. Check the embedded forms separately.
 
-**Rollback.** Restore the recorded brand, logo, favicon and previous token values, removing only token entities introduced by this rollout. Restore the two previous Need help inputs and undo the page edits in Canvas. Preserve any intervening editorial changes. A palette switch alone leaves the heading overrides and artwork active.
+**Rollback.** Restore the recorded brand, logo, favicon and previous token values, removing only token entities introduced by this rollout. Publish or reconcile pending template edits again, because saving the template outside Canvas deletes its draft. Then restore the two previous Need help inputs and undo the page edits in Canvas. Preserve any intervening editorial changes. A palette switch alone leaves the heading overrides and artwork active.
 
 The seal and favicon are in `assets/brand/governor/`. They come from the prototype, which took the paths from the brand style sheet. Replace both files with the designers' final artwork when it arrives. The seal is the version for navy, because the header and footer are navy in light and dark mode.
 
