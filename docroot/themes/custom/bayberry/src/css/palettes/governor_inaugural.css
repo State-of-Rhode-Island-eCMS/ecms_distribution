@@ -3,9 +3,10 @@
  *
  * The colors come from the brand style sheet of 10/10/2026. Its names are in
  * the comments. Seafoam Green isn't used: no role needs a second bright hue.
- * The sheet has no dark mode and no neutrals, so primary-700, ink-600,
+ * The sheet has no dark mode and no neutrals, so primary-700, primary-800, ink-600,
  * ink-800, ink-950 and neutral-600 were added.
  *
+ * In light mode the Official Bar uses the navy of the dark-mode header.
  * In dark mode the page is Rhode Island Navy, and the header, hero and footer
  * are deeper shades of it.
  *
@@ -16,6 +17,7 @@
   --bb-primary-400: #115aa0; /* Ocean State Blue */
   --bb-primary-600: #162565; /* Rhode Island Navy */
   --bb-primary-700: #0f1a4a;
+  --bb-primary-800: #0f1a4a;
 
   --bb-action-600: #115aa0; /* Ocean State Blue */
   --bb-action-light: #fdbb2c; /* Hope Gold */

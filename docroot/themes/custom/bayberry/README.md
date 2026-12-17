@@ -110,6 +110,7 @@ A palette is a file in `src/css/palettes/` that gives the color primitives their
 | Primitive                      | What it's for                                                                                                                                                 |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `primary-600`, `primary-700`   | The main color: headings on light surfaces, and the primary surface (600 in light mode, 700 in dark). 700 is also the hover color of links on light surfaces. |
+| `primary-800`                  | Official Bar background in light mode. Choose a darker shade than the primary header.                                                                         |
 | `action-600`                   | Links and buttons on light surfaces. The same as `primary-600`, unless the brand gives them a color of their own.                                             |
 | `action-light`, `-light-hover` | Buttons on the primary surface and their hover. The active navigation underline also uses the action color.                                                   |
 | `primary-300`                  | Headings, links and buttons on dark surfaces.                                                                                                                 |
@@ -117,7 +118,7 @@ A palette is a file in `src/css/palettes/` that gives the color primitives their
 | `secondary-500`, `-200`        | The footer's button, and its hover.                                                                                                                           |
 | `accent`                       | Card rules, icon discs, the hero underline and the focus halo.                                                                                                |
 | `ink-900`                      | Text on light surfaces, and the dark-mode page.                                                                                                               |
-| `ink-950`, `ink-800`           | The darker footer and fields in dark mode, and the primary-light surface in dark mode.                                                                        |
+| `ink-950`, `ink-800`           | In dark mode, 950 colors the Official Bar and footer, and 800 colors the primary-light surface.                                                               |
 | `ink-600`                      | Borders in dark mode and on the inverse surfaces.                                                                                                             |
 | `neutral-100` to `-400`        | The primary-light surface (100), borders (200, 300) and strong borders in dark mode (400).                                                                    |
 | `neutral-600`                  | Muted text, strong borders and field borders in light mode.                                                                                                   |
@@ -353,7 +354,9 @@ Check the public page and Canvas mobile preview at 320px, 390px, 480px, 768px, 8
 
 ### The Official Bar and User Settings
 
-Every page starts with the Official Bar, the navy strip that reads "Official State of Rhode Island website", as in the ecms theme. `PageHooks::preprocessHtml()` adds it to `page_top`, outside the Canvas page template, so editors can't remove it. With GTranslate installed, it also holds the language select. The language select and Settings stay at the end of the row, also when it wraps.
+The Official Bar uses `primary-800` in light mode and `ink-950` in dark mode. Both are darker than the header in their respective schemes. The Governor inaugural palette pairs the bar and header as `#0F1A4A` over `#162565` in light mode and `#0A1236` over `#0F1A4A` in dark mode. The header, hero and page title share the primary surface without a divider. Mobile menu links keep their separators.
+
+Every page starts with the Official Bar, the strip that reads "Official State of Rhode Island website". `PageHooks::preprocessHtml()` adds it to `page_top`, outside the Canvas page template, so editors can't remove it. With GTranslate installed, it also holds the language select. The language select and Settings stay at the end of the row, also when it wraps.
 
 Its Settings button opens the `user-settings` panel: color scheme, font size, line spacing and word spacing. The cookies have the same names, values and ranges as in ecms, so a visitor's settings carry between state sites. On a `.ri.gov` host they are set for all of `.ri.gov`. On any other host, such as the local site, they stay on that host. `templates/layout/html.html.twig` applies them before the first paint. Below md the language select shows only the globe, and Settings only the cog. Without JavaScript the button is hidden.
 
