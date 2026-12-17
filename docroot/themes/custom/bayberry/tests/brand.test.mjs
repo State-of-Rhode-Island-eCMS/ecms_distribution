@@ -129,9 +129,9 @@ describe("brand settings", () => {
     .filter(([, file]) => existsSync(file))
     .map(([recipe, file]) => [
       recipe,
-      parse(readFileSync(file, "utf8"))?.config?.actions?.["bayberry.settings"]?.simpleConfigUpdate,
+      parse(readFileSync(file, "utf8"))?.config?.actions?.["bayberry.settings"],
     ])
-    .filter(([, values]) => values);
+    .filter(([, actions]) => actions);
 
   /** What is wrong with a set of brand settings, if anything. */
   const problems = (values) => [
@@ -166,10 +166,26 @@ describe("brand settings", () => {
     });
   });
 
+  it("use the validated action for brand choices in recipes", () => {
+    const keys = ["palette", "font_display", "font_body", "heading_case"];
+    for (const [recipe, actions] of recipeSettings) {
+      for (const [action, values] of Object.entries(actions)) {
+        if (action === "setBayberryBrand") {
+          assert.ok(Object.keys(values).length > 0, recipe);
+          for (const key of Object.keys(values)) assert.ok(keys.includes(key), recipe);
+        } else {
+          for (const key of keys) assert.ok(!Object.hasOwn(values, key), recipe);
+        }
+      }
+    }
+    const governor = recipeSettings.find(([recipe]) => recipe === "bayberry_governor_site");
+    assert.deepEqual(Object.keys(governor[1].setBayberryBrand).sort(), keys.sort());
+  });
+
   it("are approved in every recipe that sets them", () => {
     assert.deepEqual(
-      recipeSettings.flatMap(([recipe, values]) =>
-        problems(values).map((problem) => `${recipe}: ${problem}`),
+      recipeSettings.flatMap(([recipe, actions]) =>
+        problems(actions.setBayberryBrand ?? {}).map((problem) => `${recipe}: ${problem}`),
       ),
       [],
     );
