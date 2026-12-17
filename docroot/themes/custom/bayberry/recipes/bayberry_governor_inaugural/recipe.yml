@@ -1,0 +1,26 @@
+name: "Governor inaugural brand"
+description: "Governor Foulkes' inaugural colors, type, seal and favicon. Changes the brand only, so it is safe on a site with edited pages."
+type: "Bayberry"
+# Applied on its own, after bayberry_governor_site. That recipe doesn't include
+# this one: the site keeps its first look until the brand is adopted. See
+# README.md, "The Governor's inaugural brand", for how to apply and undo it.
+#
+# config/ holds the heading sizes. Montserrat is much wider than Barlow Semi
+# Condensed, so its headings step down the size scale.
+recipes:
+  - bayberry_theme
+config:
+  actions:
+    bayberry.settings:
+      setBayberryBrand:
+        palette: governor_inaugural
+        font_display: montserrat
+        font_body: montserrat
+        heading_case: uppercase
+      # The "Rhode Island, Hope is ours" seal, and its anchor for the browser tab.
+      simpleConfigUpdate:
+        logo.use_default: false
+        logo.path: themes/custom/bayberry/assets/brand/governor/seal.svg
+        favicon.use_default: false
+        favicon.path: themes/custom/bayberry/assets/brand/governor/favicon.svg
+        favicon.mimetype: image/svg+xml
