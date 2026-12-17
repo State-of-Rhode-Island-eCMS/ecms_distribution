@@ -1,5 +1,5 @@
 {
-  "//": "The line a fluid heading follows, for a smallest and a largest size. The build (scripts/tokens-to-css.mjs) and DesignTokenHooks each work it out, and the tests of both read these cases.",
+  "//": "The line a fluid heading follows, for a smallest and a largest size. The build (scripts/tokens-to-css.mjs) and DesignTokenResolver each work it out, and the tests of both read these cases.",
   "cases": [
     { "name": "the default H1", "min": "2.5rem", "max": "4rem", "line": "calc(1.75rem + 3.75vw)" },
     {
