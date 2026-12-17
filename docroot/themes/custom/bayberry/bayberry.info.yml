@@ -4,6 +4,8 @@ description: "Tailwind and Canvas theme for State of Rhode Island sites. Success
 package: eCMS
 core_version_requirement: ^11.4
 base theme: stable9
+dependencies:
+  - ecms_brand:ecms_brand
 
 libraries:
   - bayberry/global

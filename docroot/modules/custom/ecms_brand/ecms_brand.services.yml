@@ -1,0 +1,5 @@
+services:
+  Drupal\ecms_brand\EventSubscriber\BrandConfigSubscriber:
+    arguments: ['@library.discovery']
+    tags:
+      - { name: event_subscriber }
