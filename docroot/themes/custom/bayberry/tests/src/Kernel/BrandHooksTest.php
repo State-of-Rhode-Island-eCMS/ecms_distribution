@@ -365,6 +365,24 @@ class BrandHooksTest extends BayberryKernelTestBase {
   }
 
   /**
+   * An import can install Bayberry when ecms_brand is already enabled.
+   */
+  public function testImportInstallsTheme(): void {
+    $this->installConfig(['system']);
+    $this->config('system.theme')->set('default', 'bayberry')->save();
+    $this->settings(self::GOVERNOR_SETTINGS);
+    $themes = $this->container->get('theme_installer');
+    $themes->install(['stark']);
+    $sync = $this->container->get('config.storage.sync');
+    $this->copyConfig($this->container->get('config.storage'), $sync);
+    $this->config('system.theme')->set('default', 'stark')->save();
+    $themes->uninstall(['bayberry']);
+    $this->configImporter()->import();
+    $this->assertTrue(\Drupal::service('theme_handler')->themeExists('bayberry'));
+    $this->assertSame('governor', $this->config('bayberry.settings')->get('palette'));
+  }
+
+  /**
    * A previously removed palette does not hold up unrelated changes.
    */
   public function testUnrelatedImport(): void {
