@@ -9,7 +9,12 @@
  * - column_count: 1 | 2 | 3. Cells beyond the count are not rendered.
  * - two_column_split: 50-50 | 45-55 | 60-40. Applies when column_count is 2.
  * - width: default | narrow.
- * - cell_align: top | center | stretch.
+ * - grid_gap: default | none | condensed | spacious. The space between
+ *   columns side by side: 16px, none, 8px or 48px. Stacked columns keep 16px,
+ *   so None and Condensed never crowd them on a phone.
+ * - cell_align: top | center | stretch. Every cell fills its row, so a Card
+ *   or Icon Card grows to the height of the tallest. Center moves the rest of
+ *   a cell's content to the middle; Top and Stretch leave it at the top.
  * - density: default | compact. Compact sets data-density, which
  *   src/css/base/layout.css reads.
  * - accent_rule: adds the accent rule along the top edge.
@@ -41,11 +46,18 @@
   '45-55': 'lg:grid-cols-[1fr_1.2fr]',
   '60-40': 'lg:grid-cols-[1.4fr_1fr]',
 } %}
-{% set align_classes = {
-  top: 'items-start',
-  center: 'items-center',
-  stretch: 'items-stretch',
+{% set gap_classes = {
+  default: '',
+  none: 'gap-x-0',
+  condensed: 'gap-x-2',
+  spacious: 'gap-x-12',
 } %}
+{% set align_classes = {
+  top: '',
+  center: 'justify-center',
+  stretch: '',
+} %}
+{% set align_class = align_classes[cell_align|default('top')]|default('') %}
 
 {% set section_attributes = attributes.addClass('py-section').setAttribute('data-slot', 'dynamic-section') %}
 {% if accent_rule|default(false) %}
@@ -68,13 +80,13 @@
     {% if header_content|trim %}
       <div class="mb-5" data-slot="header">{{ header_content }}</div>
     {% endif %}
-    <div class="grid gap-4 {{ columns_classes[columns]|default(columns_classes[1]) }} {{ columns == 2 ? split_classes[two_column_split|default('50-50')]|default(split_classes['50-50']) }} {{ align_classes[cell_align|default('top')]|default(align_classes.top) }}" data-slot="cells">
-      <div class="flex min-w-0 flex-col gap-stack" data-slot="cell">{% block cell_1 %}{% endblock %}</div>
+    <div class="grid gap-4 {{ gap_classes[grid_gap|default('default')]|default('') }} {{ columns_classes[columns]|default(columns_classes[1]) }} {{ columns == 2 ? split_classes[two_column_split|default('50-50')]|default(split_classes['50-50']) }}" data-slot="cells">
+      <div class="flex min-w-0 flex-col gap-stack {{ align_class }}" data-slot="cell">{% block cell_1 %}{% endblock %}</div>
       {% if columns >= 2 %}
-        <div class="flex min-w-0 flex-col gap-stack" data-slot="cell">{% block cell_2 %}{% endblock %}</div>
+        <div class="flex min-w-0 flex-col gap-stack {{ align_class }}" data-slot="cell">{% block cell_2 %}{% endblock %}</div>
       {% endif %}
       {% if columns >= 3 %}
-        <div class="flex min-w-0 flex-col gap-stack" data-slot="cell">{% block cell_3 %}{% endblock %}</div>
+        <div class="flex min-w-0 flex-col gap-stack {{ align_class }}" data-slot="cell">{% block cell_3 %}{% endblock %}</div>
       {% endif %}
     </div>
   </div>
