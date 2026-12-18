@@ -1,0 +1,57 @@
+_meta:
+  version: '1.0'
+  entity_type: node
+  uuid: 9d4a9d3c-60a5-4c5e-9a0e-2d6f0c1b7e51
+  bundle: news
+  default_langcode: en
+  depends:
+    37740c77-bbbe-4ae6-b5d0-874a409cb5a3: taxonomy_term
+    21cd4dcd-ee97-4cbc-b435-d80f5938fe4c: taxonomy_term
+default:
+  revision_uid:
+    -
+      target_id: 0
+  status:
+    -
+      value: true
+  uid:
+    -
+      target_id: 0
+  title:
+    -
+      value: 'Sample transmittal message: bill number and title'
+  created:
+    -
+      value: 1799157600
+  promote:
+    -
+      value: false
+  sticky:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      alias: /news/sample-transmittal-message-bill-number-and-title
+      langcode: en
+  field_news_action:
+    -
+      entity: 37740c77-bbbe-4ae6-b5d0-874a409cb5a3
+  field_news_body:
+    -
+      value: '<p>Placeholder text. This is a sample legislative transmittal message so reviewers can see the layout. It is not a real message.</p><p>Each message names the bill, the Governor’s action and the date, with a link to the signed letter.</p>'
+      format: basic_html
+  field_news_date:
+    -
+      value: '2027-01-05'
+  field_news_number:
+    -
+      value: 'H 5001'
+  field_news_summary:
+    -
+      value: 'Placeholder text. Shows how a legislative transmittal message looks on the new site.'
+  field_news_type:
+    -
+      entity: 21cd4dcd-ee97-4cbc-b435-d80f5938fe4c

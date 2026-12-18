@@ -1,0 +1,20 @@
+/*
+ * The edges of Card and Icon Card.
+ *
+ * The site's card_style setting chooses the values, from src/css/card-styles/.
+ * BrandHooks loads that file after this stylesheet.
+ */
+@utility card-border {
+  border-width: var(--card-border-width);
+  border-color: var(--color-border);
+}
+
+/* The top edge, over card-border. */
+@utility card-rule {
+  border-top-width: var(--card-rule-width);
+  border-top-color: var(--card-rule);
+}
+
+@utility card-rule-hover {
+  border-top-color: var(--card-rule-hover);
+}

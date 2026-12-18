@@ -1,0 +1,59 @@
+# Schema for the configuration files of the Bayberry theme.
+
+bayberry.settings:
+  type: theme_settings
+  label: "Bayberry settings"
+  mapping:
+    palette:
+      type: string
+      label: "Palette"
+      constraints:
+        # A file name in src/css/palettes/, without ".css". tests/tokens.test.mjs
+        # checks every palette against the same pattern.
+        Regex:
+          pattern: '/^[a-z][a-z0-9_]*$/'
+    font_display:
+      type: string
+      label: "Heading font"
+      constraints:
+        # An approved font in bayberry.fonts.yml.
+        Regex:
+          pattern: '/^[a-z][a-z0-9_]*$/'
+    font_body:
+      type: string
+      label: "Body font"
+      constraints:
+        Regex:
+          pattern: '/^[a-z][a-z0-9_]*$/'
+    heading_case:
+      type: string
+      label: "Heading case"
+      constraints:
+        Choice:
+          choices:
+            - uppercase
+            - none
+    card_style:
+      type: string
+      label: "Card style"
+      constraints:
+        Choice:
+          choices:
+            - accent
+            - outline
+    icon_style:
+      type: string
+      label: "Icon style"
+      constraints:
+        Choice:
+          choices:
+            - disc
+            - plain
+    footer_edge:
+      type: string
+      label: "Footer edge"
+      constraints:
+        Choice:
+          choices:
+            - none
+            - wave

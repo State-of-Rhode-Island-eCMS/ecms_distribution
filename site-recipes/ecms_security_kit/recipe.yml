@@ -1,0 +1,18 @@
+name: 'eCMS Security Kit'
+description: 'Sends HSTS and Cross-Origin-Opener-Policy headers, as on eCMS profile sites.'
+type: 'Site'
+install:
+  - seckit
+config:
+  strict: false
+  # The values of the ecms_profile ecms_security recipe.
+  actions:
+    seckit.settings:
+      simpleConfigUpdate:
+        seckit_various.coop: true
+        seckit_various.coop_policy: 'same-origin'
+        seckit_ssl:
+          hsts: true
+          hsts_subdomains: true
+          hsts_max_age: 31536000
+          hsts_preload: false

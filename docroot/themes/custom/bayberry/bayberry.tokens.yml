@@ -1,0 +1,118 @@
+# Design tokens for the Bayberry theme, in the W3C Design Tokens (DTCG) format
+# read by Drupal core's Design Tokens API (core issue 3531854). These are the
+# tokens a site may override. The closed scales every site shares are in
+# tokens/scales.yml, which core does not read.
+#
+# One name: a token's path is its CSS variable with the dots as hyphens, which
+# is the rule core uses. The first part of the path is the Tailwind namespace,
+# so font-weight.bold is --font-weight-bold, the variable the font-bold class
+# reads, and a site's override reaches that class with nothing in between.
+# Keys are lowercase letters, digits and hyphens. No underscores: core writes
+# them as hyphens, so the variable would no longer match Tailwind's.
+#
+# Where a token's utility comes from:
+#   font-weight, spacing         Tailwind, from the generated @theme
+#   text, leading                the type styles in tokens/type-styles.yml.
+#                                Tailwind's own text- and leading- utilities
+#                                are removed, because they would ignore the
+#                                visitor's User Settings.
+#   page-width, prose-width      the utilities of the same name in
+#                                src/css/base/layout.css
+#
+# Fonts and colors are not here. A site's palette and its brand settings
+# choose them (src/css/palettes/, bayberry.fonts.yml), so a site can only use
+# an approved font. The API has no color type yet in any case.
+#
+# scripts/tokens-to-css.mjs writes these values into the built stylesheet, so
+# the theme renders the same with or without the core patch. With the patch, a
+# site can override any of them through a core.design_token config entity.
+
+# Tailwind's names for the weights, so font-extrabold is 800 here as it is
+# anywhere else Tailwind is used.
+font-weight:
+  $type: fontWeight
+  normal:
+    $value: 400
+  medium:
+    $value: 500
+  bold:
+    $value: 700
+  extrabold:
+    $value: 800
+
+# Page widths. They multiply the font-size setting, so a visitor who enlarges
+# the text gets a wider column and the same line length.
+page-width:
+  $type: dimension
+  $description: "Maximum width of page content (1152px)."
+  $value: { value: 72, unit: rem }
+page-width-narrow:
+  $type: dimension
+  $description: "Maximum width of a narrow column, such as a form (832px)."
+  $value: { value: 52, unit: rem }
+prose-width:
+  $type: dimension
+  $description: "Maximum width of running text (704px)."
+  $value: { value: 44, unit: rem }
+
+# Named spaces, on the spacing scale. They are Tailwind spacing steps, so they
+# give px-gutter, py-section and gap-stack. To tighten one band, an editor
+# sets the Dynamic Section's Spacing to Compact; see src/css/base/layout.css.
+spacing:
+  $type: dimension
+  gutter:
+    $description: "Space between page content and the viewport edge (20px)."
+    $value: { value: 1.25, unit: rem }
+  section:
+    $description: "Space above and below the content of a Dynamic Section band (48px)."
+    $value: { value: 3, unit: rem }
+  stack:
+    $description: "Space between the items stacked in a Dynamic Section cell (20px)."
+    $value: { value: 1.25, unit: rem }
+
+# Type sizes. Every size is a step of the size scale, in pixels:
+# 12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 56, 64. Nothing is smaller than
+# 12px. tests/tokens.test.mjs checks both.
+#
+# A fluid style has a minimum and a maximum; it scales between them from a
+# 20rem to a 60rem viewport. A site may override either one, and the sizes in
+# between follow. tokens/type-styles.yml puts each size in a style.
+text:
+  $type: dimension
+  h1-min:
+    $value: { value: 2.5, unit: rem }
+  h1-max:
+    $value: { value: 4, unit: rem }
+  h2-min:
+    $value: { value: 1.75, unit: rem }
+  h2-max:
+    $value: { value: 2.5, unit: rem }
+  h3:
+    $value: { value: 1.5, unit: rem }
+  title:
+    $value: { value: 1.25, unit: rem }
+  title-sm:
+    $value: { value: 1.125, unit: rem }
+  lead:
+    $value: { value: 1.125, unit: rem }
+  body:
+    $value: { value: 1, unit: rem }
+  small:
+    $value: { value: 0.875, unit: rem }
+  label:
+    $value: { value: 0.875, unit: rem }
+  eyebrow:
+    $value: { value: 0.75, unit: rem }
+
+# Line heights: 1.1 for display headings, 1.25 for titles and labels, 1.625
+# for running text.
+leading:
+  $type: number
+  heading:
+    $value: 1.1
+  title:
+    $value: 1.25
+  body:
+    $value: 1.625
+  label:
+    $value: 1.25

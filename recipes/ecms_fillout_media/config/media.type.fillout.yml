@@ -1,0 +1,14 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - ecms_fillout
+id: fillout
+label: 'Fillout form'
+description: 'A form hosted on Fillout. Add it once, then place it on any page.'
+source: fillout
+queue_thumbnail_downloads: false
+new_revision: true
+source_configuration:
+  source_field: field_media_fillout_id
+field_map: {  }

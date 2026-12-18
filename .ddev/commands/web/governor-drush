@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+
+## Description: Run drush against the Governor site (the second local site)
+## Usage: governor-drush [args]
+## Example: "ddev governor-drush status" or "ddev governor-drush uli"
+## ExecRaw: true
+
+# Core's recipe and content commands boot their own kernel from this variable
+# and ignore --uri, so both are set.
+export DRUPAL_DEV_SITE_PATH=sites/governor
+
+cd /var/www/html/docroot && drush --uri="https://ecms-governor.ddev.site" "$@"

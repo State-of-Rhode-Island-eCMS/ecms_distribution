@@ -1,0 +1,87 @@
+_meta:
+  version: '1.0'
+  entity_type: canvas_page
+  uuid: f3b08001-b8a8-4963-aa4b-a5d3dc693085
+  default_langcode: en
+default:
+  status:
+    -
+      value: true
+  owner:
+    -
+      target_id: 0
+  title:
+    -
+      value: 'Be part of the team'
+  components:
+    -
+      uuid: 905290a7-9806-41be-a3b6-f6bed23dadba
+      component_id: sdc.bayberry.page-title
+      inputs:
+        lead: 'Help make state government work for every Rhode Islander.'
+        eyebrow: 'Get involved'
+        heading: 'Be part of the team'
+        eyebrow_url: /get-involved
+    -
+      uuid: 685cc9ee-a60a-41a2-8462-c8c8a343094c
+      component_id: sdc.bayberry.dynamic-section
+      inputs:
+        width: narrow
+        surface: default
+        cell_align: top
+        accent_rule: false
+        column_count: 1
+        two_column_split: 50-50
+    -
+      parent_uuid: 685cc9ee-a60a-41a2-8462-c8c8a343094c
+      slot: cell_1
+      uuid: a5207b5e-deef-410f-b798-58dd26cf8816
+      component_id: sdc.bayberry.heading
+      inputs:
+        text: 'Open positions'
+        level: h2
+        style: section
+        visually_hidden: false
+    -
+      parent_uuid: 685cc9ee-a60a-41a2-8462-c8c8a343094c
+      slot: cell_1
+      uuid: 05046f2a-2493-4e7f-94bf-df854f84d265
+      component_id: sdc.bayberry.text
+      inputs:
+        text: '<p>Current state job postings are on <a href="https://www.employri.org/">EmployRI</a>.</p>'
+    -
+      parent_uuid: 685cc9ee-a60a-41a2-8462-c8c8a343094c
+      slot: cell_1
+      uuid: b3136597-7bc9-448b-8d91-a793cda0d2b7
+      component_id: sdc.bayberry.card
+      inputs:
+        surface: default
+        border: border
+    -
+      parent_uuid: b3136597-7bc9-448b-8d91-a793cda0d2b7
+      slot: content
+      uuid: 46b55617-eaa2-4911-ba6d-9718afb1295a
+      component_id: sdc.bayberry.heading
+      inputs:
+        text: 'Tell us about yourself'
+        level: h2
+        style: section
+        visually_hidden: false
+    -
+      parent_uuid: b3136597-7bc9-448b-8d91-a793cda0d2b7
+      slot: content
+      uuid: 570e37a3-8b03-4fff-9384-92d8dc077e9d
+      component_id: block.ecms_fillout_form
+      inputs:
+        label: 'Join the team'
+        media: 445c38fa-8710-4252-8027-9e0cff255b9d
+        height: 600
+        extra_room: 340
+        label_display: '0'
+  path:
+    -
+      alias: /get-involved/join-the-team
+      langcode: en
+  revision_translation_affected:
+    -
+      value: true

@@ -1,0 +1,40 @@
+{#
+/**
+ * @file
+ * Drupal's messages, such as a failed log in: on the page's column, each with a
+ * bar in the error color or the accent color beside it.
+ *
+ * The markup, roles and hidden headings are core's. The wrapper's attribute is
+ * where Drupal's scripts add their own messages.
+ *
+ * Variables:
+ * - message_list: messages to show, grouped by type.
+ * - status_headings: a visually hidden heading for each type.
+ * - attributes: HTML attributes for each group.
+ */
+#}
+{% set bars = { error: 'border-error' } %}
+<div data-drupal-messages class="page-width flex flex-col gap-4 py-6" data-slot="messages">
+  {% for type, messages in message_list %}
+    <div role="contentinfo" aria-label="{{ status_headings[type] }}" class="text-body border-s-4 ps-4 {{ bars[type]|default('border-accent') }}"{{ attributes|without('role', 'aria-label', 'class') }}>
+      {% if type == 'error' %}
+        <div role="alert">
+      {% endif %}
+      {% if status_headings[type] %}
+        <h2 class="visually-hidden">{{ status_headings[type] }}</h2>
+      {% endif %}
+      {% if messages|length > 1 %}
+        <ul class="flex flex-col gap-2">
+          {% for message in messages %}
+            <li>{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        {{ messages|first }}
+      {% endif %}
+      {% if type == 'error' %}
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>

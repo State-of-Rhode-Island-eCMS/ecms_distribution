@@ -1,0 +1,7 @@
+# Component JavaScript is not listed here. Each single-directory component
+# attaches its own <name>.js only where the component renders.
+
+global:
+  css:
+    theme:
+      dist/bayberry.css: { minified: true }

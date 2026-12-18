@@ -1,0 +1,11 @@
+{
+    "name": "rhodeislandecms/ecms_gtranslate",
+    "description": "A GTranslate language select for eCMS sites.",
+    "type": "drupal-recipe",
+    "license": "GPL-2.0-or-later",
+    "version": "1.0.0",
+    "require": {
+        "drupal/core": "^11.4",
+        "drupal/gtranslate": "^3.0"
+    }
+}

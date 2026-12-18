@@ -1,0 +1,52 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Accordion Item
+status: stable
+group: Accordion
+description: |
+  One row of an Accordion: a title that opens to show its content. Place it
+  inside an Accordion.
+props:
+  type: object
+  required:
+    - title
+    - heading_level
+  properties:
+    title:
+      type: string
+      title: Title
+      examples:
+        - I lost my job
+    subtitle:
+      type: string
+      title: Subtitle
+      description: A short line under the title, such as the agency that helps.
+      examples:
+        - Department of Labor and Training
+    heading_level:
+      type: string
+      title: Title level
+      description: The title's place in the page outline. Under an H2 section heading, use H3.
+      enum:
+        - h2
+        - h3
+        - h4
+      meta:enum:
+        h2: H2
+        h3: H3
+        h4: H4
+      examples:
+        - h3
+    icon:
+      type: string
+      title: Icon
+      description: Pick from the Bayberry icons.
+      # Canvas Icon Picker offers the "bayberry" icon pack, which is exactly
+      # the icons in assets/icons, and saves "bayberry:<name>". There is no
+      # enum: canvas_icon_picker 1.0.3 does not support one (issue 3619510).
+      x-canvas-icon: [bayberry]
+      examples:
+        - bayberry:briefcase
+slots:
+  content:
+    title: Content
+    description: What the row shows when open, usually Text with a list of links.

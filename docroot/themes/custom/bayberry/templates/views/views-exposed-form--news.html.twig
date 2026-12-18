@@ -1,0 +1,15 @@
+{#
+/**
+ * @file
+ * The news view's filter form: the Type dropdown and its button, in a row.
+ *
+ * The drupal-form class styles the controls (src/css/drupal/form.css). The
+ * utilities beside it arrange them.
+ */
+#}
+{% if q is not empty %}
+  {{ q }}
+{% endif %}
+<div class="drupal-form flex flex-wrap items-end gap-3">
+  {{ form }}
+</div>

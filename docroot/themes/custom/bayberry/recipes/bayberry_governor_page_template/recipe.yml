@@ -1,0 +1,40 @@
+name: "Governor page template"
+description: 'The Canvas page template that wraps every page of the Office of the Governor site: header, "Need help?" band and footer, with the main and footer menu links.'
+type: "Bayberry"
+recipes:
+  - ../site-recipes/bayberry_canvas
+  # The Office hours block in the "Need help?" band.
+  - bayberry_governor_office_hours
+  # The footer's Follow column is the Social media menu block.
+  - ../site-recipes/bayberry_social
+  # The footer sign-up form is a Fillout form block. The media item it shows
+  # comes from bayberry_governor_content. This is the catalog recipe from the
+  # repository's recipes/ directory, by its Drupal-root path.
+  - recipes/ecms_fillout_media
+  # GTranslate. Bayberry shows its block in the Official Bar on every page,
+  # outside this template, as the language-select component. Also a catalog
+  # recipe.
+  - recipes/ecms_gtranslate
+# The menu links are default content in content/. The page header shows the
+# main menu and the footer shows the footer menu, both from core's System
+# module.
+install:
+  - menu_link_content
+config:
+  strict: false
+  actions:
+    canvas.settings:
+      simpleConfigUpdate:
+        default_page_variant: governor
+    # The Office hours block in the "Need help?" band comes from
+    # bayberry_governor_office_hours. Its component is already on: the block
+    # type's enable_component setting (ecms_office_hours) switches it on.
+    # The Social media menu block in the footer, from bayberry_social. Canvas
+    # switches on only the main and footer menu blocks by itself.
+    canvas.component.block.system_menu_block.social:
+      setStatus: true
+    # The site name is set when the site is created. The slogan is the line
+    # under it in the page header.
+    system.site:
+      simpleConfigUpdate:
+        slogan: "State of Rhode Island"

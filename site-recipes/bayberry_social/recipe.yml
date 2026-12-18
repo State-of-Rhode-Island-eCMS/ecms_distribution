@@ -1,0 +1,11 @@
+name: "Bayberry social media links"
+description: "A Social media menu, shown by the Bayberry theme with each network's mark, with links to RI.gov's accounts to start from."
+type: "Bayberry"
+# The links are default content in content/: RI.gov's Facebook, X and YouTube
+# accounts, as placeholders until a site's own accounts replace them. Place the
+# "Social media" menu block where they should show; the theme's
+# menu--social.html.twig renders it through the social-links component.
+install:
+  - menu_link_content
+config:
+  strict: false

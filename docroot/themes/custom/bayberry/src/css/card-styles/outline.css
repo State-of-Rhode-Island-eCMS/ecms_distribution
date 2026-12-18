@@ -1,0 +1,11 @@
+/* Card borders and the automatic top edge on Icon Cards. */
+:root,
+[data-surface] {
+  --card-rule: var(--color-border);
+  --card-rule-hover: var(--color-action);
+}
+
+:root {
+  --card-border-width: 1px;
+  --card-rule-width: 1px;
+}

@@ -1,0 +1,6 @@
+/* Keep the Settings panel above the page header. */
+@layer components {
+  [data-slot="official-bar"] {
+    z-index: 25;
+  }
+}

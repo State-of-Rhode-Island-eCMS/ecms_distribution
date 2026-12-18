@@ -1,0 +1,32 @@
+_meta:
+  version: '1.0'
+  entity_type: media
+  uuid: 6787f240-ac77-4969-a897-aeb1f44b8ca8
+  bundle: image
+  default_langcode: en
+  depends:
+    babfe47f-8d11-4559-87da-fc607bd20d23: file
+default:
+  status:
+    -
+      value: true
+  uid:
+    -
+      target_id: 0
+  name:
+    -
+      value: 'Governor Foulkes at a park'
+  revision_translation_affected:
+    -
+      value: true
+  path:
+    -
+      langcode: en
+      alias: null
+  field_media_image:
+    -
+      alt: 'Governor Foulkes talking with a family at a park'
+      title: ''
+      width: 1000
+      height: 667
+      entity: babfe47f-8d11-4559-87da-fc607bd20d23

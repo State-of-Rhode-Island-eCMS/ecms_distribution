@@ -1,0 +1,28 @@
+<?php
+
+/**
+ * @file
+ * Updates for eCMS Brand.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Fill in missing Bayberry styles before validating imports and rollbacks.
+ */
+function ecms_brand_update_11401(): void {
+  $config = \Drupal::configFactory()->getEditable('bayberry.settings');
+  if ($config->isNew()) {
+    return;
+  }
+  $settings = $config->getRawData();
+  // Before icon styles were independent, outline cards implied plain icons.
+  $updated = $settings + [
+    'card_style' => 'accent',
+    'icon_style' => ($settings['card_style'] ?? NULL) === 'outline' ? 'plain' : 'disc',
+    'footer_edge' => 'none',
+  ];
+  if ($updated !== $settings) {
+    $config->setData($updated)->save(TRUE);
+  }
+}

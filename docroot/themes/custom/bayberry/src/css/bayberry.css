@@ -1,0 +1,51 @@
+/*
+ * Bayberry theme stylesheet entry.
+ *
+ * base/       is the shared system every Bayberry site uses.
+ * generated/  is written by `npm run generate` from the tokens (bayberry.tokens.yml
+ *             and tokens/), the approved fonts (bayberry.fonts.yml) and
+ *             base/surfaces.css. It is not committed.
+ *
+ * Component stylesheets and one-off type utilities live in the component's
+ * folder as <name>.tailwind.css. These imports compile into the shared build.
+ *
+ * Each site loads its palette, card and icon styles, and generated settings
+ * outside the shared stylesheet. The theme adds just the selected files to its
+ * global library. See
+ * BrandHooks::libraryInfoAlter().
+ */
+@import "tailwindcss" source(none);
+
+@import "./generated/tokens.css";
+@import "./generated/fonts.css";
+@import "./base/colors.css";
+@import "./generated/surfaces.css";
+@import "./base/theme.css";
+@import "./base/typography.css";
+@import "./base/layout.css";
+@import "./base/cards.css";
+@import "./base/elements.css";
+@import "./base/focus.css";
+@import "./base/rich-text.css";
+
+/* Component styles, followed by Drupal template styles. */
+@import "../../components/icon/icon.tailwind.css";
+@import "../../components/page-header/page-header.tailwind.css";
+@import "../../components/page-footer/page-footer.tailwind.css";
+@import "../../components/main-navigation/main-navigation.tailwind.css";
+@import "../../components/office-hours/office-hours.tailwind.css";
+@import "../../components/language-select/language-select.tailwind.css";
+@import "../../components/official-bar/official-bar.tailwind.css";
+@import "../../components/user-settings/user-settings.tailwind.css";
+@import "./drupal/local-tasks.css";
+@import "./drupal/form.css";
+
+@import "../../components/site-branding/site-branding.tailwind.css";
+@import "../../components/signature/signature.tailwind.css";
+
+/*
+ * Class names are found by scanning these folders as plain text, so a class
+ * must always appear as a whole literal string in a Twig file.
+ */
+@source "../../components";
+@source "../../templates";

@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {  }
+name: 'News type'
+vid: news_type
+description: "The kind of news item. The News list and each item's page show it."
+weight: 0
+new_revision: true

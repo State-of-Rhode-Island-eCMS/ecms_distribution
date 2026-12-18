@@ -1,0 +1,19 @@
+/*
+ * Office Hours: the dot shows the state office-hours.js sets. Until then, and
+ * without JavaScript, it stays the muted color. All three colors are set here,
+ * not with a bg-* utility, which would win over the state rules.
+ */
+@layer components {
+  [data-slot="office-hours"] [data-slot="dot"] {
+    background-color: var(--color-on-surface-muted);
+  }
+
+  [data-slot="office-hours"][data-state="open"] [data-slot="dot"] {
+    background-color: var(--color-status-open);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-status-open) 18%, transparent);
+  }
+
+  [data-slot="office-hours"][data-state="closed"] [data-slot="dot"] {
+    background-color: var(--color-status-closed);
+  }
+}

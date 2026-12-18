@@ -1,0 +1,36 @@
+_meta:
+  version: '1.0'
+  entity_type: menu_link_content
+  uuid: 91cc1c86-bd85-4a2e-8bb0-d9375b0231ea
+  bundle: menu_link_content
+  default_langcode: en
+default:
+  enabled:
+    -
+      value: true
+  title:
+    -
+      value: Facebook
+  menu_name:
+    -
+      value: social
+  link:
+    -
+      uri: 'https://www.facebook.com/people/RIgov-Rhode-Island-Government-Online/100068992666789/'
+      title: null
+      options: {  }
+  external:
+    -
+      value: false
+  rediscover:
+    -
+      value: false
+  weight:
+    -
+      value: 1
+  expanded:
+    -
+      value: false
+  revision_translation_affected:
+    -
+      value: true

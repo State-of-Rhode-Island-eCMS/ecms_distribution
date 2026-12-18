@@ -1,0 +1,18 @@
+{#
+/**
+ * @file
+ * Fallback page layout.
+ *
+ * Canvas normally renders the whole page from its page template (a "page
+ * variant"), which replaces this file. This layout is used only when no Canvas
+ * page template applies, and prints the theme regions in the same order.
+ *
+ * The "disabled" region is never printed. See bayberry.info.yml.
+ */
+#}
+{{ page.global_header }}
+{{ page.page_header }}
+{{ page.highlighted }}
+{% include 'bayberry:main-content' with { content: page.content } only %}
+{{ page.need_help }}
+{{ page.page_footer }}

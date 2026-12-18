@@ -1,0 +1,16 @@
+services:
+  Drupal\ecms_brand\BrandValidator:
+    arguments: ['@theme.manager']
+  Drupal\ecms_brand\EventSubscriber\BrandImportSubscriber:
+    arguments: ['@Drupal\ecms_brand\BrandValidator']
+    tags:
+      - { name: event_subscriber }
+  logger.channel.ecms_brand:
+    parent: logger.channel_base
+    arguments: ['ecms_brand']
+  Drupal\ecms_brand\Asset\BrandStylesheet:
+    arguments: ['@file_system', '@logger.channel.ecms_brand', '@cache_tags.invalidator']
+  Drupal\ecms_brand\EventSubscriber\BrandConfigSubscriber:
+    arguments: ['@library.discovery', '@cache_tags.invalidator']
+    tags:
+      - { name: event_subscriber }
