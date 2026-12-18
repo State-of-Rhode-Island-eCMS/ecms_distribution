@@ -7,6 +7,7 @@ namespace Ecms\Tests\ExistingSite;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Url;
 use Drupal\user\EntityOwnerInterface;
+use Drupal\user\OneTimeAuthentication;
 use Drupal\user\UserInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -160,7 +161,8 @@ final class RoleAccessTest extends ExistingSiteBase {
    * Signs a user in with a one-time login link.
    */
   private function logInWithLink(UserInterface $account): void {
-    $this->drupalGet(user_pass_reset_url($account) . '/login');
+    $url = \Drupal::service(OneTimeAuthentication::class)->generateOneTimeLoginUrl($account, immediate: TRUE);
+    $this->drupalGet($url);
     $this->assertSession()->statusCodeEquals(200);
     // A signed-in user's /user page goes to their own account page.
     $this->drupalGet('/user');
