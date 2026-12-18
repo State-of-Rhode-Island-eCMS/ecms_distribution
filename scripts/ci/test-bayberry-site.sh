@@ -10,6 +10,7 @@
 #   3. Apply ecms_canvas_editing, ecms_fillout_media, ecms_gtranslate,
 #      ecms_office_hours, ecms_sso and ecms_analytics through Project
 #      Browser.
+#   4. Check what each role can reach and do (scripts/ci/role-access.php).
 #
 # Run it from the project root. It reinstalls the site and drops all its
 # tables. Outside CI, pass --yes to confirm:
@@ -228,6 +229,11 @@ assert_eq "0:request_path,response_code,user_role" \
   "$("${drush[@]}" php:eval '$c = \Drupal\google_tag\Entity\TagContainer::load("ecms"); echo $c ? (int) $c->status() . ":" . implode(",", array_keys($c->get("conditions"))) : "missing";')" \
   "the Google Tag container exists, disabled, with the profile conditions"
 assert_eq "ecms" "$("${drush[@]}" config:get google_tag.settings default_google_tag_entity --format=string)" "the ecms container is the default Google Tag container"
+
+echo "# Role access"
+"${drush[@]}" php:script scripts/ci/role-access.php \
+  || fail "role access checks failed"
+pass "every role has the expected access"
 
 echo "# Recipes apply again without errors"
 "${drush[@]}" recipe ../site-recipes/bayberry_site
