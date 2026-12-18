@@ -196,6 +196,9 @@ assert_eq "1" \
 assert_eq "authenticated" \
   "$("${drush[@]}" php:eval 'echo implode(",", \Drupal\password_policy\Entity\PasswordPolicy::load("password_rules")?->getRoles() ?? []);')" \
   "the password policy applies to authenticated users"
+assert_eq "90:0" \
+  "$("${drush[@]}" php:eval '$p = \Drupal\password_policy\Entity\PasswordPolicy::load("password_rules"); echo $p?->getPasswordReset() . ":" . (int) $p?->get("send_reset_email");')" \
+  "local passwords expire after 90 days without a reset email"
 assert_eq "1:same-origin" \
   "$("${drush[@]}" php:eval '$c = \Drupal::config("seckit.settings"); echo (int) $c->get("seckit_ssl.hsts") . ":" . $c->get("seckit_various.coop_policy");')" \
   "Security Kit sends HSTS and the same-origin COOP header"

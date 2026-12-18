@@ -1,5 +1,5 @@
 name: 'eCMS password policy'
-description: 'Requires local account passwords of at least eight characters, with all four character types.'
+description: 'Requires local account passwords of at least eight characters, with all four character types, that expire after 90 days.'
 type: 'Site'
 install:
   - password_policy
@@ -7,6 +7,8 @@ install:
   - password_policy_length
 # config/ holds the eCMS profile policy. It applies to every authenticated
 # user. Users who sign in through Azure AD have no local password.
+# Passwords expire after 90 days, without emails. Cron skips accounts with an
+# externalauth authmap entry, so SSO accounts never expire.
 config:
   strict: false
   # A recipe installs modules the way a config import does, so it creates no
