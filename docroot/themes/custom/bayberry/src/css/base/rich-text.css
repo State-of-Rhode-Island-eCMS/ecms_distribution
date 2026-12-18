@@ -1,0 +1,50 @@
+/*
+ * Formatted text from the rich text editor (the Text component, news bodies).
+ * Styles the elements an editor can produce; colors come from the surface.
+ */
+@utility rich-text {
+  max-width: calc(var(--prose-width) * var(--fs));
+
+  & > * + * {
+    margin-top: 1em;
+  }
+
+  & :where(h2) {
+    @apply text-h2 text-heading;
+    margin-top: 1.5em;
+  }
+
+  & :where(h3) {
+    @apply text-h3 text-heading;
+    margin-top: 1.5em;
+  }
+
+  & :where(h4, h5, h6) {
+    @apply text-title;
+  }
+
+  & :where(ul, ol) {
+    padding-inline-start: 1.5em;
+  }
+
+  & :where(ul) {
+    list-style: disc;
+  }
+
+  & :where(ol) {
+    list-style: decimal;
+  }
+
+  & :where(li + li) {
+    margin-top: 0.5em;
+  }
+
+  & :where(strong, b) {
+    font-weight: var(--font-weight-bold);
+  }
+
+  & :where(blockquote) {
+    border-inline-start: 4px solid var(--color-accent);
+    padding-inline-start: 1em;
+  }
+}

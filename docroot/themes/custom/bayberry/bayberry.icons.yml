@@ -1,0 +1,29 @@
+# Icon packs for Drupal core's Icon API.
+#
+# The "bayberry" pack is the theme's line icons: Lucide icons copied into
+# assets/icons by `npm run icons` (scripts/icons.mjs lists which). Render one
+# with {{ icon('bayberry', 'phone') }}. Canvas Icon Picker offers the pack to
+# editors on component props marked x-canvas-icon.
+#
+# The template draws every icon the same way: stroked in the current text
+# color, so it follows the surface it sits on, and hidden from assistive
+# technology, because icons here are decorative. The stroke settings sit on a
+# <g>, not the <svg>: Canvas Icon Picker builds its preview sprite from what is
+# inside the <svg> only, and without them its previews come out filled.
+bayberry:
+  label: Bayberry
+  description: "Line icons from Lucide, used by the Bayberry theme's components."
+  links:
+    - https://lucide.dev
+  license:
+    name: ISC
+    url: https://lucide.dev/license
+    gpl-compatible: true
+  extractor: svg
+  config:
+    sources:
+      - assets/icons/*.svg
+  template: >-
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+    aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{{ content }}</g></svg>

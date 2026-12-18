@@ -1,0 +1,16 @@
+name: "Governor content"
+description: "The starting pages, media and sample news for the Office of the Governor site, with Home as the front page and its own 404 page."
+type: "Bayberry"
+recipes:
+  - recipes/ecms_news
+  # The Fillout form media in content/media need the media type.
+  - recipes/ecms_fillout_media
+  - bayberry_governor_page_template
+config:
+  actions:
+    # Home and the 404 page are Canvas pages in content/. Their path aliases
+    # are set here, since a page's ID differs from site to site.
+    system.site:
+      simpleConfigUpdate:
+        page.front: /home
+        page.404: /page-not-found

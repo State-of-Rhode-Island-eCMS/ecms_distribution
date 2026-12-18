@@ -1,0 +1,98 @@
+name: "eCMS News"
+description: "The News content type for press releases, executive orders and legislative transmittal messages, with its type and action vocabularies, the News list and its Canvas template."
+type: "Content type"
+# Site admins apply this recipe from Project Browser. Its Canvas template uses
+# Bayberry components. Paths are relative to the docroot.
+recipes:
+  - ../site-recipes/ecms_roles
+  # Meta tags and their defaults. News adds its own default and field.
+  - ../site-recipes/ecms_metatag
+  - ../site-recipes/bayberry_media
+  - ../site-recipes/bayberry_canvas
+  # Editors write News bodies in Basic HTML, as in the eCMS profile.
+  - ../site-recipes/ecms_text_formats
+install:
+  - node
+  - datetime
+  - options
+  - text
+  - taxonomy
+  - views
+  # News items get paths such as /news/<title>.
+  - pathauto
+# The terms of both vocabularies are default content in content/, with fixed
+# UUIDs, so recipes and sample content can refer to them.
+config:
+  strict:
+    # Field storages set the database layout, so they must match exactly.
+    - field.storage.node.field_news_action
+    - field.storage.node.field_news_body
+    - field.storage.node.field_news_contact
+    - field.storage.node.field_news_date
+    - field.storage.node.field_news_document
+    - field.storage.node.field_news_number
+    - field.storage.node.field_news_summary
+    - field.storage.node.field_news_type
+    - field.storage.node.field_meta_tags_news
+  import:
+    node:
+      - core.entity_view_mode.node.full
+      - core.entity_view_mode.node.teaser
+  actions:
+    # The Meta tags section in the edit form's sidebar, as on eCMS profile
+    # content types. An action also adds it on sites that already have News.
+    core.entity_form_display.node.news.default:
+      setComponent:
+        name: field_meta_tags_news
+        options:
+          type: metatag_firehose
+          weight: 35
+          region: content
+          settings:
+            sidebar: true
+            use_details: true
+          third_party_settings: {  }
+    # As in the eCMS profile, authors edit only their own items. Publishers
+    # and content editors edit anyone's, and revert revisions.
+    user.role.content_author:
+      grantPermissions:
+        - "create news content"
+        - "edit own news content"
+        - "view own unpublished content"
+        - "view news revisions"
+    user.role.content_publisher:
+      grantPermissions:
+        - "create news content"
+        - "edit any news content"
+        - "delete any news content"
+        - "view own unpublished content"
+        - "view news revisions"
+        - "revert news revisions"
+    # Core's standard recipe adds this role.
+    user.role.content_editor:
+      createIfNotExists:
+        label: "Content editor"
+      grantPermissions:
+        - "create news content"
+        - "edit any news content"
+        - "view own unpublished content"
+        - "view news revisions"
+        - "revert news revisions"
+    user.role.site_admin:
+      grantPermissions:
+        - "create news content"
+        - "edit any news content"
+        - "delete any news content"
+        - "view own unpublished content"
+        - "view news revisions"
+        - "revert news revisions"
+        # Site Admin adds and renames news types and Governor's actions.
+        # Deleting a term would leave the items that use it without one, so
+        # only Drupal_Admin deletes terms.
+        - "access taxonomy overview"
+        - "create terms in news_type"
+        - "edit terms in news_type"
+        - "view term revisions in news_type"
+        - "create terms in news_action"
+        - "edit terms in news_action"
+        - "view term revisions in news_action"

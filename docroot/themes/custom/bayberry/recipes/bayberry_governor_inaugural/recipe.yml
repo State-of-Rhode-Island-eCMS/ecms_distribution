@@ -1,0 +1,36 @@
+name: "Governor inaugural brand"
+description: "Governor Foulkes' inaugural colors, type, cards, icons, footer, seal, favicon and Need help styling. Keeps edited pages intact."
+type: "Bayberry"
+# Applied on its own, after bayberry_governor_site. That recipe doesn't include
+# this one: the site keeps its first look until the brand is adopted. See
+# README.md, "The Governor's inaugural brand", for how to apply and undo it.
+#
+# config/ holds the heading sizes. Montserrat is much wider than Barlow Semi
+# Condensed, so its headings step down the size scale.
+recipes:
+  - bayberry_governor_brand_check
+config:
+  actions:
+    bayberry.settings:
+      setBayberryBrand:
+        palette: governor_inaugural
+        font_display: montserrat
+        font_body: montserrat
+        heading_case: uppercase
+        card_style: outline
+        icon_style: plain
+        footer_edge: wave
+      # The "Rhode Island, Hope is ours" seal, and its anchor for the browser tab.
+      simpleConfigUpdate:
+        logo.use_default: false
+        logo.path: themes/custom/bayberry/assets/brand/governor/seal.svg
+        favicon.use_default: false
+        favicon.path: themes/custom/bayberry/assets/brand/governor/favicon.svg
+        favicon.mimetype: image/svg+xml
+    # The "Need help?" band: the pale tint, with no accent rule. Only these two
+    # values change, so the template keeps its published edits. Canvas deletes an
+    # unpublished draft of the template when this saves it.
+    canvas.page_variant.governor:
+      setProperties:
+        component_tree.44444444-4444-4444-8444-444444444441.inputs.surface: primary-light
+        component_tree.44444444-4444-4444-8444-444444444441.inputs.accent_rule: false

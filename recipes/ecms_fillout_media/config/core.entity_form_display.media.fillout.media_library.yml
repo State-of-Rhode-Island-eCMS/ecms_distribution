@@ -1,0 +1,26 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_form_mode.media.media_library
+    - field.field.media.fillout.field_media_fillout_id
+    - media.type.fillout
+id: media.fillout.media_library
+targetEntityType: media
+bundle: fillout
+mode: media_library
+content:
+  name:
+    type: string_textfield
+    weight: 0
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+hidden:
+  created: true
+  field_media_fillout_id: true
+  path: true
+  status: true
+  uid: true

@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_media_fillout_id
+    - media.type.fillout
+id: media.fillout.field_media_fillout_id
+field_name: field_media_fillout_id
+entity_type: media
+bundle: fillout
+label: 'Fillout form'
+description: 'Paste the form ID, the share link (https://forms.fillout.com/t/…), or the embed code from Fillout. Only the form ID is saved.'
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

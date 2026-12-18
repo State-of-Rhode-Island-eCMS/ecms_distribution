@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "25a109e500f96833d84871bf926168fb",
+    "content-hash": "35f4a864594439e0954e6731b551d233",
     "packages": [
         {
             "name": "acquia/http-hmac-php",
@@ -2363,7 +2363,8 @@
             "homepage": "https://www.drupal.org/project/acsf",
             "support": {
                 "source": "https://git.drupalcode.org/project/acsf"
-            }
+            },
+            "published-time": "2025-10-29T09:27:47+00:00"
         },
         {
             "name": "drupal/acsf_variables",
@@ -2433,7 +2434,8 @@
             "homepage": "https://www.drupal.org/project/acsf",
             "support": {
                 "source": "https://git.drupalcode.org/project/acsf"
-            }
+            },
+            "published-time": "2025-10-29T09:27:47+00:00"
         },
         {
             "name": "drupal/address",
@@ -3258,20 +3260,20 @@
         },
         {
             "name": "drupal/canvas",
-            "version": "1.13.0",
+            "version": "1.14.1",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/canvas.git",
-                "reference": "1.13.0"
+                "reference": "1.14.1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/canvas-1.13.0.zip",
-                "reference": "1.13.0",
-                "shasum": "93d80cd41386cc1034ce729320b44ce83ea72fc5"
+                "url": "https://ftp.drupal.org/files/projects/canvas-1.14.1.zip",
+                "reference": "1.14.1",
+                "shasum": "3a9820e6518a130f0de6ae2f9485d33d2564be62"
             },
             "require": {
-                "drupal/core": "^11.3",
+                "drupal/core": "^11.4.8 || ^12",
                 "justinrainbow/json-schema": "^6.8.0"
             },
             "require-dev": {
@@ -3280,7 +3282,7 @@
                 "drupal/ai_agents": "^1.3.3",
                 "drupal/ai_agents_test": "^1.0@alpha",
                 "drupal/canvas_ai": "*",
-                "drupal/coder": "^8",
+                "drupal/coder": "^8||^9",
                 "drupal/consumers": "*",
                 "drupal/custom_elements": "^3.5.0",
                 "drupal/jsonapi_menu_items": "^1.2.8",
@@ -3289,21 +3291,21 @@
                 "drupal/search_api": "^1",
                 "drupal/simple_oauth": "^6.1.0",
                 "drupal/tmgmt": "^1.18",
-                "drush/drush": "^13",
                 "jangregor/phpstan-prophecy": "2.3.0",
                 "league/openapi-psr7-validator": "^0.22.0",
-                "mglaman/phpstan-drupal": "2.0.15",
-                "phpat/phpat": "0.12.4",
-                "phpstan/phpstan": "2.2.16",
-                "phpstan/phpstan-phpunit": "2.0.21",
-                "phpstan/phpstan-strict-rules": "2.0.11",
-                "shipmonk/dead-code-detector": "1.2.0"
+                "mglaman/composer-drupal-lenient": "^2.0",
+                "mglaman/phpstan-drupal": "2.5.0",
+                "phpat/phpat": "0.12.5",
+                "phpstan/phpstan": "2.3.7",
+                "phpstan/phpstan-phpunit": "2.1.6",
+                "phpstan/phpstan-strict-rules": "2.1.2",
+                "shipmonk/dead-code-detector": "1.4.2"
             },
             "type": "drupal-module",
             "extra": {
                 "drupal": {
-                    "version": "1.13.0",
-                    "datestamp": "1795080949",
+                    "version": "1.14.1",
+                    "datestamp": "1796837161",
                     "security-coverage": {
                         "status": "covered",
                         "message": "Covered by Drupal's security advisory policy"
@@ -3319,16 +3321,16 @@
                     "PACKAGES=$(cat composer.json | jq -r '.[\"require-dev\"] // {} | to_entries[] | \"\\(.key):\\(.value)\"' | tr '\\n' ' ') && ROOT=$(composer run composer-root) && CORE_VERSION=$(grep \"const VERSION\" \"${ROOT}/core/lib/Drupal.php\" 2>/dev/null | sed \"s/.*'\\(.*\\)'.*/\\1/\" || echo \"0.0.0\") && COMPOSER_ROOT_VERSION=${CORE_VERSION:-0.0.0} composer --working-dir=${ROOT} require ${PACKAGES} --dev -W"
                 ],
                 "phpcs": [
-                    "mkdir -p test-results && mkdir -p .cache/phpcs && composer --working-dir=$(composer run composer-root) exec phpcs -- --standard=$(pwd)/phpcs.xml --report-width=auto --colors -s --report-junit=$(pwd)/test-results/phpcs.xml --report-full --report-summary $(pwd)"
+                    "mkdir -p test-results && mkdir -p .cache/phpcs && composer --working-dir=$(composer run composer-root) exec phpcs -- -d memory_limit=512M --standard=$(pwd)/phpcs.xml --report-width=auto --colors -s --report-junit=$(pwd)/test-results/phpcs.xml --report-full --report-summary $(pwd)"
                 ],
                 "phpcbf": [
                     " mkdir -p .cache/phpc && composer --working-dir=$(composer run composer-root) exec phpcbf -- --standard=$(pwd)/phpcs.xml --colors $(pwd)"
                 ],
                 "phpstan": [
-                    "composer --working-dir=$(composer run composer-root) exec phpstan -- --configuration=$(pwd)/phpstan.neon --autoload-file=$(pwd)/phpstan_rules/autoload.php analyze $(pwd)"
+                    "composer --working-dir=$(composer run composer-root) exec phpstan -- --memory-limit=1G --configuration=$(pwd)/phpstan.neon --autoload-file=$(pwd)/phpstan_rules/autoload.php analyze $(pwd)"
                 ],
                 "phpstan-regenerate-ignores-for-non-min-core-version-features": [
-                    "rm $(pwd)/phpstan-ignores-non-min-core-version.neon && touch $(pwd)/phpstan-ignores-non-min-core-version.neon && composer --working-dir=$(composer run composer-root) exec phpstan -- --configuration=$(pwd)/phpstan.neon --autoload-file=$(pwd)/phpstan_rules/autoload.php --generate-baseline=$(pwd)/phpstan-ignores-non-min-core-version.neon --allow-empty-baseline analyze $(pwd)"
+                    "rm $(pwd)/phpstan-ignores-non-min-core-version.neon && touch $(pwd)/phpstan-ignores-non-min-core-version.neon && composer --working-dir=$(composer run composer-root) exec phpstan -- --memory-limit=1G --configuration=$(pwd)/phpstan.neon --autoload-file=$(pwd)/phpstan_rules/autoload.php --generate-baseline=$(pwd)/phpstan-ignores-non-min-core-version.neon --allow-empty-baseline analyze $(pwd)"
                 ],
                 "phpunit": [
                     "./tests/scripts/phpunit.sh"
@@ -3488,7 +3490,62 @@
             "support": {
                 "source": "https://git.drupalcode.org/project/canvas"
             },
-            "published-time": "2026-11-18T22:27:30+00:00"
+            "published-time": "2026-12-09T17:25:41+00:00"
+        },
+        {
+            "name": "drupal/canvas_icon_picker",
+            "version": "1.0.3",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/canvas_icon_picker.git",
+                "reference": "1.0.3"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/canvas_icon_picker-1.0.3.zip",
+                "reference": "1.0.3",
+                "shasum": "97781d7f4dc8ea67a3e31a70699d5c2f097f108e"
+            },
+            "require": {
+                "drupal/canvas": "^1.0",
+                "drupal/core": "^11.1 || ^12"
+            },
+            "require-dev": {
+                "drupal/custom_elements": "^3.4",
+                "drupal/simple_oauth": "^6.1.0"
+            },
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "1.0.3",
+                    "datestamp": "1787835166",
+                    "security-coverage": {
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
+                    }
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "aaronchristian",
+                    "homepage": "https://www.drupal.org/user/445890"
+                }
+            ],
+            "description": "Visual icon picker for Drupal Canvas string props, backed by core's Icon API.",
+            "homepage": "https://www.drupal.org/project/canvas_icon_picker",
+            "keywords": [
+                "Actively maintained",
+                "Content editing experience"
+            ],
+            "support": {
+                "source": "https://git.drupalcode.org/project/canvas_icon_picker",
+                "issues": "https://www.drupal.org/project/issues/canvas_icon_picker"
+            },
+            "published-time": "2026-08-27T12:49:48+00:00"
         },
         {
             "name": "drupal/captcha",
@@ -9292,11 +9349,16 @@
             ],
             "description": "Defines a 'weekly office hours' field type, allowing you to specify when an Entity is open or closed.",
             "homepage": "http://drupal.org/project/office_hours",
+            "keywords": [
+                "Actively maintained",
+                "Site structure"
+            ],
             "support": {
                 "source": "http://cgit.drupalcode.org/office_hours",
                 "issues": "http://drupal.org/project/office_hours",
                 "irc": "irc://irc.freenode.org/drupal-contribute"
-            }
+            },
+            "published-time": "2025-12-30T21:25:56+00:00"
         },
         {
             "name": "drupal/openid_connect",
@@ -9979,6 +10041,94 @@
                 "source": "https://git.drupalcode.org/project/profile"
             },
             "published-time": "2026-11-17T18:12:30+00:00"
+        },
+        {
+            "name": "drupal/project_browser",
+            "version": "2.1.6",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/project_browser.git",
+                "reference": "2.1.6"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/project_browser-2.1.6.zip",
+                "reference": "2.1.6",
+                "shasum": "9a1abc07e1719d91c2198521a307927c26370055"
+            },
+            "require": {
+                "composer-runtime-api": "^2",
+                "drupal/core": "^11.2 || ^12",
+                "ext-simplexml": "*"
+            },
+            "conflict": {
+                "drupal/automatic_updates": "<4",
+                "drupal/gin": "<4.0.6"
+            },
+            "require-dev": {
+                "drush/drush": ">=12.5"
+            },
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "2.1.6",
+                    "datestamp": "1793992437",
+                    "security-coverage": {
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
+                    }
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "scripts": {
+                "cs": [
+                    "phpcs -n --standard=PSR2 src --exclude=Generic.Files.LineLength"
+                ],
+                "cbf": [
+                    "phpcbf -n --standard=PSR2 src --exclude=Generic.Files.LineLength"
+                ],
+                "unit": [
+                    "phpunit"
+                ],
+                "lint": [
+                    "find src -name '*.php' -print0 | xargs -0 -n1 php -l"
+                ],
+                "test": [
+                    "@lint",
+                    "@cs"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "chrisfromredfin",
+                    "homepage": "https://www.drupal.org/user/74392"
+                },
+                {
+                    "name": "fjgarlin",
+                    "homepage": "https://www.drupal.org/user/2495842"
+                },
+                {
+                    "name": "grasmash",
+                    "homepage": "https://www.drupal.org/user/455714"
+                },
+                {
+                    "name": "narendrar",
+                    "homepage": "https://www.drupal.org/user/1730192"
+                },
+                {
+                    "name": "tim.plunkett",
+                    "homepage": "https://www.drupal.org/user/241634"
+                }
+            ],
+            "description": "A project browser embedded in the Drupal UI.",
+            "homepage": "https://www.drupal.org/project/project_browser",
+            "support": {
+                "source": "https://git.drupalcode.org/project/project_browser"
+            },
+            "published-time": "2026-11-06T19:13:36+00:00"
         },
         {
             "name": "drupal/publishcontent",
@@ -13236,16 +13386,16 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "7.19.0",
+            "version": "7.19.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "03a172fa651c5c99bddd36c9c75e9fc0bcd75324"
+                "reference": "b63861354193ae6b39c8fba17338076742d3d38e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/03a172fa651c5c99bddd36c9c75e9fc0bcd75324",
-                "reference": "03a172fa651c5c99bddd36c9c75e9fc0bcd75324",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/b63861354193ae6b39c8fba17338076742d3d38e",
+                "reference": "b63861354193ae6b39c8fba17338076742d3d38e",
                 "shasum": ""
             },
             "require": {
@@ -13344,7 +13494,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/7.19.0"
+                "source": "https://github.com/guzzle/guzzle/tree/7.19.1"
             },
             "funding": [
                 {
@@ -13360,8 +13510,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T23:25:19+00:00",
-            "published-time": "2026-12-15T23:25:55+00:00"
+            "time": "2026-12-17T00:46:39+00:00",
+            "published-time": "2026-12-17T00:47:48+00:00"
         },
         {
             "name": "guzzlehttp/promises",
@@ -15630,7 +15780,8 @@
             "version": "0.2.3",
             "dist": {
                 "type": "tar",
-                "url": "https://registry.npmjs.org/jquery-ui-touch-punch/-/jquery-ui-touch-punch-0.2.3.tgz"
+                "url": "https://registry.npmjs.org/jquery-ui-touch-punch/-/jquery-ui-touch-punch-0.2.3.tgz",
+                "shasum": "eed82242733ba243f46b3e87c1841b308191da68"
             },
             "type": "npm-asset",
             "license": [
@@ -17783,6 +17934,112 @@
             "published-time": "2026-05-16T18:04:08+00:00"
         },
         {
+            "name": "rhodeislandecms/ecms_analytics",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_analytics",
+                "reference": "29682b538e3aae54bfc38b295dd6d236e084e241"
+            },
+            "require": {
+                "drupal/core": "^11.4",
+                "drupal/google_tag": "^2.0.5"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "A Google Tag container with the eCMS profile rules.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "rhodeislandecms/ecms_fillout_media",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_fillout_media",
+                "reference": "a612e2a9ee95c6a6a16cf3b277f9f798dd3d816a"
+            },
+            "require": {
+                "drupal/core": "^11.4"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "A Fillout form media type that editors place on pages.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "rhodeislandecms/ecms_gtranslate",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_gtranslate",
+                "reference": "4951eb63d392574de6f9fdb34d09f46298007e28"
+            },
+            "require": {
+                "drupal/core": "^11.4",
+                "drupal/gtranslate": "^3.0"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "A GTranslate language select for eCMS sites.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "rhodeislandecms/ecms_news",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_news",
+                "reference": "0a37e3058d1312fd175b2987eec470dbb4d7d05d"
+            },
+            "require": {
+                "drupal/canvas": "^1.14.1",
+                "drupal/core": "^11.4",
+                "drupal/metatag": "^2.2",
+                "drupal/pathauto": "^1.14"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "The News content type for press releases, executive orders and legislative transmittal messages, with its type and action vocabularies, the News list and its Canvas template.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "rhodeislandecms/ecms_office_hours",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_office_hours",
+                "reference": "003d5727f5b4f6fca3fbc7fdd2cf47cb47de427b"
+            },
+            "require": {
+                "drupal/core": "^11.4",
+                "drupal/office_hours": "^1.11"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "An Office hours block type for eCMS sites.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "rhodeislandecms/ecms_profile",
             "version": "dev-rc/2.0.15",
             "source": {
@@ -17989,6 +18246,29 @@
             ],
             "description": "Drupal installation profile for the State of Rhode Island's eCMS system",
             "time": "2026-12-18T20:19:53+00:00"
+        },
+        {
+            "name": "rhodeislandecms/ecms_sso",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_sso",
+                "reference": "c737cae5c21889804048de1176ffa642060ee6b3"
+            },
+            "require": {
+                "drupal/core": "^11.2",
+                "drupal/key": "^1.22",
+                "drupal/openid_connect": "^3.0",
+                "drupal/openid_connect_windows_aad": "^2.0@beta"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "Azure AD single sign-on for eCMS sites.",
+            "transport-options": {
+                "relative": true
+            }
         },
         {
             "name": "sabberworm/php-css-parser",
@@ -27348,6 +27628,73 @@
             },
             "time": "2026-12-09T11:00:09+00:00",
             "published-time": "2026-12-09T11:00:28+00:00"
+        },
+        {
+            "name": "weitzman/drupal-test-traits",
+            "version": "2.7.2",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/dtt.git",
+                "reference": "e91e66f1b4c63ac7a74f1220367221af70a122fc"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://git.drupalcode.org/api/v4/projects/project%2Fdtt/repository/archive.zip?sha=e91e66f1b4c63ac7a74f1220367221af70a122fc",
+                "reference": "e91e66f1b4c63ac7a74f1220367221af70a122fc",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.1"
+            },
+            "conflict": {
+                "drupal/core": "<=10.2"
+            },
+            "require-dev": {
+                "drupal/mailsystem": "^4",
+                "drush/drush": "^12.5 || ^13",
+                "phpspec/prophecy-phpunit": "^2",
+                "webflo/drupal-finder": "^1.3.1"
+            },
+            "type": "library",
+            "extra": {
+                "drupal-scaffold": {
+                    "locations": {
+                        "web-root": "web/"
+                    },
+                    "file-mapping": {
+                        "[project-root]/.gitignore": false,
+                        "[project-root]/.editorconfig": false,
+                        "[project-root]/.gitattributes": false,
+                        "[project-root]/recipes/README.txt": false
+                    }
+                },
+                "installer-paths": {
+                    "web/core": [
+                        "type:drupal-core"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "weitzman\\DrupalTestTraits\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Moshe Weitzman",
+                    "email": "weitzman@tejasa.com"
+                }
+            ],
+            "description": "Traits for testing Drupal sites that have user content (versus unpopulated sites).",
+            "support": {
+                "source": "https://git.drupalcode.org/project/dtt/-/tree/2.7.2"
+            },
+            "time": "2026-08-13T02:58:49+00:00",
+            "published-time": "2026-08-13T03:00:23+00:00"
         }
     ],
     "aliases": [],

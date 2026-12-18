@@ -1,0 +1,41 @@
+/*
+ * Governor inaugural: Governor Foulkes' inaugural brand.
+ *
+ * The colors come from the brand style sheet of 10/10/2026. Its names are in
+ * the comments. Seafoam Green isn't used: no role needs a second bright hue.
+ * The sheet has no dark mode and no neutrals, so primary-700, primary-800, ink-600,
+ * ink-800, ink-950 and neutral-600 were added.
+ *
+ * In light mode the Official Bar uses the navy of the dark-mode header.
+ * In dark mode the page is Rhode Island Navy, and the header, hero and footer
+ * are deeper shades of it.
+ *
+ * See README.md, "Palettes", for what each primitive is for.
+ */
+:root {
+  --bb-primary-300: #bbe5ee; /* Seafoam Blue */
+  --bb-primary-400: #115aa0; /* Ocean State Blue */
+  --bb-primary-600: #162565; /* Rhode Island Navy */
+  --bb-primary-700: #0f1a4a;
+  --bb-primary-800: #0f1a4a;
+
+  --bb-action-600: #115aa0; /* Ocean State Blue */
+  --bb-action-light: #fdbb2c; /* Hope Gold */
+  --bb-action-light-hover: #ffe06a; /* Sunny Yellow */
+
+  --bb-secondary-200: #ffe06a; /* Sunny Yellow */
+  --bb-secondary-500: #fdbb2c; /* Hope Gold */
+
+  --bb-accent: #fdbb2c; /* Hope Gold */
+
+  --bb-ink-600: #4a5a94;
+  --bb-ink-800: #1f3179;
+  --bb-ink-900: #162565; /* Rhode Island Navy */
+  --bb-ink-950: #0a1236;
+
+  --bb-neutral-100: #d8e9ee; /* Hazy Blue */
+  --bb-neutral-200: #8db5d4; /* Sea Glass Blue */
+  --bb-neutral-300: #8db5d4; /* Sea Glass Blue */
+  --bb-neutral-400: #8db5d4; /* Sea Glass Blue */
+  --bb-neutral-600: #4a5278;
+}

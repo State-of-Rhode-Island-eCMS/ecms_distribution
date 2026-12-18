@@ -1,0 +1,93 @@
+{#
+/**
+ * @file
+ * Dynamic Section: a full-width band with one to three columns.
+ *
+ * Props:
+ * - surface: inherit | default | primary | primary-light | inverse. Sets data-surface,
+ *   which recolors everything inside. "inherit" sets nothing.
+ * - column_count: 1 | 2 | 3. Cells beyond the count are not rendered.
+ * - two_column_split: 50-50 | 45-55 | 60-40. Applies when column_count is 2.
+ * - width: default | narrow.
+ * - grid_gap: default | none | condensed | spacious. The space between
+ *   columns side by side: 16px, none, 8px or 48px. Stacked columns keep 16px,
+ *   so None and Condensed never crowd them on a phone.
+ * - cell_align: top | center | stretch. Every cell fills its row, so a Card
+ *   or Icon Card grows to the height of the tallest. Center moves the rest of
+ *   a cell's content to the middle; Top and Stretch leave it at the top.
+ * - density: default | compact. Compact sets data-density, which
+ *   src/css/base/layout.css reads.
+ * - accent_rule: adds the accent rule along the top edge.
+ * - anchor_id: an id for in-page links.
+ *
+ * Slots: header, cell_1, cell_2, cell_3.
+ *
+ * The band's padding (py-section) and the space between items in a cell
+ * (gap-stack) come from the spacing.section and spacing.stack tokens. A
+ * compact band redefines both, and the H2 size, for itself and what it holds.
+ *
+ * Each map below pairs a prop value with whole class names. Tailwind finds
+ * classes by scanning this file as text, so never build one from parts.
+ */
+#}
+{% set columns = column_count|default(1) %}
+
+{% set width_classes = {
+  default: 'page-width',
+  narrow: 'page-width-narrow',
+} %}
+{% set columns_classes = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-1',
+  3: 'grid-cols-1 md:grid-cols-3',
+} %}
+{% set split_classes = {
+  '50-50': 'lg:grid-cols-2',
+  '45-55': 'lg:grid-cols-[1fr_1.2fr]',
+  '60-40': 'lg:grid-cols-[1.4fr_1fr]',
+} %}
+{% set gap_classes = {
+  default: '',
+  none: 'gap-x-0',
+  condensed: 'gap-x-2',
+  spacious: 'gap-x-12',
+} %}
+{% set align_classes = {
+  top: '',
+  center: 'justify-center',
+  stretch: '',
+} %}
+{% set align_class = align_classes[cell_align|default('top')]|default('') %}
+
+{% set section_attributes = attributes.addClass('py-section').setAttribute('data-slot', 'dynamic-section') %}
+{% if accent_rule|default(false) %}
+  {% set section_attributes = section_attributes.addClass('border-t-4', 'border-accent') %}
+{% endif %}
+{% if surface|default('inherit') in ['default', 'primary', 'primary-light', 'inverse'] %}
+  {% set section_attributes = section_attributes.setAttribute('data-surface', surface) %}
+{% endif %}
+{% if density|default('default') == 'compact' %}
+  {% set section_attributes = section_attributes.setAttribute('data-density', 'compact') %}
+{% endif %}
+{% if anchor_id|default('') %}
+  {% set section_attributes = section_attributes.setAttribute('id', anchor_id|clean_id) %}
+{% endif %}
+
+{% set header_content %}{% block header %}{% endblock %}{% endset %}
+
+<section{{ section_attributes }}>
+  <div class="{{ width_classes[width|default('default')]|default(width_classes.default) }}" data-slot="container">
+    {% if header_content|trim %}
+      <div class="mb-5" data-slot="header">{{ header_content }}</div>
+    {% endif %}
+    <div class="grid gap-4 {{ gap_classes[grid_gap|default('default')]|default('') }} {{ columns_classes[columns]|default(columns_classes[1]) }} {{ columns == 2 ? split_classes[two_column_split|default('50-50')]|default(split_classes['50-50']) }}" data-slot="cells">
+      <div class="flex min-w-0 flex-col gap-stack {{ align_class }}" data-slot="cell">{% block cell_1 %}{% endblock %}</div>
+      {% if columns >= 2 %}
+        <div class="flex min-w-0 flex-col gap-stack {{ align_class }}" data-slot="cell">{% block cell_2 %}{% endblock %}</div>
+      {% endif %}
+      {% if columns >= 3 %}
+        <div class="flex min-w-0 flex-col gap-stack {{ align_class }}" data-slot="cell">{% block cell_3 %}{% endblock %}</div>
+      {% endif %}
+    </div>
+  </div>
+</section>

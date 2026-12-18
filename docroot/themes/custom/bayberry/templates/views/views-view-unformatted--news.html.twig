@@ -1,0 +1,13 @@
+{#
+/**
+ * @file
+ * The news view's rows: one li per News item, each a teaser.
+ *
+ * views-view--news.html.twig puts these inside the News List's ul.
+ *
+ * @see templates/content/node--news--teaser.html.twig
+ */
+#}
+{% for row in rows %}
+  <li class="border-border border-b py-6" data-slot="item">{{ row.content }}</li>
+{% endfor %}

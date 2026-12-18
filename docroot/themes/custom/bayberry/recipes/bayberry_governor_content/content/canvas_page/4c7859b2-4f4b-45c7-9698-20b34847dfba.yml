@@ -1,0 +1,86 @@
+_meta:
+  version: '1.0'
+  entity_type: canvas_page
+  uuid: 4c7859b2-4f4b-45c7-9698-20b34847dfba
+  default_langcode: en
+default:
+  status:
+    -
+      value: true
+  owner:
+    -
+      target_id: 0
+  title:
+    -
+      value: 'Get Involved'
+  components:
+    -
+      uuid: 3b42b155-0ce6-44ff-9804-63f98e82814b
+      component_id: sdc.bayberry.page-title
+      inputs:
+        lead: 'Share an idea, join the team, or serve on a board or commission.'
+        eyebrow: 'Get involved'
+        heading: 'Rhode Island works better when more of us pitch in.'
+    -
+      uuid: 6cfbd308-554a-4531-8a34-57bdba256171
+      component_id: sdc.bayberry.dynamic-section
+      inputs:
+        width: default
+        surface: default
+        cell_align: top
+        accent_rule: false
+        column_count: 3
+        two_column_split: 50-50
+    -
+      parent_uuid: 6cfbd308-554a-4531-8a34-57bdba256171
+      slot: header
+      uuid: 09f3b8f3-abeb-4bc4-bd3f-fe8dee064492
+      component_id: sdc.bayberry.heading
+      inputs:
+        text: 'Ways to get involved'
+        level: h2
+        style: section
+        visually_hidden: true
+    -
+      parent_uuid: 6cfbd308-554a-4531-8a34-57bdba256171
+      slot: cell_1
+      uuid: 13be1898-ee01-4fe7-a385-f824d2fca73c
+      component_id: sdc.bayberry.icon-card
+      inputs:
+        icon: 'bayberry:idea'
+        title: 'Share an idea'
+        link_url: /get-involved/share-an-idea
+        link_label: 'Share your idea'
+        description: 'What could the state fix or do better? Tell us the problem and your idea.'
+        heading_level: h3
+    -
+      parent_uuid: 6cfbd308-554a-4531-8a34-57bdba256171
+      slot: cell_2
+      uuid: 36e06c96-edc8-4479-beac-ea433ad11dc4
+      component_id: sdc.bayberry.icon-card
+      inputs:
+        icon: 'bayberry:team'
+        title: 'Be part of the team'
+        link_url: /get-involved/join-the-team
+        link_label: 'Learn more'
+        description: "Interested in a role in a state agency or the Governor's Office?"
+        heading_level: h3
+    -
+      parent_uuid: 6cfbd308-554a-4531-8a34-57bdba256171
+      slot: cell_3
+      uuid: bb249ff4-6c15-4ae3-ba05-6ef6ec397ab6
+      component_id: sdc.bayberry.icon-card
+      inputs:
+        icon: 'bayberry:capitol'
+        title: 'Join a board or commission'
+        link_url: /get-involved/boards-and-commissions
+        link_label: 'Learn more'
+        description: "Serve your community on one of the state's boards or commissions."
+        heading_level: h3
+  path:
+    -
+      alias: /get-involved
+      langcode: en
+  revision_translation_affected:
+    -
+      value: true

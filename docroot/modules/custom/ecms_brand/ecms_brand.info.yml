@@ -1,0 +1,5 @@
+name: 'eCMS Brand'
+type: module
+description: 'Validates Bayberry brand choices, publishes site token stylesheets and refreshes brand assets.'
+package: eCMS
+core_version_requirement: ^11.4
