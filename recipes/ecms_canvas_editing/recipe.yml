@@ -37,3 +37,37 @@ config:
         - 'delete canvas_page'
         - 'publish auto-saves'
         - 'create image media'
+    # The eCMS editorial roles get the grants of bayberry_canvas. The labels
+    # match bayberry_roles, which Entra group names map to, so the roles are
+    # the same if this recipe runs first.
+    user.role.content_author:
+      createIfNotExists:
+        label: 'Content Author'
+      grantPermissions:
+        - 'create canvas_page'
+        - 'edit canvas_page'
+        - 'delete canvas_page'
+        - 'publish auto-saves'
+        - 'create image media'
+    user.role.content_publisher:
+      createIfNotExists:
+        label: 'Content Publisher'
+      grantPermissions:
+        - 'create canvas_page'
+        - 'edit canvas_page'
+        - 'delete canvas_page'
+        - 'publish auto-saves'
+        - 'create image media'
+    user.role.site_admin:
+      createIfNotExists:
+        label: 'Site Admin'
+      grantPermissions:
+        - 'administer folders'
+        - 'administer patterns'
+        - 'administer page template'
+        - 'administer content templates'
+        - 'create canvas_page'
+        - 'edit canvas_page'
+        - 'delete canvas_page'
+        - 'publish auto-saves'
+        - 'create image media'

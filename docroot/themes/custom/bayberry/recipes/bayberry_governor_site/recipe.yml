@@ -6,6 +6,8 @@ type: "Site"
 # variable imported files land in sites/default/files.
 recipes:
   - bayberry_roles
+  # The shared eCMS profile settings. Paths are relative to the docroot.
+  - ../site-recipes/ecms_baseline
   - bayberry_theme
   - bayberry_media
   - bayberry_canvas

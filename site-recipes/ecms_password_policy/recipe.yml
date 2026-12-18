@@ -1,0 +1,11 @@
+name: 'eCMS password policy'
+description: 'Requires local account passwords of at least eight characters, with all four character types.'
+type: 'Site'
+install:
+  - password_policy
+  - password_policy_character_types
+  - password_policy_length
+# config/ holds the eCMS profile policy. It applies to every authenticated
+# user. Users who sign in through Azure AD have no local password.
+config:
+  strict: false

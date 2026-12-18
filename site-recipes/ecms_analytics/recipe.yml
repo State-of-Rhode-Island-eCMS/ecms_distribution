@@ -1,0 +1,43 @@
+name: 'eCMS analytics'
+description: 'Adds a disabled Google Tag container with the eCMS profile rules: anonymous visitors only, and not on admin, edit or error pages.'
+type: 'Site'
+install:
+  - google_tag
+# Each site has its own container ID, as on eCMS profile sites. The container
+# starts disabled. Drupal_Admin adds the ID and enables the container at
+# Configuration > System > Google Tag.
+config:
+  strict: false
+  actions:
+    # The conditions are the ecms_profile google_tag.settings, converted to
+    # google_tag 2.x condition plugins.
+    google_tag.container.ecms:
+      createIfNotExists:
+        label: 'Google Tag Manager'
+        status: false
+        weight: 0
+        tag_container_ids: []
+        advanced_settings:
+          consent_mode: false
+        dimensions_metrics: []
+        events: []
+        conditions:
+          request_path:
+            id: request_path
+            negate: true
+            pages: "/admin*\n/batch*\n/node/add*\n/node/*/edit\n/node/*/delete\n/user/*/edit*\n/user/*/cancel*"
+          response_code:
+            id: response_code
+            negate: true
+            response_codes: "403\n404"
+          user_role:
+            id: user_role
+            negate: false
+            context_mapping:
+              user: '@user.current_user_context:current_user'
+            roles:
+              anonymous: anonymous
+    google_tag.settings:
+      simpleConfigUpdate:
+        use_collection: false
+        default_google_tag_entity: ecms

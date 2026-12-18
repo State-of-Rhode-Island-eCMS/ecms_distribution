@@ -1,0 +1,29 @@
+name: 'eCMS automated logout'
+description: 'Logs users out after eight hours without activity, with the eCMS profile settings.'
+type: 'Site'
+recipes:
+  - themes/custom/bayberry/recipes/bayberry_roles
+install:
+  - autologout
+config:
+  strict: false
+  actions:
+    # The values of the ecms_profile autologout.settings that differ from the
+    # module defaults.
+    autologout.settings:
+      simpleConfigUpdate:
+        enabled: true
+        timeout: 28800
+        max_timeout: 172800
+        padding: 60
+        no_individual_logout_threshold: true
+        redirect_url: /user/login
+        message: 'Your session is about to expire. Do you want to reset it?'
+        inactivity_message: 'You have been logged out due to inactivity.'
+        enforce_admin: true
+        use_watchdog: true
+        dialog_title: 'Automated Logout Alert'
+    # As in the eCMS profile, Site Admin manages the logout settings.
+    user.role.site_admin:
+      grantPermissions:
+        - 'administer autologout'
