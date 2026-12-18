@@ -10,7 +10,9 @@
 #   3. Apply ecms_canvas_editing, ecms_fillout_media, ecms_gtranslate,
 #      ecms_office_hours, ecms_sso and ecms_analytics through Project
 #      Browser.
-#   4. Check what each role can reach and do (scripts/ci/role-access.php).
+#   4. Run the Drupal Test Traits tests in tests/src/ExistingSite, such as
+#      what each role can reach and do. They need a web server. Without
+#      DTT_BASE_URL, the test starts PHP's built-in server on port 8888.
 #
 # Run it from the project root. It reinstalls the site and drops all its
 # tables. Outside CI, pass --yes to confirm:
@@ -20,6 +22,8 @@
 # DRUSH sets the drush command (default: vendor/bin/drush). To test a
 # throwaway site instead of the default one, set DRUSH to
 # "vendor/bin/drush --uri=<site>" and DRUPAL_DEV_SITE_PATH to sites/<site>.
+# The built-in server picks the site by host, so name the site directory
+# 8888.127.0.0.1, or set DTT_BASE_URL to a server that serves the site.
 #
 # Recipe paths are relative to the docroot, the same as in the hook.
 
@@ -70,6 +74,23 @@ activate() {
     }
     echo "missing";
   '
+}
+
+# Runs the Drupal Test Traits tests against the site.
+run_existing_site_tests() {
+  local base_url="${DTT_BASE_URL:-}" server_pid="" status=0
+  if [ -z "$base_url" ]; then
+    base_url="http://127.0.0.1:8888"
+    (cd docroot && exec php -S 127.0.0.1:8888 .ht.router.php) > /dev/null 2>&1 &
+    server_pid=$!
+    for _ in $(seq 1 30); do
+      curl -s -o /dev/null "$base_url/" && break
+      sleep 1
+    done
+  fi
+  DTT_BASE_URL="$base_url" vendor/bin/phpunit -c phpunit.xml --testsuite existing-site || status=$?
+  [ -n "$server_pid" ] && kill "$server_pid" 2> /dev/null
+  return "$status"
 }
 
 install_site() {
@@ -230,10 +251,9 @@ assert_eq "0:request_path,response_code,user_role" \
   "the Google Tag container exists, disabled, with the profile conditions"
 assert_eq "ecms" "$("${drush[@]}" config:get google_tag.settings default_google_tag_entity --format=string)" "the ecms container is the default Google Tag container"
 
-echo "# Role access"
-"${drush[@]}" php:script scripts/ci/role-access.php \
-  || fail "role access checks failed"
-pass "every role has the expected access"
+echo "# Drupal Test Traits tests"
+run_existing_site_tests || fail "the existing-site tests failed"
+pass "the existing-site tests pass"
 
 echo "# Recipes apply again without errors"
 "${drush[@]}" recipe ../site-recipes/bayberry_site

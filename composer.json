@@ -241,14 +241,16 @@
         "php-mock/php-mock": "^2.2",
         "php-mock/php-mock-phpunit": "^2.6",
         "symfony/console": "^7.4",
+        "symfony/dotenv": "^7.4",
         "symfony/process": "^7.4",
         "symfony/yaml": "^7.4",
-        "symfony/dotenv": "^7.4"
+        "weitzman/drupal-test-traits": "^2"
     },
     "autoload-dev": {
         "psr-4": {
             "Ecms\\Deployment\\": "deployment-scripts/src/",
-            "Ecms\\Deployment\\Tests\\": "deployment-scripts/tests/"
+            "Ecms\\Deployment\\Tests\\": "deployment-scripts/tests/",
+            "Ecms\\Tests\\": "tests/src/"
         }
     }
 }
