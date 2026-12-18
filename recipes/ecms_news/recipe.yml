@@ -1,10 +1,12 @@
-name: "Bayberry news"
+name: "eCMS News"
 description: "The News content type for press releases, executive orders and legislative transmittal messages, with its type and action vocabularies, the News list and its Canvas template."
-type: "Bayberry"
+type: "Content type"
+# Site admins apply this recipe from Project Browser. Its Canvas template uses
+# Bayberry components. Paths are relative to the docroot.
 recipes:
   - ../site-recipes/ecms_roles
-  - bayberry_media
-  - bayberry_canvas
+  - themes/custom/bayberry/recipes/bayberry_media
+  - themes/custom/bayberry/recipes/bayberry_canvas
   - core/recipes/full_html_format_editor
 install:
   - node

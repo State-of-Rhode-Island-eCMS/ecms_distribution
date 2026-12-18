@@ -1,8 +1,9 @@
 {
-    "name": "rhodeislandecms/bayberry_news",
+    "name": "rhodeislandecms/ecms_news",
     "description": "The News content type for press releases, executive orders and legislative transmittal messages, with its type and action vocabularies, the News list and its Canvas template.",
     "type": "drupal-recipe",
     "license": "GPL-2.0-or-later",
+    "version": "1.0.0",
     "require": {
         "drupal/core": "^11.4",
         "drupal/canvas": "^1.14.1",

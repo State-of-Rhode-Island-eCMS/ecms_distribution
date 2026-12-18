@@ -2,14 +2,19 @@ name: 'Bayberry site'
 description: 'Sets up a new eCMS site with the Bayberry theme. Applied by the Site Factory post-site-install hook after the core standard recipe.'
 type: 'Site'
 # The shared eCMS profile settings: roles, meta tags, automated logout,
-# password policy and Security Kit.
+# password policy and Security Kit. Then the Bayberry theme, media types,
+# Canvas limited to Bayberry's components, and the Social media menu. Paths
+# are relative to the docroot.
 recipes:
   - ecms_baseline
+  - themes/custom/bayberry/recipes/bayberry_theme
+  - themes/custom/bayberry/recipes/bayberry_media
+  - themes/custom/bayberry/recipes/bayberry_canvas
+  - themes/custom/bayberry/recipes/bayberry_social
 install:
   - package_manager
   - project_browser
   - ecms_project_browser
-  - bayberry
 config:
   strict: false
   # Recipes skip optional theme config unless it is imported. This places
@@ -17,11 +22,8 @@ config:
   import:
     bayberry: '*'
   actions:
-    system.theme:
-      simpleConfigUpdate:
-        default: bayberry
-    # Show only the eCMS recipe catalog. Site admins apply Canvas and SSO
-    # from there.
+    # Show only the eCMS recipe catalog. Site admins apply News, SSO and the
+    # other optional recipes from there.
     project_browser.admin_settings:
       simpleConfigUpdate:
         enabled_sources:

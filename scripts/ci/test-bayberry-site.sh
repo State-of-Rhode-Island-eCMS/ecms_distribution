@@ -5,11 +5,12 @@
 #   1. Install the site and run the Site Factory post-install hooks. Check
 #      that user 1 is blocked and the site email is set. Check the eCMS
 #      baseline: roles, meta tags, automated logout, password policy and
-#      Security Kit.
+#      Security Kit. Check the default Bayberry recipes: theme, media,
+#      Canvas and the Social media menu.
 #   2. Check that Project Browser lists only the eCMS recipes.
 #   3. Apply ecms_canvas_editing, ecms_fillout_media, ecms_gtranslate,
-#      ecms_office_hours, ecms_sso and ecms_analytics through Project
-#      Browser.
+#      ecms_office_hours, ecms_sso, ecms_analytics and ecms_news through
+#      Project Browser.
 #   4. Run the Drupal Test Traits tests in tests/src/ExistingSite, such as
 #      what each role can reach and do. They need a web server. Without
 #      DTT_BASE_URL, the test starts PHP's built-in server on port 8888.
@@ -130,9 +131,28 @@ assert_eq "ecms@notification.ri.gov" "$("${drush[@]}" config:get system.site mai
 for module in acsf project_browser package_manager ecms_project_browser; do
   assert_eq "1" "$(module_enabled "$module")" "$module is enabled"
 done
-for module in canvas openid_connect ecms_authentication google_tag; do
+for module in openid_connect ecms_authentication google_tag; do
   assert_eq "0" "$(module_enabled "$module")" "$module is not enabled yet"
 done
+echo "# Default Bayberry recipes"
+for module in canvas canvas_icon_picker media_library; do
+  assert_eq "1" "$(module_enabled "$module")" "$module is enabled"
+done
+assert_eq "document,image" \
+  "$("${drush[@]}" php:eval '$ids = array_keys(\Drupal::entityTypeManager()->getStorage("media_type")->loadMultiple()); sort($ids); echo implode(",", $ids);')" \
+  "the image and document media types exist"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval '$c = \Drupal::entityTypeManager()->getStorage("component")->load("sdc.bayberry.heading"); echo (int) ($c && $c->status());')" \
+  "Canvas has the sdc.bayberry.heading component, enabled"
+assert_eq "0" \
+  "$("${drush[@]}" php:eval 'echo count(array_filter(\Drupal::entityTypeManager()->getStorage("component")->loadMultiple(), fn ($c) => $c->status() && str_starts_with($c->id(), "sdc.") && !str_starts_with($c->id(), "sdc.bayberry.")));')" \
+  "Canvas offers no other single-directory components"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval 'echo (int) (bool) \Drupal\system\Entity\Menu::load("social");')" \
+  "the Social media menu exists"
+assert_eq "0" \
+  "$("${drush[@]}" php:eval 'echo (int) (bool) \Drupal\node\Entity\NodeType::load("news");')" \
+  "the News content type does not exist yet"
 assert_eq "ecms_recipes" \
   "$("${drush[@]}" php:eval 'echo implode(",", array_keys(\Drupal::config("project_browser.admin_settings")->get("enabled_sources")));')" \
   "ecms_recipes is the only Project Browser source"
@@ -173,7 +193,7 @@ assert_eq "1:same-origin" \
   "Security Kit sends HSTS and the same-origin COOP header"
 
 echo "# Project Browser catalog"
-assert_eq "ecms_analytics,ecms_canvas_editing,ecms_fillout_media,ecms_gtranslate,ecms_office_hours,ecms_sso" "$(catalog)" "Project Browser lists only the eCMS recipes"
+assert_eq "ecms_analytics,ecms_canvas_editing,ecms_fillout_media,ecms_gtranslate,ecms_news,ecms_office_hours,ecms_sso" "$(catalog)" "Project Browser lists only the eCMS recipes"
 
 echo "# Apply Canvas from Project Browser"
 assert_eq "applied" "$(activate ecms_canvas_editing)" "ecms_canvas_editing applied"
@@ -251,6 +271,18 @@ assert_eq "0:request_path,response_code,user_role" \
   "the Google Tag container exists, disabled, with the profile conditions"
 assert_eq "ecms" "$("${drush[@]}" config:get google_tag.settings default_google_tag_entity --format=string)" "the ecms container is the default Google Tag container"
 
+echo "# Apply News from Project Browser"
+assert_eq "applied" "$(activate ecms_news)" "ecms_news applied"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval 'echo (int) (bool) \Drupal\node\Entity\NodeType::load("news");')" \
+  "the News content type exists"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval 'echo (int) (bool) \Drupal::entityTypeManager()->getStorage("content_template")->load("node.news.full");')" \
+  "News has its Canvas template"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval 'echo (int) \Drupal\user\Entity\Role::load("content_author")->hasPermission("edit own news content");')" \
+  "authors edit their own News items"
+
 echo "# Drupal Test Traits tests"
 run_existing_site_tests || fail "the existing-site tests failed"
 pass "the existing-site tests pass"
@@ -259,7 +291,7 @@ echo "# Recipes apply again without errors"
 "${drush[@]}" recipe ../site-recipes/bayberry_site
 pass "bayberry_site applies again"
 
-echo "# Reinstall and apply SSO, Fillout forms and GTranslate before Canvas"
+echo "# Reinstall and apply the catalog recipes in another order"
 install_site
 assert_eq "applied" "$(activate ecms_sso)" "ecms_sso applied first"
 assert_eq "applied" "$(activate ecms_fillout_media)" "ecms_fillout_media applied second"

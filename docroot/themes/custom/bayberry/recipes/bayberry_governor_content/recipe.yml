@@ -2,7 +2,7 @@ name: "Governor content"
 description: "The starting pages, media and sample news for the Office of the Governor site, with Home as the front page and its own 404 page."
 type: "Bayberry"
 recipes:
-  - bayberry_news
+  - recipes/ecms_news
   # The Fillout form media in content/media need the media type.
   - recipes/ecms_fillout_media
   - bayberry_governor_page_template

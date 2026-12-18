@@ -11,7 +11,7 @@ recipes:
   - bayberry_theme
   - bayberry_media
   - bayberry_canvas
-  - bayberry_news
+  - recipes/ecms_news
   - recipes/ecms_office_hours
   - bayberry_governor_office_hours
   - bayberry_social

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4612e382a9d3984cc1bdd845d529d6ab",
+    "content-hash": "aa4d228c023f5d27756b346b0a4e55c6",
     "packages": [
         {
             "name": "acquia/http-hmac-php",
@@ -17518,6 +17518,28 @@
                 "GPL-2.0-or-later"
             ],
             "description": "A GTranslate language select for eCMS sites.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "rhodeislandecms/ecms_news",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_news",
+                "reference": "617334d0ba6fb9b77cad5d435a616fba25dec5d7"
+            },
+            "require": {
+                "drupal/canvas": "^1.14.1",
+                "drupal/core": "^11.4",
+                "drupal/pathauto": "^1.14"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "The News content type for press releases, executive orders and legislative transmittal messages, with its type and action vocabularies, the News list and its Canvas template.",
             "transport-options": {
                 "relative": true
             }
