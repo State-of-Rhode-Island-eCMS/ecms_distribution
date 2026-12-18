@@ -19,8 +19,9 @@ use weitzman\DrupalTestTraits\ExistingSiteBase;
  * It runs against an installed site, with real HTTP requests. Each role gets
  * a new user, who signs in with a one-time login link, because sites with
  * single sign-on hide the password form. The tables give the expected access
- * per role: Y means the page returns 200, a dash means it returns 403. A row
- * for a route or bundle that the site does not have is skipped.
+ * per role: Y means the page returns 200, a dash means it returns 403. Any
+ * other status fails the test. A row for a route or bundle that the site does
+ * not have is skipped.
  *
  * To change what a role can do, change its recipe and its table row together.
  */
@@ -124,8 +125,13 @@ final class RoleAccessTest extends ExistingSiteBase {
     }
 
     $mismatches = [];
-    $check = function (string $label, bool $expected, bool $actual, string $detail = '') use (&$mismatches): void {
-      if ($expected !== $actual) {
+    // A NULL result is a status other than 200 or 403, such as a 404 or 500.
+    // It is always a mismatch.
+    $check = function (string $label, bool $expected, ?bool $actual, string $detail = '') use (&$mismatches): void {
+      if ($actual === NULL) {
+        $mismatches[] = sprintf('%s: expected %s, got neither 200 nor 403%s', $label, $expected ? 'access' : 'no access', $detail);
+      }
+      elseif ($expected !== $actual) {
         $mismatches[] = sprintf('%s: expected %s, got %s%s', $label, $expected ? 'access' : 'no access', $actual ? 'access' : 'no access', $detail);
       }
     };
@@ -199,13 +205,14 @@ final class RoleAccessTest extends ExistingSiteBase {
   /**
    * Requests a page and returns whether access was allowed.
    *
-   * @return array{bool, string}
-   *   TRUE for 200 and FALSE for 403, and a note for any other status.
+   * @return array{?bool, string}
+   *   TRUE for 200, FALSE for 403 and NULL for any other status, and a note
+   *   with the status.
    */
   private function request(string $path): array {
     $this->drupalGet($path);
     $status = $this->getSession()->getStatusCode();
-    return [$status === 200, in_array($status, [200, 403], TRUE) ? '' : " (status $status)"];
+    return [match ($status) { 200 => TRUE, 403 => FALSE, default => NULL }, " (status $status)"];
   }
 
   /**
