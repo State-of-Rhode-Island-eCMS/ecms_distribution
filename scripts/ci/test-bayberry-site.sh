@@ -168,7 +168,7 @@ assert_eq "h2" \
   "the heading falls back to h2 for an unknown level"
 
 echo "# eCMS baseline"
-for module in metatag metatag_open_graph autologout password_policy password_policy_length password_policy_character_types seckit; do
+for module in metatag metatag_open_graph metatag_extended_perms autologout password_policy password_policy_length password_policy_character_types seckit; do
   assert_eq "1" "$(module_enabled "$module")" "$module is enabled"
 done
 assert_eq "content_author:Content Author,content_publisher:Content Publisher,drupal_admin:Drupal_Admin,site_admin:Site Admin" \
@@ -277,6 +277,9 @@ assert_eq "1" \
 assert_eq "1" \
   "$("${drush[@]}" php:eval 'echo (int) \Drupal\user\Entity\Role::load("content_author")->hasPermission("edit own news content");')" \
   "authors edit their own News items"
+assert_eq "metatag_firehose:[node:field_news_summary]" \
+  "$("${drush[@]}" php:eval '$w = \Drupal::service("entity_display.repository")->getFormDisplay("node", "news")->getComponent("field_meta_tags_news"); $d = \Drupal\metatag\Entity\MetatagDefaults::load("node__news"); echo ($w["type"] ?? "none") . ":" . ($d?->get("tags")["description"] ?? "none");')" \
+  "News has the Meta tags field and a description default from its summary"
 
 echo "# Drupal Test Traits tests"
 run_existing_site_tests || fail "the existing-site tests failed"

@@ -7,6 +7,7 @@
     "require": {
         "drupal/core": "^11.4",
         "drupal/canvas": "^1.14.1",
-        "drupal/pathauto": "^1.14"
+        "drupal/pathauto": "^1.14",
+        "drupal/metatag": "^2.2"
     }
 }

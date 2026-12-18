@@ -5,6 +5,8 @@ type: "Content type"
 # Bayberry components. Paths are relative to the docroot.
 recipes:
   - ../site-recipes/ecms_roles
+  # Meta tags and their defaults. News adds its own default and field.
+  - ../site-recipes/ecms_metatag
   - ../site-recipes/bayberry_media
   - ../site-recipes/bayberry_canvas
   - core/recipes/full_html_format_editor
@@ -30,11 +32,25 @@ config:
     - field.storage.node.field_news_number
     - field.storage.node.field_news_summary
     - field.storage.node.field_news_type
+    - field.storage.node.field_meta_tags_news
   import:
     node:
       - core.entity_view_mode.node.full
       - core.entity_view_mode.node.teaser
   actions:
+    # The Meta tags section in the edit form's sidebar, as on eCMS profile
+    # content types. An action also adds it on sites that already have News.
+    core.entity_form_display.node.news.default:
+      setComponent:
+        name: field_meta_tags_news
+        options:
+          type: metatag_firehose
+          weight: 35
+          region: content
+          settings:
+            sidebar: true
+            use_details: true
+          third_party_settings: {  }
     # As in the eCMS profile, authors edit only their own items. Publishers
     # and content editors edit anyone's, and revert revisions.
     user.role.content_author:

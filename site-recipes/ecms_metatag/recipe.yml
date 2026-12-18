@@ -1,9 +1,13 @@
 name: 'eCMS meta tags'
-description: 'Adds Metatag with Open Graph tags, as on eCMS profile sites.'
+description: 'Adds Metatag with Open Graph tags, as on eCMS profile sites. Editors see only the title and description tags.'
 type: 'Site'
+recipes:
+  - ecms_roles
 install:
   - metatag
   - metatag_open_graph
+  # A permission for each tag. A tag without a grant is hidden on edit forms.
+  - metatag_extended_perms
 # The eCMS profile used the Metatag module defaults. A recipe installs modules
 # the way a config import does, so it creates no default config entities
 # unless they are imported.
@@ -11,3 +15,19 @@ config:
   strict: false
   import:
     metatag: '*'
+  actions:
+    # Edit forms show only Basic tags > Title and Description. The other tags
+    # use the defaults. Drupal_Admin is an admin role and sees every tag.
+    user.role.content_author:
+      grantPermissions: &basic_tags
+        - 'access metatag basic__title'
+        - 'access metatag basic__description'
+    user.role.content_publisher:
+      grantPermissions: *basic_tags
+    user.role.site_admin:
+      grantPermissions: *basic_tags
+    # Core's standard recipe adds this role.
+    user.role.content_editor:
+      createIfNotExists:
+        label: 'Content editor'
+      grantPermissions: *basic_tags

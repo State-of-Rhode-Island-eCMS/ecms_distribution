@@ -17506,11 +17506,12 @@
             "dist": {
                 "type": "path",
                 "url": "recipes/ecms_news",
-                "reference": "617334d0ba6fb9b77cad5d435a616fba25dec5d7"
+                "reference": "0a37e3058d1312fd175b2987eec470dbb4d7d05d"
             },
             "require": {
                 "drupal/canvas": "^1.14.1",
                 "drupal/core": "^11.4",
+                "drupal/metatag": "^2.2",
                 "drupal/pathauto": "^1.14"
             },
             "type": "drupal-recipe",
