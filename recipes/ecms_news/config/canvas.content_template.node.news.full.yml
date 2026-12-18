@@ -16,7 +16,6 @@ dependencies:
     - field.field.node.news.field_news_document
     - field.field.node.news.field_news_number
     - field.field.node.news.field_news_type
-    - filter.format.full_html
     - media.type.document
     - node.type.news
     - taxonomy.vocabulary.news_action

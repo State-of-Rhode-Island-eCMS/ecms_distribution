@@ -67,9 +67,10 @@
         "nnnick/chartjs": "^4.4",
         "npm-asset/jquery-ui-touch-punch": "^0.2.3",
         "oomphinc/composer-installers-extender": "^2.0",
-        "rhodeislandecms/ecms_canvas_editing": "^1.0",
+        "rhodeislandecms/ecms_analytics": "^1.0",
         "rhodeislandecms/ecms_fillout_media": "^1.0",
         "rhodeislandecms/ecms_gtranslate": "^1.0",
+        "rhodeislandecms/ecms_news": "^1.0",
         "rhodeislandecms/ecms_office_hours": "^1.0",
         "rhodeislandecms/ecms_profile": "dev-rc/2.0.15",
         "rhodeislandecms/ecms_sso": "^1.0",
@@ -220,9 +221,10 @@
         },
         "drupal-recipe-unpack": {
             "ignore": [
-                "rhodeislandecms/ecms_canvas_editing",
+                "rhodeislandecms/ecms_analytics",
                 "rhodeislandecms/ecms_fillout_media",
                 "rhodeislandecms/ecms_gtranslate",
+                "rhodeislandecms/ecms_news",
                 "rhodeislandecms/ecms_office_hours",
                 "rhodeislandecms/ecms_sso"
             ]
@@ -235,14 +237,16 @@
         "php-mock/php-mock": "^2.2",
         "php-mock/php-mock-phpunit": "^2.6",
         "symfony/console": "^7.4",
+        "symfony/dotenv": "^7.4",
         "symfony/process": "^7.4",
         "symfony/yaml": "^7.4",
-        "symfony/dotenv": "^7.4"
+        "weitzman/drupal-test-traits": "^2"
     },
     "autoload-dev": {
         "psr-4": {
             "Ecms\\Deployment\\": "deployment-scripts/src/",
-            "Ecms\\Deployment\\Tests\\": "deployment-scripts/tests/"
+            "Ecms\\Deployment\\Tests\\": "deployment-scripts/tests/",
+            "Ecms\\Tests\\": "tests/src/"
         }
     }
 }

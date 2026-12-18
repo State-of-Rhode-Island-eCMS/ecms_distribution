@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8893ef302577e3fce091f2bc21a7d230",
+    "content-hash": "35f4a864594439e0954e6731b551d233",
     "packages": [
         {
             "name": "acquia/http-hmac-php",
@@ -17931,23 +17931,22 @@
             "published-time": "2026-05-16T18:04:08+00:00"
         },
         {
-            "name": "rhodeislandecms/ecms_canvas_editing",
-            "version": "1.1.0",
+            "name": "rhodeislandecms/ecms_analytics",
+            "version": "1.0.0",
             "dist": {
                 "type": "path",
-                "url": "recipes/ecms_canvas_editing",
-                "reference": "59cf192edbd2c48dd3008c0b83a3268bc3e54e00"
+                "url": "recipes/ecms_analytics",
+                "reference": "29682b538e3aae54bfc38b295dd6d236e084e241"
             },
             "require": {
-                "drupal/canvas": "^1.12",
-                "drupal/canvas_icon_picker": "^1.0.3",
-                "drupal/core": "^11.2"
+                "drupal/core": "^11.4",
+                "drupal/google_tag": "^2.0.5"
             },
             "type": "drupal-recipe",
             "license": [
                 "GPL-2.0-or-later"
             ],
-            "description": "Drupal Canvas page building for eCMS sites.",
+            "description": "A Google Tag container with the eCMS profile rules.",
             "transport-options": {
                 "relative": true
             }
@@ -17989,6 +17988,29 @@
                 "GPL-2.0-or-later"
             ],
             "description": "A GTranslate language select for eCMS sites.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "rhodeislandecms/ecms_news",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_news",
+                "reference": "0a37e3058d1312fd175b2987eec470dbb4d7d05d"
+            },
+            "require": {
+                "drupal/canvas": "^1.14.1",
+                "drupal/core": "^11.4",
+                "drupal/metatag": "^2.2",
+                "drupal/pathauto": "^1.14"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "The News content type for press releases, executive orders and legislative transmittal messages, with its type and action vocabularies, the News list and its Canvas template.",
             "transport-options": {
                 "relative": true
             }
@@ -27603,6 +27625,73 @@
             },
             "time": "2026-12-09T11:00:09+00:00",
             "published-time": "2026-12-09T11:00:28+00:00"
+        },
+        {
+            "name": "weitzman/drupal-test-traits",
+            "version": "2.7.2",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/dtt.git",
+                "reference": "e91e66f1b4c63ac7a74f1220367221af70a122fc"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://git.drupalcode.org/api/v4/projects/project%2Fdtt/repository/archive.zip?sha=e91e66f1b4c63ac7a74f1220367221af70a122fc",
+                "reference": "e91e66f1b4c63ac7a74f1220367221af70a122fc",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.1"
+            },
+            "conflict": {
+                "drupal/core": "<=10.2"
+            },
+            "require-dev": {
+                "drupal/mailsystem": "^4",
+                "drush/drush": "^12.5 || ^13",
+                "phpspec/prophecy-phpunit": "^2",
+                "webflo/drupal-finder": "^1.3.1"
+            },
+            "type": "library",
+            "extra": {
+                "drupal-scaffold": {
+                    "locations": {
+                        "web-root": "web/"
+                    },
+                    "file-mapping": {
+                        "[project-root]/.gitignore": false,
+                        "[project-root]/.editorconfig": false,
+                        "[project-root]/.gitattributes": false,
+                        "[project-root]/recipes/README.txt": false
+                    }
+                },
+                "installer-paths": {
+                    "web/core": [
+                        "type:drupal-core"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "weitzman\\DrupalTestTraits\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Moshe Weitzman",
+                    "email": "weitzman@tejasa.com"
+                }
+            ],
+            "description": "Traits for testing Drupal sites that have user content (versus unpopulated sites).",
+            "support": {
+                "source": "https://git.drupalcode.org/project/dtt/-/tree/2.7.2"
+            },
+            "time": "2026-08-13T02:58:49+00:00",
+            "published-time": "2026-08-13T03:00:23+00:00"
         }
     ],
     "aliases": [],

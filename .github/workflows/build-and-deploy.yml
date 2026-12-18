@@ -76,7 +76,7 @@ jobs:
         run: composer validate:php
 
       - name: Check the shell scripts
-        run: shellcheck --severity=warning --external-sources factory-hooks/lib/profile.sh factory-hooks/post-site-install/apply-*.sh factory-hooks/db-update/site-update.sh scripts/ci/*.sh
+        run: shellcheck --severity=warning --external-sources factory-hooks/lib/profile.sh factory-hooks/post-site-install/*.sh factory-hooks/db-update/site-update.sh scripts/ci/*.sh
 
       - name: Install Bats
         run: sudo apt-get update && sudo apt-get install --yes bats

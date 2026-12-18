@@ -39,7 +39,7 @@ default:
   field_news_body:
     -
       value: '<p>Placeholder text. This is a sample executive order page so reviewers can see the layout. It is not a real order.</p><p>Each order shows its number, title and date, a short plain-language summary, and a link to the signed PDF.</p>'
-      format: full_html
+      format: basic_html
   field_news_date:
     -
       value: '2027-01-05'

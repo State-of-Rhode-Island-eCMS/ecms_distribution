@@ -3,7 +3,8 @@
   bootstrap="tests/bootstrap.php"
   beStrictAboutTestsThatDoNotTestAnything="true"
   beStrictAboutOutputDuringTests="true"
-  beStrictAboutChangesToGlobalState="true">
+  beStrictAboutChangesToGlobalState="true"
+  defaultTestSuite="unit,kernel,deployment">
   <php>
     <!-- Set error reporting to E_ALL. -->
     <ini name="error_reporting" value="32767"/>
@@ -29,6 +30,11 @@
     <testsuite name="kernel">
       <directory>./docroot/modules/custom/*/tests/src/Kernel</directory>
       <directory>./docroot/themes/custom/*/tests/src/Kernel</directory>
+    </testsuite>
+    <!-- Runs against an installed site. Set DTT_BASE_URL to its URL. Not in
+         the default suites: scripts/ci/test-bayberry-site.sh runs it. -->
+    <testsuite name="existing-site">
+      <directory>./tests/src/ExistingSite</directory>
     </testsuite>
     <testsuite name="deployment">
       <directory>./deployment-scripts/tests</directory>

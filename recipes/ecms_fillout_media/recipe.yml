@@ -27,7 +27,7 @@ config:
       - image.style.medium
       - image.style.thumbnail
   actions:
-    # The Bayberry editorial roles. The labels match bayberry_roles, which
+    # The Bayberry editorial roles. The labels match ecms_roles, which
     # Entra group names map to, so the roles are the same if this recipe runs
     # first.
     user.role.content_author:

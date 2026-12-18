@@ -1,9 +1,0 @@
-{
-    "name": "rhodeislandecms/bayberry_social",
-    "description": "A Social media menu, shown by the Bayberry theme with each network's mark, with links to RI.gov's accounts to start from.",
-    "type": "drupal-recipe",
-    "license": "GPL-2.0-or-later",
-    "require": {
-        "drupal/core": "^11.4"
-    }
-}

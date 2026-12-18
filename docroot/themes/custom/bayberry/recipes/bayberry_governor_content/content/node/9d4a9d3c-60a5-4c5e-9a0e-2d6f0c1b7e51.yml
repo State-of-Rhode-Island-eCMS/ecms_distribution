@@ -42,7 +42,7 @@ default:
   field_news_body:
     -
       value: '<p>Placeholder text. This is a sample legislative transmittal message so reviewers can see the layout. It is not a real message.</p><p>Each message names the bill, the Governor’s action and the date, with a link to the signed letter.</p>'
-      format: full_html
+      format: basic_html
   field_news_date:
     -
       value: '2027-01-05'

@@ -60,7 +60,7 @@ src/css/base/            the shared system: surfaces, system colors, letter spac
 src/css/generated/       the Tailwind theme, type styles and font faces, built from the tokens, the fonts and base/surfaces.css; not committed
 components/<name>/       one folder per component: .component.yml, .twig, optional .js, optional .tailwind.css
 templates/               Drupal template overrides; block and menu templates hand off to components
-recipes/                 bayberry_* are reusable; bayberry_governor_* are this site's
+recipes/                 the Governor site's recipes; the shared ones are in the repository's site-recipes/
 scripts/                 the generators and the icon copier
 src/BrandResolver.php    the available palette and brand choices and their fallbacks
 src/DesignTokenResolver.php  validates site overrides and calculates fluid sizes
@@ -376,9 +376,9 @@ The module's own display is not used. `src/Hook/OfficeHoursHooks.php` turns the 
 
 ### News
 
-`bayberry_news` sets up one News content type for all three kinds of news: press releases, executive orders and legislative transmittal messages. The kinds share a date, a summary and a body, so one Canvas template, one teaser and one list serve them all.
+`ecms_news`, a catalog recipe in the repository's `recipes/`, sets up one News content type for all three kinds of news: press releases, executive orders and legislative transmittal messages. The kinds share a date, a summary and a body, so one Canvas template, one teaser and one list serve them all.
 
-- **Type and Governor's action are terms** in the News type and Governor's action vocabularies. The terms ship as default content in `bayberry_news/content`, with fixed UUIDs. Site Admin adds and renames terms at Structure → Taxonomy, and a new type shows up in the list's dropdown at once. Only Drupal_Admin deletes terms, because deleting one leaves the items that use it without a type.
+- **Type and Governor's action are terms** in the News type and Governor's action vocabularies. The terms ship as default content in `recipes/ecms_news/content`, with fixed UUIDs. Site Admin adds and renames terms at Structure → Taxonomy, and a new type shows up in the list's dropdown at once. Only Drupal_Admin deletes terms, because deleting one leaves the items that use it without a type.
 - **An item's page** is the Canvas content template `node.news.full`: the Page Title ("News · Executive Order", then the date), the body, News Details (number, Governor's action, signed document, press contact) and an "All news" link. News Details drops any empty row, so each kind shows only its own facts. The document's link text is the media item's name.
 - **Paths** come from pathauto: `news/[node:title]`.
 - **The News list** is the `news` view's block, "News list", placed in Canvas. The Governor's News page (`/news`) is a Canvas page in `bayberry_governor_content`: a Page Title, then a Dynamic Section holding the block. Another site builds its own News page around the same block. It shows published items, newest date first (then the newest created), 10 to a page, with a Type dropdown above it (`?type=<term ID>`). The dropdown sends with its Filter button, not on change: a select that reloads the page when it changes fails WCAG 3.2.2 for keyboard and screen reader users.
@@ -502,15 +502,15 @@ Things Canvas is particular about. These were found on 1.12, and the templates a
 
 ## Recipes
 
-`recipes/bayberry_governor_site` builds a new site. It lists the others in order.
+`recipes/bayberry_governor_site` builds a new site. It lists the others in order. Every new Bayberry site gets `ecms_baseline` and the four `bayberry_*` recipes through `bayberry_site`. They are in the repository's `site-recipes/`.
 
 | Recipe                            | What it sets up                                                                                         |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `bayberry_roles`                  | The four roles, with the labels Azure AD sign-in matches on.                                            |
+| `ecms_baseline`                   | The four roles and the shared eCMS profile settings. A site recipe in the repository's `site-recipes/`. |
 | `bayberry_theme`                  | Installs Bayberry and makes it the default theme.                                                       |
 | `bayberry_media`                  | Image and document media types.                                                                         |
 | `bayberry_canvas`                 | Canvas, limited to Bayberry's components, and the icon picker limited to the `bayberry` pack.           |
-| `bayberry_news`                   | The News content type, its type and action vocabularies, the News list, and its Canvas template.        |
+| `ecms_news`                       | The News content type, the News list and its Canvas template. A catalog recipe in `recipes/`.           |
 | `ecms_office_hours`               | The Office hours block type, which Site Admin edits. A catalog recipe in the repository's `recipes/`.   |
 | `bayberry_governor_office_hours`  | The Governor's Office hours block, Monday to Friday, 8am to 5pm.                                        |
 | `bayberry_social`                 | The Social media menu, starting with RI.gov's accounts.                                                 |
@@ -547,7 +547,7 @@ ddev governor-drush content:export canvas_page <id> --with-dependencies \
   --dir=themes/custom/bayberry/recipes/bayberry_governor_content/content
 ```
 
-`--with-dependencies` brings the media and files a page uses. Check what it writes: an image file exports under a month folder (`public://2026-12/`); change its `uri` to `public://images/`. A media item's name can come out as its file name; give it a readable one. Use `node` in place of `canvas_page` for a news item, `menu_link_content` for a menu link (menu links go in `bayberry_governor_page_template/content`), and `taxonomy_term` for a News type or Governor's action term (terms go in `bayberry_news/content`). On a news item, `--with-dependencies` also copies its terms. Delete those copies: the terms belong to `bayberry_news`.
+`--with-dependencies` brings the media and files a page uses. Check what it writes: an image file exports under a month folder (`public://2026-12/`); change its `uri` to `public://images/`. A media item's name can come out as its file name; give it a readable one. Use `node` in place of `canvas_page` for a news item, `menu_link_content` for a menu link (menu links go in `bayberry_governor_page_template/content`), and `taxonomy_term` for a News type or Governor's action term (terms go in `recipes/ecms_news/content`). On a news item, `--with-dependencies` also copies its terms. Delete those copies: the terms belong to `ecms_news`.
 
 The exporter leaves out a node's created time, so every imported item would get the same second. The sample news items have `created` added by hand, a minute apart, which keeps the list in the mockup's order. Add it again after re-exporting one.
 

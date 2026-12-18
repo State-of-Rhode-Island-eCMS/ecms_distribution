@@ -2,11 +2,11 @@ name: "Governor page template"
 description: 'The Canvas page template that wraps every page of the Office of the Governor site: header, "Need help?" band and footer, with the main and footer menu links.'
 type: "Bayberry"
 recipes:
-  - bayberry_canvas
+  - ../site-recipes/bayberry_canvas
   # The Office hours block in the "Need help?" band.
   - bayberry_governor_office_hours
   # The footer's Follow column is the Social media menu block.
-  - bayberry_social
+  - ../site-recipes/bayberry_social
   # The footer sign-up form is a Fillout form block. The media item it shows
   # comes from bayberry_governor_content. This is the catalog recipe from the
   # repository's recipes/ directory, by its Drupal-root path.

@@ -1,0 +1,26 @@
+name: 'eCMS roles'
+description: 'The four State of Rhode Island editorial roles.'
+type: 'Site'
+# The labels must stay exactly as they are. State staff sign in through Azure AD
+# (Entra), and a person gets a role when one of their AD group names matches a
+# role label exactly. Other recipes grant these roles their permissions.
+# The editorial roles use the admin menu (core Navigation) and the admin
+# theme, and list content at Content.
+install:
+  - contextual
+  - navigation
+  - node
+config:
+  strict: false
+  actions:
+    user.role.content_author:
+      grantPermissions: &admin_ui
+        - 'access administration pages'
+        - 'access content overview'
+        - 'access contextual links'
+        - 'access navigation'
+        - 'view the administration theme'
+    user.role.content_publisher:
+      grantPermissions: *admin_ui
+    user.role.site_admin:
+      grantPermissions: *admin_ui
