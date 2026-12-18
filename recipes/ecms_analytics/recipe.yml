@@ -1,11 +1,12 @@
 name: 'eCMS analytics'
 description: 'Adds a disabled Google Tag container with the eCMS profile rules: anonymous visitors only, and not on admin, edit or error pages.'
-type: 'Site'
+type: 'Analytics'
 install:
   - google_tag
-# Each site has its own container ID, as on eCMS profile sites. The container
-# starts disabled. Drupal_Admin adds the ID and enables the container at
-# Configuration > System > Google Tag.
+# Site admins apply this recipe from Project Browser. Each site has its own
+# container ID, as on eCMS profile sites. The container starts disabled. An
+# admin adds the ID and enables the container at Configuration > System >
+# Google Tag.
 config:
   strict: false
   actions:

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "43fc1981451d2bea00218ada2a141f8f",
+    "content-hash": "1abf9dcc297b24454a57060e36769860",
     "packages": [
         {
             "name": "acquia/http-hmac-php",
@@ -17437,6 +17437,27 @@
             },
             "time": "2026-05-16T17:55:38+00:00",
             "published-time": "2026-05-16T18:04:08+00:00"
+        },
+        {
+            "name": "rhodeislandecms/ecms_analytics",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "recipes/ecms_analytics",
+                "reference": "29682b538e3aae54bfc38b295dd6d236e084e241"
+            },
+            "require": {
+                "drupal/core": "^11.4",
+                "drupal/google_tag": "^2.0.5"
+            },
+            "type": "drupal-recipe",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "A Google Tag container with the eCMS profile rules.",
+            "transport-options": {
+                "relative": true
+            }
         },
         {
             "name": "rhodeislandecms/ecms_canvas_editing",

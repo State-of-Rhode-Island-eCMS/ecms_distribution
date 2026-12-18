@@ -3,11 +3,12 @@
 # Smoke test for a new Bayberry site. It follows the site admin workflow:
 #
 #   1. Install the site and run the Site Factory hook. Check the eCMS
-#      baseline: roles, analytics, meta tags, automated logout, password
-#      policy and Security Kit.
+#      baseline: roles, meta tags, automated logout, password policy and
+#      Security Kit.
 #   2. Check that Project Browser lists only the eCMS recipes.
 #   3. Apply ecms_canvas_editing, ecms_fillout_media, ecms_gtranslate,
-#      ecms_office_hours and ecms_sso through Project Browser.
+#      ecms_office_hours, ecms_sso and ecms_analytics through Project
+#      Browser.
 #
 # Run it from the project root. It reinstalls the site and drops all its
 # tables. Outside CI, pass --yes to confirm:
@@ -92,7 +93,7 @@ assert_eq "1" \
 for module in acsf project_browser package_manager ecms_project_browser; do
   assert_eq "1" "$(module_enabled "$module")" "$module is enabled"
 done
-for module in canvas openid_connect ecms_authentication; do
+for module in canvas openid_connect ecms_authentication google_tag; do
   assert_eq "0" "$(module_enabled "$module")" "$module is not enabled yet"
 done
 assert_eq "ecms_recipes" \
@@ -111,7 +112,7 @@ assert_eq "h2" \
   "the heading falls back to h2 for an unknown level"
 
 echo "# eCMS baseline"
-for module in google_tag metatag metatag_open_graph autologout password_policy password_policy_length password_policy_character_types seckit; do
+for module in metatag metatag_open_graph autologout password_policy password_policy_length password_policy_character_types seckit; do
   assert_eq "1" "$(module_enabled "$module")" "$module is enabled"
 done
 assert_eq "content_author:Content Author,content_publisher:Content Publisher,drupal_admin:Drupal_Admin,site_admin:Site Admin" \
@@ -120,10 +121,6 @@ assert_eq "content_author:Content Author,content_publisher:Content Publisher,dru
 assert_eq "1" \
   "$("${drush[@]}" php:eval 'echo (int) \Drupal\user\Entity\Role::load("drupal_admin")->isAdmin();')" \
   "Drupal_Admin is an admin role"
-assert_eq "0:request_path,response_code,user_role" \
-  "$("${drush[@]}" php:eval '$c = \Drupal\google_tag\Entity\TagContainer::load("ecms"); echo $c ? (int) $c->status() . ":" . implode(",", array_keys($c->get("conditions"))) : "missing";')" \
-  "the Google Tag container exists, disabled, with the profile conditions"
-assert_eq "ecms" "$("${drush[@]}" config:get google_tag.settings default_google_tag_entity --format=string)" "the ecms container is the default Google Tag container"
 assert_eq "403,404,front,global,node,taxonomy_term,user" \
   "$("${drush[@]}" php:eval '$ids = array_keys(\Drupal::entityTypeManager()->getStorage("metatag_defaults")->loadMultiple()); sort($ids); echo implode(",", $ids);')" \
   "the Metatag defaults exist"
@@ -139,7 +136,7 @@ assert_eq "1:same-origin" \
   "Security Kit sends HSTS and the same-origin COOP header"
 
 echo "# Project Browser catalog"
-assert_eq "ecms_canvas_editing,ecms_fillout_media,ecms_gtranslate,ecms_office_hours,ecms_sso" "$(catalog)" "Project Browser lists only the eCMS recipes"
+assert_eq "ecms_analytics,ecms_canvas_editing,ecms_fillout_media,ecms_gtranslate,ecms_office_hours,ecms_sso" "$(catalog)" "Project Browser lists only the eCMS recipes"
 
 echo "# Apply Canvas from Project Browser"
 assert_eq "applied" "$(activate ecms_canvas_editing)" "ecms_canvas_editing applied"
@@ -208,6 +205,14 @@ for hook in openid_connect_pre_authorize openid_connect_userinfo_save; do
     "$("${drush[@]}" php:eval "echo (int) \\Drupal::moduleHandler()->hasImplementations('$hook', 'ecms_authentication');")" \
     "ecms_authentication implements $hook"
 done
+
+echo "# Apply analytics from Project Browser"
+assert_eq "applied" "$(activate ecms_analytics)" "ecms_analytics applied"
+assert_eq "1" "$(module_enabled google_tag)" "google_tag is enabled"
+assert_eq "0:request_path,response_code,user_role" \
+  "$("${drush[@]}" php:eval '$c = \Drupal\google_tag\Entity\TagContainer::load("ecms"); echo $c ? (int) $c->status() . ":" . implode(",", array_keys($c->get("conditions"))) : "missing";')" \
+  "the Google Tag container exists, disabled, with the profile conditions"
+assert_eq "ecms" "$("${drush[@]}" config:get google_tag.settings default_google_tag_entity --format=string)" "the ecms container is the default Google Tag container"
 
 echo "# Recipes apply again without errors"
 "${drush[@]}" recipe ../site-recipes/bayberry_site

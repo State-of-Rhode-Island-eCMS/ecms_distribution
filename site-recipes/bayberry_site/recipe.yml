@@ -1,8 +1,8 @@
 name: 'Bayberry site'
 description: 'Sets up a new eCMS site with the Bayberry theme. Applied by the Site Factory post-site-install hook after the core standard recipe.'
 type: 'Site'
-# The shared eCMS profile settings: roles, analytics, meta tags, automated
-# logout, password policy and Security Kit.
+# The shared eCMS profile settings: roles, meta tags, automated logout,
+# password policy and Security Kit.
 recipes:
   - ecms_baseline
 install:

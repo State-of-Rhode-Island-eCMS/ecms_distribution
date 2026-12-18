@@ -1,12 +1,11 @@
 name: 'eCMS baseline'
-description: 'The shared eCMS profile settings for Bayberry sites: roles, analytics, meta tags, automated logout, password policy and Security Kit.'
+description: 'The shared eCMS profile settings for Bayberry sites: roles, meta tags, automated logout, password policy and Security Kit.'
 type: 'Site'
 # bayberry_site and bayberry_governor_site apply this recipe. To add it to an
 # existing site, apply it on its own:
 #   drush recipe ../site-recipes/ecms_baseline
 recipes:
   - ecms_roles
-  - ecms_analytics
   - ecms_metatag
   - ecms_autologout
   - ecms_password_policy
