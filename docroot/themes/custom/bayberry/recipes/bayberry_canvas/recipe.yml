@@ -36,11 +36,12 @@ config:
     # Code components and Brand Kit are left out on purpose: components come
     # from the theme, and colors and fonts come from the site's palette and
     # its brand settings.
+    # Authors create, edit and publish pages, but do not delete them. Canvas
+    # has no permission for editing only your own pages.
     user.role.content_author:
       grantPermissions:
         - "create canvas_page"
         - "edit canvas_page"
-        - "delete canvas_page"
         - "publish auto-saves"
     user.role.content_publisher:
       grantPermissions:
@@ -48,6 +49,17 @@ config:
         - "edit canvas_page"
         - "delete canvas_page"
         - "publish auto-saves"
+    # Core's standard recipe adds this role. It gets the same grants as in
+    # ecms_canvas_editing.
+    user.role.content_editor:
+      createIfNotExists:
+        label: "Content editor"
+      grantPermissions:
+        - "create canvas_page"
+        - "edit canvas_page"
+        - "delete canvas_page"
+        - "publish auto-saves"
+        - "create image media"
     user.role.site_admin:
       grantPermissions:
         - "administer folders"

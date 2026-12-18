@@ -39,12 +39,12 @@ config:
         - 'delete canvas_page'
         - 'publish auto-saves'
         - 'create image media'
-    # The eCMS editorial roles get the grants of bayberry_canvas.
+    # The eCMS editorial roles get the grants of bayberry_canvas. Authors do
+    # not delete pages.
     user.role.content_author:
       grantPermissions:
         - 'create canvas_page'
         - 'edit canvas_page'
-        - 'delete canvas_page'
         - 'publish auto-saves'
         - 'create image media'
     user.role.content_publisher:

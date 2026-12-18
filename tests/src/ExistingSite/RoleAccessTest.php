@@ -44,7 +44,7 @@ final class RoleAccessTest extends ExistingSiteBase {
    * Pages, keyed by path.
    */
   private const ROUTES = [
-    '/admin/content'                                      => '- - - - Y Y Y',
+    '/admin/content'                                      => '- Y Y Y Y Y Y',
     '/admin/content/pages'                                => '- Y Y Y Y Y Y',
     '/admin/content/media'                                => '- Y Y Y Y - Y',
     '/admin/content/block'                                => '- - - Y Y - Y',
@@ -68,7 +68,7 @@ final class RoleAccessTest extends ExistingSiteBase {
    * access.
    */
   private const CREATE = [
-    'node:news'                  => '- Y Y Y Y - Y',
+    'node:news'                  => '- Y Y Y Y Y Y',
     'canvas_page:canvas_page'    => '- Y Y Y Y Y Y',
     'media:image'                => '- Y Y Y Y Y Y',
     'media:fillout'              => '- Y Y Y Y - Y',
@@ -80,12 +80,24 @@ final class RoleAccessTest extends ExistingSiteBase {
    * Editing and deleting content that another user owns.
    */
   private const OPERATIONS = [
-    'node:news edit-form'                  => '- Y Y Y Y - Y',
+    'node:news edit-form'                  => '- - Y Y Y Y Y',
     'node:news delete-form'                => '- - Y Y Y - Y',
     'canvas_page:canvas_page edit-form'    => '- Y Y Y Y Y Y',
-    'canvas_page:canvas_page delete-form'  => '- Y Y Y Y Y Y',
+    'canvas_page:canvas_page delete-form'  => '- - Y Y Y Y Y',
     'block_content:office_hours edit-form' => '- - - Y Y - Y',
   ];
+
+  /**
+   * Editing content that the role's own user owns.
+   */
+  private const OWN_OPERATIONS = [
+    'node:news edit-form' => '- Y Y Y Y Y Y',
+  ];
+
+  /**
+   * Whether the admin menu (core Navigation) shows on the Content page.
+   */
+  private const ADMIN_MENU = '- Y Y Y Y Y Y';
 
   /**
    * Provides each role.
@@ -154,6 +166,21 @@ final class RoleAccessTest extends ExistingSiteBase {
       $check("$link of another user's $type_bundle", $this->expects($row, $role), $allowed, $detail);
     }
 
+    foreach (self::OWN_OPERATIONS as $key => $row) {
+      [$type_bundle, $link] = explode(' ', $key);
+      [$entity_type_id, $bundle] = explode(':', $type_bundle);
+      if (!$this->hasBundle($entity_type_id, $bundle)) {
+        continue;
+      }
+      $own = $this->createSample($entity_type_id, $bundle, (int) $current->id());
+      [$allowed, $detail] = $this->request($own->toUrl($link)->toString());
+      $check("$link of their own $type_bundle", $this->expects($row, $role), $allowed, $detail);
+    }
+
+    $this->drupalGet('/admin/content');
+    $has_menu = $this->getSession()->getPage()->find('css', '.admin-toolbar') !== NULL;
+    $check('the admin menu on /admin/content', $this->expects(self::ADMIN_MENU, $role), $has_menu);
+
     $this->assertSame([], $mismatches, "Access of $role:\n" . implode("\n", $mismatches));
   }
 
@@ -201,9 +228,11 @@ final class RoleAccessTest extends ExistingSiteBase {
   }
 
   /**
-   * Creates an entity owned by user 1, which no role test signs in as.
+   * Creates an entity, owned by user 1 unless another owner is given.
+   *
+   * No role test signs in as user 1.
    */
-  private function createSample(string $entity_type_id, string $bundle): EntityInterface {
+  private function createSample(string $entity_type_id, string $bundle, int $owner = 1): EntityInterface {
     $storage = \Drupal::entityTypeManager()->getStorage($entity_type_id);
     $definition = $storage->getEntityType();
     $values = [];
@@ -218,7 +247,7 @@ final class RoleAccessTest extends ExistingSiteBase {
     }
     $entity = $storage->create($values);
     if ($entity instanceof EntityOwnerInterface) {
-      $entity->setOwnerId(1);
+      $entity->setOwnerId($owner);
     }
     $entity->save();
     $this->markEntityForCleanup($entity);
