@@ -68,7 +68,6 @@
         "npm-asset/jquery-ui-touch-punch": "^0.2.3",
         "oomphinc/composer-installers-extender": "^2.0",
         "rhodeislandecms/ecms_analytics": "^1.0",
-        "rhodeislandecms/ecms_canvas_editing": "^1.0",
         "rhodeislandecms/ecms_fillout_media": "^1.0",
         "rhodeislandecms/ecms_gtranslate": "^1.0",
         "rhodeislandecms/ecms_news": "^1.0",
@@ -227,7 +226,6 @@
         "drupal-recipe-unpack": {
             "ignore": [
                 "rhodeislandecms/ecms_analytics",
-                "rhodeislandecms/ecms_canvas_editing",
                 "rhodeislandecms/ecms_fillout_media",
                 "rhodeislandecms/ecms_gtranslate",
                 "rhodeislandecms/ecms_news",

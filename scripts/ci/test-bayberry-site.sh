@@ -8,9 +8,8 @@
 #      Security Kit. Check the default Bayberry recipes: theme, media,
 #      Canvas and the Social media menu.
 #   2. Check that Project Browser lists only the eCMS recipes.
-#   3. Apply ecms_canvas_editing, ecms_fillout_media, ecms_gtranslate,
-#      ecms_office_hours, ecms_sso, ecms_analytics and ecms_news through
-#      Project Browser.
+#   3. Apply ecms_fillout_media, ecms_gtranslate, ecms_office_hours,
+#      ecms_sso, ecms_analytics and ecms_news through Project Browser.
 #   4. Run the Drupal Test Traits tests in tests/src/ExistingSite, such as
 #      what each role can reach and do. They need a web server. Without
 #      DTT_BASE_URL, the test starts PHP's built-in server on port 8888.
@@ -193,16 +192,12 @@ assert_eq "1:same-origin" \
   "Security Kit sends HSTS and the same-origin COOP header"
 
 echo "# Project Browser catalog"
-assert_eq "ecms_analytics,ecms_canvas_editing,ecms_fillout_media,ecms_gtranslate,ecms_news,ecms_office_hours,ecms_sso" "$(catalog)" "Project Browser lists only the eCMS recipes"
+assert_eq "ecms_analytics,ecms_fillout_media,ecms_gtranslate,ecms_news,ecms_office_hours,ecms_sso" "$(catalog)" "Project Browser lists only the eCMS recipes"
 
-echo "# Apply Canvas from Project Browser"
-assert_eq "applied" "$(activate ecms_canvas_editing)" "ecms_canvas_editing applied"
-assert_eq "1" "$(module_enabled canvas)" "canvas is enabled"
-assert_eq "1" "$(module_enabled canvas_icon_picker)" "canvas_icon_picker is enabled"
-assert_eq "0" "$(module_enabled openid_connect)" "openid_connect is still not enabled"
+echo "# Canvas"
 assert_eq "1" \
-  "$("${drush[@]}" php:eval 'echo (int) (bool) \Drupal::entityTypeManager()->getStorage("component")->load("sdc.bayberry.heading");')" \
-  "Canvas has the sdc.bayberry.heading component"
+  "$("${drush[@]}" php:eval 'echo (int) (bool) \Drupal\views\Entity\View::load("canvas_pages");')" \
+  "the Canvas pages list exists"
 assert_eq "1" \
   "$("${drush[@]}" php:eval 'echo (int) \Drupal\user\Entity\Role::load("content_editor")->hasPermission("edit canvas_page");')" \
   "content editors can edit Canvas pages"
@@ -296,7 +291,6 @@ install_site
 assert_eq "applied" "$(activate ecms_sso)" "ecms_sso applied first"
 assert_eq "applied" "$(activate ecms_fillout_media)" "ecms_fillout_media applied second"
 assert_eq "applied" "$(activate ecms_gtranslate)" "ecms_gtranslate applied third"
-assert_eq "applied" "$(activate ecms_canvas_editing)" "ecms_canvas_editing applied fourth"
 assert_eq "1" \
   "$("${drush[@]}" php:eval '$c = \Drupal::entityTypeManager()->getStorage("component")->load("block.ecms_fillout_form"); echo (int) ($c && $c->status());')" \
   "Canvas finds the Fillout form block when it is applied later"

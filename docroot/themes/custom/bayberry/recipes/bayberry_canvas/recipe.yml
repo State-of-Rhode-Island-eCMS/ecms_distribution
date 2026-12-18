@@ -1,5 +1,5 @@
 name: "Bayberry Canvas"
-description: "Drupal Canvas as the page builder, limited to Bayberry components."
+description: "Drupal Canvas as the page builder, limited to Bayberry components. Every new Bayberry site applies it."
 type: "Bayberry"
 # Media comes first on purpose. Canvas records how each component prop is
 # edited, and for image and document props that depends on which media types
@@ -49,8 +49,7 @@ config:
         - "edit canvas_page"
         - "delete canvas_page"
         - "publish auto-saves"
-    # Core's standard recipe adds this role. It gets the same grants as in
-    # ecms_canvas_editing.
+    # Core's standard recipe adds this role.
     user.role.content_editor:
       createIfNotExists:
         label: "Content editor"
