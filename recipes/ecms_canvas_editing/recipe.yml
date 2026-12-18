@@ -5,6 +5,8 @@ type: 'Content'
 # Apply this first, so the field has a media type when Canvas is installed.
 recipes:
   - core/recipes/image_media_type
+  # The eCMS editorial roles. Paths are relative to the docroot.
+  - ../site-recipes/ecms_roles
 install:
   - canvas
   # An icon picker on component props marked x-canvas-icon. It offers every
@@ -37,12 +39,8 @@ config:
         - 'delete canvas_page'
         - 'publish auto-saves'
         - 'create image media'
-    # The eCMS editorial roles get the grants of bayberry_canvas. The labels
-    # match ecms_roles, which Entra group names map to, so the roles are
-    # the same if this recipe runs first.
+    # The eCMS editorial roles get the grants of bayberry_canvas.
     user.role.content_author:
-      createIfNotExists:
-        label: 'Content Author'
       grantPermissions:
         - 'create canvas_page'
         - 'edit canvas_page'
@@ -50,8 +48,6 @@ config:
         - 'publish auto-saves'
         - 'create image media'
     user.role.content_publisher:
-      createIfNotExists:
-        label: 'Content Publisher'
       grantPermissions:
         - 'create canvas_page'
         - 'edit canvas_page'
@@ -59,8 +55,6 @@ config:
         - 'publish auto-saves'
         - 'create image media'
     user.role.site_admin:
-      createIfNotExists:
-        label: 'Site Admin'
       grantPermissions:
         - 'administer folders'
         - 'administer patterns'
