@@ -109,6 +109,7 @@ class FilloutMediaTest extends KernelTestBase {
     $this->assertStringContainsString('data-fillout-embed-type="standard"', $html);
     $this->assertStringContainsString('data-fillout-dynamic-resize', $html);
     $this->assertStringContainsString('data-fillout-inherit-parameters', $html);
+    $this->assertStringContainsString('data-fillout-ecms-title="Share an idea"', $html);
     $this->assertContains('ecms_fillout/embed', $build['#attached']['library']);
 
     // A block for a media item that does not exist yet renders nothing. Its
@@ -131,6 +132,7 @@ class FilloutMediaTest extends KernelTestBase {
     $this->assertStringContainsString('data-fillout-id="x436s91EDzus"', $html);
     $this->assertStringContainsString('style="width:100%;height:320px"', $html);
     $this->assertStringContainsString('data-ecms-fillout-room="340"', $html);
+    $this->assertStringContainsString('data-fillout-ecms-title="Share an idea"', $html);
     $this->assertContains('media:' . $media->id(), $block_build['#cache']['tags']);
 
     // Default block settings pass the strict config schema Canvas requires.
