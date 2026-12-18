@@ -72,9 +72,26 @@ props:
         narrow: Narrow
       examples:
         - default
+    grid_gap:
+      type: string
+      title: Gap
+      description: The space between columns side by side. Stacked columns on a phone keep the default space.
+      enum:
+        - default
+        - none
+        - condensed
+        - spacious
+      meta:enum:
+        default: Default
+        none: None
+        condensed: Condensed
+        spacious: Spacious
+      examples:
+        - default
     cell_align:
       type: string
       title: Cell vertical alignment
+      description: Cards in a row are always the same height. Center moves other content to the middle of the row.
       enum:
         - top
         - center
