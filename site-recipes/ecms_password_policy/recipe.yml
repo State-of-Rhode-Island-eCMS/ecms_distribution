@@ -9,3 +9,8 @@ install:
 # user. Users who sign in through Azure AD have no local password.
 config:
   strict: false
+  # A recipe installs modules the way a config import does, so it creates no
+  # config entities from them unless they are imported. Without these user
+  # fields, no user account can be saved.
+  import:
+    password_policy: '*'
