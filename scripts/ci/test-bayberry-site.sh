@@ -2,7 +2,9 @@
 #
 # Smoke test for a new Bayberry site. It follows the site admin workflow:
 #
-#   1. Install the site and run the Site Factory hook.
+#   1. Install the site and run the Site Factory hook. Check the eCMS
+#      baseline: roles, analytics, meta tags, automated logout, password
+#      policy and Security Kit.
 #   2. Check that Project Browser lists only the eCMS recipes.
 #   3. Apply ecms_canvas_editing, ecms_fillout_media, ecms_gtranslate,
 #      ecms_office_hours and ecms_sso through Project Browser.
@@ -12,7 +14,9 @@
 #
 #   scripts/ci/test-bayberry-site.sh --yes
 #
-# DRUSH sets the drush command (default: vendor/bin/drush).
+# DRUSH sets the drush command (default: vendor/bin/drush). To test a
+# throwaway site instead of the default one, set DRUSH to
+# "vendor/bin/drush --uri=<site>" and DRUPAL_DEV_SITE_PATH to sites/<site>.
 #
 # Recipe paths are relative to the docroot, the same as in the hook.
 
@@ -106,6 +110,34 @@ assert_eq "h2" \
   "$("${drush[@]}" php:eval 'echo preg_match("/^\s*<(\w+)/", (string) \Drupal::service("twig")->load("themes/custom/bayberry/components/heading/heading.twig")->render(["text" => "x", "level" => "div onclick=alert(1)"]), $m) ? $m[1] : "none";')" \
   "the heading falls back to h2 for an unknown level"
 
+echo "# eCMS baseline"
+for module in google_tag metatag metatag_open_graph autologout password_policy password_policy_length password_policy_character_types seckit; do
+  assert_eq "1" "$(module_enabled "$module")" "$module is enabled"
+done
+assert_eq "content_author:Content Author,content_publisher:Content Publisher,drupal_admin:Drupal_Admin,site_admin:Site Admin" \
+  "$("${drush[@]}" php:eval '$out = []; foreach (["content_author", "content_publisher", "drupal_admin", "site_admin"] as $id) { $out[] = $id . ":" . (\Drupal\user\Entity\Role::load($id)?->label() ?? "missing"); } echo implode(",", $out);')" \
+  "the four eCMS roles exist with the labels Azure AD matches"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval 'echo (int) \Drupal\user\Entity\Role::load("drupal_admin")->isAdmin();')" \
+  "Drupal_Admin is an admin role"
+assert_eq "0:request_path,response_code,user_role" \
+  "$("${drush[@]}" php:eval '$c = \Drupal\google_tag\Entity\TagContainer::load("ecms"); echo $c ? (int) $c->status() . ":" . implode(",", array_keys($c->get("conditions"))) : "missing";')" \
+  "the Google Tag container exists, disabled, with the profile conditions"
+assert_eq "ecms" "$("${drush[@]}" config:get google_tag.settings default_google_tag_entity --format=string)" "the ecms container is the default Google Tag container"
+assert_eq "403,404,front,global,node,taxonomy_term,user" \
+  "$("${drush[@]}" php:eval '$ids = array_keys(\Drupal::entityTypeManager()->getStorage("metatag_defaults")->loadMultiple()); sort($ids); echo implode(",", $ids);')" \
+  "the Metatag defaults exist"
+assert_eq "28800" "$("${drush[@]}" config:get autologout.settings timeout --format=string)" "automated logout waits eight hours"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval 'echo (int) \Drupal\user\Entity\Role::load("site_admin")->hasPermission("administer autologout");')" \
+  "Site Admin manages automated logout"
+assert_eq "authenticated" \
+  "$("${drush[@]}" php:eval 'echo implode(",", \Drupal\password_policy\Entity\PasswordPolicy::load("password_rules")?->getRoles() ?? []);')" \
+  "the password policy applies to authenticated users"
+assert_eq "1:same-origin" \
+  "$("${drush[@]}" php:eval '$c = \Drupal::config("seckit.settings"); echo (int) $c->get("seckit_ssl.hsts") . ":" . $c->get("seckit_various.coop_policy");')" \
+  "Security Kit sends HSTS and the same-origin COOP header"
+
 echo "# Project Browser catalog"
 assert_eq "ecms_canvas_editing,ecms_fillout_media,ecms_gtranslate,ecms_office_hours,ecms_sso" "$(catalog)" "Project Browser lists only the eCMS recipes"
 
@@ -120,6 +152,11 @@ assert_eq "1" \
 assert_eq "1" \
   "$("${drush[@]}" php:eval 'echo (int) \Drupal\user\Entity\Role::load("content_editor")->hasPermission("edit canvas_page");')" \
   "content editors can edit Canvas pages"
+for role in content_author content_publisher site_admin; do
+  assert_eq "1" \
+    "$("${drush[@]}" php:eval "echo (int) \\Drupal\\user\\Entity\\Role::load('$role')->hasPermission('edit canvas_page');")" \
+    "$role can edit Canvas pages"
+done
 assert_eq '["image"]' \
   "$("${drush[@]}" php:eval 'echo json_encode(\Drupal::service("entity_field.manager")->getBaseFieldDefinitions("canvas_page")["image"]->getSetting("handler_settings")["target_bundles"]);')" \
   "the Canvas page image field allows the image media type"
