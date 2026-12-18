@@ -23,7 +23,7 @@ config:
         module: ecms_canvas_components
         key: enable_component
         value: true
-    # The Bayberry Site Admin role. The label matches bayberry_roles, which
+    # The Bayberry Site Admin role. The label matches ecms_roles, which
     # Entra group names map to, so the role is the same if this recipe runs
     # first. Site Admin adds a block, then edits the hours and adds exception
     # days. Only Drupal_Admin deletes one: a page template refers to a block

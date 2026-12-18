@@ -502,7 +502,7 @@ Things Canvas is particular about. These were found on 1.12, and the templates a
 
 | Recipe                            | What it sets up                                                                                         |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `bayberry_roles`                  | The four roles, with the labels Azure AD sign-in matches on.                                            |
+| `ecms_baseline`                   | The four roles and the shared eCMS profile settings. A site recipe in the repository's `site-recipes/`. |
 | `bayberry_theme`                  | Installs Bayberry and makes it the default theme.                                                       |
 | `bayberry_media`                  | Image and document media types.                                                                         |
 | `bayberry_canvas`                 | Canvas, limited to Bayberry's components, and the icon picker limited to the `bayberry` pack.           |

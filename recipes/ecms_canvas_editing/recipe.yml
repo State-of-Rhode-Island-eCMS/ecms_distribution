@@ -38,7 +38,7 @@ config:
         - 'publish auto-saves'
         - 'create image media'
     # The eCMS editorial roles get the grants of bayberry_canvas. The labels
-    # match bayberry_roles, which Entra group names map to, so the roles are
+    # match ecms_roles, which Entra group names map to, so the roles are
     # the same if this recipe runs first.
     user.role.content_author:
       createIfNotExists:

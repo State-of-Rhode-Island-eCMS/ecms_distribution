@@ -5,7 +5,7 @@ type: 'Site'
 # existing site, apply it on its own:
 #   drush recipe ../site-recipes/ecms_baseline
 recipes:
-  - themes/custom/bayberry/recipes/bayberry_roles
+  - ecms_roles
   - ecms_analytics
   - ecms_metatag
   - ecms_autologout

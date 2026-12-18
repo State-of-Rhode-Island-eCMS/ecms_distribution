@@ -2,7 +2,7 @@ name: 'eCMS automated logout'
 description: 'Logs users out after eight hours without activity, with the eCMS profile settings.'
 type: 'Site'
 recipes:
-  - themes/custom/bayberry/recipes/bayberry_roles
+  - ecms_roles
 install:
   - autologout
 config:
