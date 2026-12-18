@@ -30,6 +30,9 @@ final class FilloutEmbed {
    *   Whether the iframe resizes to fit the form.
    * @param bool $inherit_parameters
    *   Whether the form receives the page's URL query parameters.
+   * @param string $title
+   *   The iframe's accessible name, usually the media item's name. Fillout
+   *   titles the iframe with the form ID otherwise.
    *
    * @return array
    *   A render array.
@@ -40,6 +43,7 @@ final class FilloutEmbed {
     int $extra_room = 0,
     bool $dynamic_resize = TRUE,
     bool $inherit_parameters = TRUE,
+    string $title = '',
   ): array {
     $attributes = new Attribute([
       'class' => ['fillout-embed'],
@@ -54,6 +58,13 @@ final class FilloutEmbed {
     }
     if ($inherit_parameters) {
       $attributes->setAttribute('data-fillout-inherit-parameters', '');
+    }
+    // Fillout adds each data attribute outside data-fillout-* to the form URL
+    // as a query parameter, so the title uses that prefix to stay out of it.
+    // Fillout does not read this attribute; the title script does.
+    $title = trim($title);
+    if ($title !== '') {
+      $attributes->setAttribute('data-fillout-ecms-title', $title);
     }
     // The extra space script adjusts the heights that dynamic resize sets.
     if ($dynamic_resize && $extra_room > 0) {
