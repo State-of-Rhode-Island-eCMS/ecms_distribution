@@ -88,7 +88,7 @@ run_existing_site_tests() {
       sleep 1
     done
   fi
-  DTT_BASE_URL="$base_url" vendor/bin/phpunit -c phpunit.xml --testsuite existing-site || status=$?
+  DTT_BASE_URL="$base_url" vendor/bin/phpunit -c phpunit.xml --testsuite existing-site --testdox || status=$?
   [ -n "$server_pid" ] && kill "$server_pid" 2> /dev/null
   return "$status"
 }
