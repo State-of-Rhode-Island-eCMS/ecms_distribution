@@ -3,14 +3,13 @@ description: 'Sets up a new eCMS site with the Bayberry theme. Applied by the Si
 type: 'Site'
 # The shared eCMS profile settings: roles, meta tags, automated logout,
 # password policy and Security Kit. Then the Bayberry theme, media types,
-# Canvas limited to Bayberry's components, and the Social media menu. Paths
-# are relative to the docroot.
+# Canvas limited to Bayberry's components, and the Social media menu.
 recipes:
   - ecms_baseline
-  - themes/custom/bayberry/recipes/bayberry_theme
-  - themes/custom/bayberry/recipes/bayberry_media
-  - themes/custom/bayberry/recipes/bayberry_canvas
-  - themes/custom/bayberry/recipes/bayberry_social
+  - bayberry_theme
+  - bayberry_media
+  - bayberry_canvas
+  - bayberry_social
 install:
   - package_manager
   - project_browser

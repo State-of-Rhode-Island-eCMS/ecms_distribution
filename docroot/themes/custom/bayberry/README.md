@@ -60,7 +60,7 @@ src/css/base/            the shared system: surfaces, system colors, letter spac
 src/css/generated/       the Tailwind theme, type styles and font faces, built from the tokens, the fonts and base/surfaces.css; not committed
 components/<name>/       one folder per component: .component.yml, .twig, optional .js, optional .tailwind.css
 templates/               Drupal template overrides; block and menu templates hand off to components
-recipes/                 bayberry_* are reusable; bayberry_governor_* are this site's
+recipes/                 the Governor site's recipes; the shared ones are in the repository's site-recipes/
 scripts/                 the generators and the icon copier
 src/BrandResolver.php    the available palette and brand choices and their fallbacks
 src/DesignTokenResolver.php  validates site overrides and calculates fluid sizes
@@ -498,7 +498,7 @@ Things Canvas is particular about. These were found on 1.12, and the templates a
 
 ## Recipes
 
-`recipes/bayberry_governor_site` builds a new site. It lists the others in order.
+`recipes/bayberry_governor_site` builds a new site. It lists the others in order. Every new Bayberry site gets `ecms_baseline` and the four `bayberry_*` recipes through `bayberry_site`. They are in the repository's `site-recipes/`.
 
 | Recipe                            | What it sets up                                                                                         |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------- |

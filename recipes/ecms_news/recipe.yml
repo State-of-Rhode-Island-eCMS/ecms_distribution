@@ -5,8 +5,8 @@ type: "Content type"
 # Bayberry components. Paths are relative to the docroot.
 recipes:
   - ../site-recipes/ecms_roles
-  - themes/custom/bayberry/recipes/bayberry_media
-  - themes/custom/bayberry/recipes/bayberry_canvas
+  - ../site-recipes/bayberry_media
+  - ../site-recipes/bayberry_canvas
   - core/recipes/full_html_format_editor
 install:
   - node

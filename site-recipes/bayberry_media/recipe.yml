@@ -2,7 +2,7 @@ name: "Bayberry media"
 description: "Image and document media types, and who can manage media."
 type: "Bayberry"
 recipes:
-  - ../site-recipes/ecms_roles
+  - ecms_roles
   - core/recipes/image_media_type
   - core/recipes/document_media_type
 install:

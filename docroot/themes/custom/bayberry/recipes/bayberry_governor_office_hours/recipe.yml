@@ -11,5 +11,5 @@ type: "Bayberry"
 # block is created. The block type is the catalog recipe from the
 # repository's recipes/ directory, by its Drupal-root path.
 recipes:
-  - bayberry_canvas
+  - ../site-recipes/bayberry_canvas
   - recipes/ecms_office_hours

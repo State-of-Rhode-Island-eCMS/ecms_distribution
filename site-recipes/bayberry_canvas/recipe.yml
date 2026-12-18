@@ -6,7 +6,7 @@ type: "Bayberry"
 # exist. Creating the media types first gives the components the same versions
 # on every install, and the templates in other recipes refer to those versions.
 recipes:
-  - ../site-recipes/ecms_roles
+  - ecms_roles
   - bayberry_theme
   - bayberry_media
 install:

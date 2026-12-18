@@ -8,13 +8,13 @@ recipes:
   # The roles and the shared eCMS profile settings. Paths are relative to the
   # docroot.
   - ../site-recipes/ecms_baseline
-  - bayberry_theme
-  - bayberry_media
-  - bayberry_canvas
+  - ../site-recipes/bayberry_theme
+  - ../site-recipes/bayberry_media
+  - ../site-recipes/bayberry_canvas
   - recipes/ecms_news
   - recipes/ecms_office_hours
   - bayberry_governor_office_hours
-  - bayberry_social
+  - ../site-recipes/bayberry_social
   - bayberry_governor_page_template
   - bayberry_governor_content
 config:
