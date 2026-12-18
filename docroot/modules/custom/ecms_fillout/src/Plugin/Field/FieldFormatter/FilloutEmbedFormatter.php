@@ -110,6 +110,7 @@ class FilloutEmbedFormatter extends FormatterBase {
         (int) $this->getSetting('extra_room'),
         (bool) $this->getSetting('dynamic_resize'),
         (bool) $this->getSetting('inherit_parameters'),
+        title: (string) $items->getEntity()->label(),
       );
     }
     return $elements;

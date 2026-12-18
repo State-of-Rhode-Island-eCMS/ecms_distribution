@@ -29,6 +29,20 @@ class FilloutEmbedTest extends UnitTestCase {
     $this->assertArrayHasKey('data-fillout-dynamic-resize', $attributes);
     $this->assertArrayHasKey('data-fillout-inherit-parameters', $attributes);
     $this->assertSame('340', $attributes['data-ecms-fillout-room']);
+    // Without a title, Fillout's form ID title stays.
+    $this->assertArrayNotHasKey('data-fillout-ecms-title', $attributes);
+  }
+
+  /**
+   * Tests an embed with a title for its iframe.
+   */
+  public function testTitle(): void {
+    $attributes = FilloutEmbed::build('mt7vka5a7bus', title: ' Share an idea ')['#embed_attributes']->toArray();
+    // Fillout sends data attributes outside data-fillout-* to the form as
+    // query parameters, so the title keeps that prefix.
+    $this->assertSame('Share an idea', $attributes['data-fillout-ecms-title']);
+    $blank = FilloutEmbed::build('mt7vka5a7bus', title: '  ')['#embed_attributes']->toArray();
+    $this->assertArrayNotHasKey('data-fillout-ecms-title', $blank);
   }
 
   /**
