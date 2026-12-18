@@ -133,6 +133,15 @@ done
 for module in openid_connect ecms_authentication google_tag; do
   assert_eq "0" "$(module_enabled "$module")" "$module is not enabled yet"
 done
+echo "# Text formats"
+assert_eq "basic_html,full_html,minimal,plain_text,restricted_html" \
+  "$("${drush[@]}" php:eval '$ids = array_keys(array_filter(filter_formats(), fn ($f) => !str_starts_with($f->id(), "canvas_"))); sort($ids); echo implode(",", $ids);')" \
+  "the eCMS profile text formats exist"
+for role in content_author content_publisher site_admin; do
+  assert_eq "basic_html,minimal,plain_text" \
+    "$("${drush[@]}" php:eval "\$a = \\Drupal::entityTypeManager()->getStorage('user')->create(['uid' => 99999, 'roles' => ['$role']]); \$ids = array_keys(array_filter(filter_formats(\$a), fn (\$f) => !str_starts_with(\$f->id(), 'canvas_'))); sort(\$ids); echo implode(',', \$ids);")" \
+    "$role uses Basic HTML and Minimal, not Full HTML"
+done
 echo "# Default Bayberry recipes"
 for module in canvas canvas_icon_picker media_library; do
   assert_eq "1" "$(module_enabled "$module")" "$module is enabled"
@@ -277,6 +286,9 @@ assert_eq "1" \
 assert_eq "1" \
   "$("${drush[@]}" php:eval 'echo (int) \Drupal\user\Entity\Role::load("content_author")->hasPermission("edit own news content");')" \
   "authors edit their own News items"
+assert_eq "[]" \
+  "$("${drush[@]}" php:eval 'echo json_encode(\Drupal\field\Entity\FieldConfig::loadByName("node", "news", "field_news_body")->getSetting("allowed_formats"));')" \
+  "the News body accepts every format the editor can use"
 assert_eq "metatag_firehose:[node:field_news_summary]" \
   "$("${drush[@]}" php:eval '$w = \Drupal::service("entity_display.repository")->getFormDisplay("node", "news")->getComponent("field_meta_tags_news"); $d = \Drupal\metatag\Entity\MetatagDefaults::load("node__news"); echo ($w["type"] ?? "none") . ":" . ($d?->get("tags")["description"] ?? "none");')" \
   "News has the Meta tags field and a description default from its summary"

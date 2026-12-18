@@ -10,14 +10,15 @@ use PHPUnit\Framework\Attributes\Group;
 use weitzman\DrupalTestTraits\ExistingSiteBase;
 
 /**
- * Checks which meta tags each role sees on the News edit form.
+ * Checks what each role sees on the News add form.
  *
- * The ecms_metatag recipe grants editors only Basic tags > Title and
- * Description. Drupal_Admin is an admin role and sees every tag. The test is
- * skipped on a site without News.
+ * As in the eCMS profile, editors write the body in Basic HTML or Minimal,
+ * and only admin roles use Full HTML. The ecms_metatag recipe grants editors
+ * only Basic tags > Title and Description. Drupal_Admin is an admin role and
+ * sees every format and tag. The test is skipped on a site without News.
  */
 #[Group('ecms_roles')]
-final class MetaTagFormTest extends ExistingSiteBase {
+final class NewsFormTest extends ExistingSiteBase {
 
   /**
    * The roles, and whether they see every tag.
@@ -33,10 +34,10 @@ final class MetaTagFormTest extends ExistingSiteBase {
   }
 
   /**
-   * Checks the meta tags that a role sees on the add form for News.
+   * Checks the body formats and meta tags that a role sees.
    */
   #[DataProvider('roles')]
-  public function testMetaTagFields(string $role, bool $sees_all): void {
+  public function testNewsForm(string $role, bool $sees_all): void {
     $field = \Drupal::service('entity_field.manager')->getFieldDefinitions('node', 'news')['field_meta_tags_news'] ?? NULL;
     if ($field === NULL) {
       $this->markTestSkipped('The site has no News content type with meta tags.');
@@ -49,6 +50,12 @@ final class MetaTagFormTest extends ExistingSiteBase {
     $this->assertSession()->statusCodeEquals(200);
 
     $page = $this->getSession()->getPage();
+    $this->assertNotNull($page->findField('field_news_body[0][value]'), "$role can write the body.");
+    $formats = $page->findField('field_news_body[0][format]');
+    $options = $formats ? array_map(fn ($option) => $option->getAttribute('value'), $formats->findAll('css', 'option')) : [];
+    $this->assertContains('basic_html', $options, "$role can use Basic HTML.");
+    $this->assertSame($sees_all, in_array('full_html', $options, TRUE), "$role can use Full HTML: " . var_export($sees_all, TRUE) . '.');
+
     $shown = fn (string $group, string $tag): bool => $page->findField("field_meta_tags_news[0][$group][$tag]") !== NULL;
 
     $this->assertTrue($shown('basic', 'title'), "$role sees the title tag.");

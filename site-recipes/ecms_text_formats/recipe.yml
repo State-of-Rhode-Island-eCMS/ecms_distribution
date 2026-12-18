@@ -1,0 +1,442 @@
+name: 'eCMS text formats'
+description: 'The text formats and editors of the eCMS profile: Basic HTML, Minimal, Full HTML, Restricted HTML and Plain text.'
+type: 'Site'
+install:
+  - ckeditor5
+  - editor
+  - filter
+config:
+  strict: false
+  actions:
+    # The formats and editors below are copied from the eCMS profile
+    # (ecms_base/config/install). Core's standard recipe also creates most of
+    # them, with other settings, so each one is created if missing and then
+    # set to the profile values. Image upload settings are kept only where
+    # uploads are on, and no limit is null, as Drupal 11 requires.
+    filter.format.plain_text:
+      createIfNotExists:
+        name: Plain text
+      setProperties:
+        name: Plain text
+        weight: 10
+        filters:
+          filter_autop:
+            id: filter_autop
+            provider: filter
+            status: true
+            weight: 0
+            settings: {}
+          filter_html_escape:
+            id: filter_html_escape
+            provider: filter
+            status: true
+            weight: -10
+            settings: {}
+          filter_url:
+            id: filter_url
+            provider: filter
+            status: true
+            weight: 0
+            settings:
+              filter_url_length: 72
+    filter.format.restricted_html:
+      createIfNotExists:
+        name: Restricted HTML
+      setProperties:
+        name: Restricted HTML
+        weight: 1
+        filters:
+          filter_autop:
+            id: filter_autop
+            provider: filter
+            status: true
+            weight: 0
+            settings: {}
+          filter_html:
+            id: filter_html
+            provider: filter
+            status: true
+            weight: -10
+            settings:
+              allowed_html: <a href hreflang> <em> <strong> <cite> <blockquote cite> <code> <ul type> <ol start type> <li> <dl> <dt> <dd> <h2 id> <h3 id> <h4 id> <h5 id> <h6 id> <p> <br>
+              filter_html_help: true
+              filter_html_nofollow: false
+          filter_url:
+            id: filter_url
+            provider: filter
+            status: true
+            weight: 0
+            settings:
+              filter_url_length: 72
+    filter.format.minimal:
+      createIfNotExists:
+        name: Minimal
+      setProperties:
+        name: Minimal
+        weight: 0
+        filters:
+          filter_autop:
+            id: filter_autop
+            provider: filter
+            status: true
+            weight: 0
+            settings: {}
+          filter_html:
+            id: filter_html
+            provider: filter
+            status: true
+            weight: -10
+            settings:
+              allowed_html: <br> <p> <a hreflang href> <ul type> <strong> <em> <ol reversed start> <li>
+              filter_html_help: true
+              filter_html_nofollow: false
+          filter_html_image_secure:
+            id: filter_html_image_secure
+            provider: filter
+            status: true
+            weight: 9
+            settings: {}
+          filter_htmlcorrector:
+            id: filter_htmlcorrector
+            provider: filter
+            status: true
+            weight: 10
+            settings: {}
+          filter_url:
+            id: filter_url
+            provider: filter
+            status: true
+            weight: 0
+            settings:
+              filter_url_length: 72
+    filter.format.basic_html:
+      createIfNotExists:
+        name: Basic HTML
+      setProperties:
+        name: Basic HTML
+        weight: 0
+        filters:
+          editor_file_reference:
+            id: editor_file_reference
+            provider: editor
+            status: false
+            weight: 11
+            settings: {}
+          filter_align:
+            id: filter_align
+            provider: filter
+            status: false
+            weight: 7
+            settings: {}
+          filter_autop:
+            id: filter_autop
+            provider: filter
+            status: true
+            weight: 0
+            settings: {}
+          filter_caption:
+            id: filter_caption
+            provider: filter
+            status: false
+            weight: 8
+            settings: {}
+          filter_html:
+            id: filter_html
+            provider: filter
+            status: true
+            weight: -10
+            settings:
+              allowed_html: <br> <p class="text-align-left text-align-center text-align-right text-align-justify"> <h2 id class="text-align-left text-align-center text-align-right text-align-justify"> <h3 id class="text-align-left text-align-center text-align-right text-align-justify"> <h4 id class="text-align-left text-align-center text-align-right text-align-justify"> <h5 id class="text-align-left text-align-center text-align-right text-align-justify"> <h6 id class="text-align-left text-align-center text-align-right text-align-justify"> <cite> <dl> <dt> <dd> <span> <colgroup> <a hreflang href> <blockquote cite> <ul type> <ol type reversed start> <strong> <em> <code> <s> <sub> <sup> <li> <hr> <table> <tr> <td rowspan colspan> <th rowspan colspan> <thead> <tbody> <tfoot> <caption>
+              filter_html_help: true
+              filter_html_nofollow: false
+          filter_html_image_secure:
+            id: filter_html_image_secure
+            provider: filter
+            status: true
+            weight: 9
+            settings: {}
+          filter_htmlcorrector:
+            id: filter_htmlcorrector
+            provider: filter
+            status: true
+            weight: 10
+            settings: {}
+          filter_image_lazy_load:
+            id: filter_image_lazy_load
+            provider: filter
+            status: false
+            weight: 12
+            settings: {}
+          filter_url:
+            id: filter_url
+            provider: filter
+            status: true
+            weight: 0
+            settings:
+              filter_url_length: 72
+    filter.format.full_html:
+      createIfNotExists:
+        name: Full HTML
+      setProperties:
+        name: Full HTML
+        weight: 2
+        filters:
+          editor_file_reference:
+            id: editor_file_reference
+            provider: editor
+            status: true
+            weight: 11
+            settings: {}
+          filter_align:
+            id: filter_align
+            provider: filter
+            status: true
+            weight: 8
+            settings: {}
+          filter_autop:
+            id: filter_autop
+            provider: filter
+            status: true
+            weight: 0
+            settings: {}
+          filter_caption:
+            id: filter_caption
+            provider: filter
+            status: true
+            weight: 9
+            settings: {}
+          filter_html:
+            id: filter_html
+            provider: filter
+            status: false
+            weight: -10
+            settings:
+              allowed_html: ''
+              filter_html_help: true
+              filter_html_nofollow: false
+          filter_html_image_secure:
+            id: filter_html_image_secure
+            provider: filter
+            status: true
+            weight: 9
+            settings: {}
+          filter_htmlcorrector:
+            id: filter_htmlcorrector
+            provider: filter
+            status: true
+            weight: 10
+            settings: {}
+          filter_image_lazy_load:
+            id: filter_image_lazy_load
+            provider: filter
+            status: false
+            weight: 12
+            settings: {}
+          filter_url:
+            id: filter_url
+            provider: filter
+            status: true
+            weight: 0
+            settings:
+              filter_url_length: 72
+    editor.editor.minimal:
+      createIfNotExists:
+        editor: ckeditor5
+        image_upload:
+          status: false
+      setProperties:
+        settings:
+          toolbar:
+            items:
+              - bold
+              - italic
+              - '|'
+              - link
+              - '|'
+              - numberedList
+              - bulletedList
+              - '|'
+              - sourceEditing
+          plugins:
+            ckeditor5_list:
+              properties:
+                reversed: true
+                startIndex: true
+              multiBlock: true
+            ckeditor5_sourceEditing:
+              allowed_tags:
+                - <a hreflang>
+                - <ul type>
+        image_upload:
+          status: false
+    editor.editor.basic_html:
+      createIfNotExists:
+        editor: ckeditor5
+        image_upload:
+          status: false
+      setProperties:
+        settings:
+          toolbar:
+            items:
+              - bold
+              - italic
+              - horizontalLine
+              - strikethrough
+              - blockQuote
+              - superscript
+              - subscript
+              - '|'
+              - link
+              - '|'
+              - alignment
+              - bulletedList
+              - numberedList
+              - '|'
+              - heading
+              - '|'
+              - sourceEditing
+              - removeFormat
+              - '|'
+              - code
+              - insertTable
+          plugins:
+            ckeditor5_alignment:
+              enabled_alignments:
+                - center
+                - justify
+                - left
+                - right
+            ckeditor5_heading:
+              enabled_headings:
+                - heading2
+                - heading3
+                - heading4
+                - heading5
+                - heading6
+            ckeditor5_list:
+              properties:
+                reversed: true
+                startIndex: true
+              multiBlock: true
+            ckeditor5_sourceEditing:
+              allowed_tags:
+                - <cite>
+                - <dl>
+                - <dt>
+                - <dd>
+                - <span>
+                - <colgroup>
+                - <a hreflang>
+                - <blockquote cite>
+                - <ul type>
+                - <ol type>
+                - <h2 id>
+                - <h3 id>
+                - <h4 id>
+                - <h5 id>
+                - <h6 id>
+        image_upload:
+          status: false
+    editor.editor.full_html:
+      createIfNotExists:
+        editor: ckeditor5
+        image_upload:
+          status: false
+      setProperties:
+        settings:
+          toolbar:
+            items:
+              - bold
+              - italic
+              - strikethrough
+              - specialCharacters
+              - superscript
+              - subscript
+              - removeFormat
+              - '|'
+              - link
+              - '|'
+              - alignment
+              - outdent
+              - indent
+              - bulletedList
+              - numberedList
+              - '|'
+              - blockQuote
+              - drupalInsertImage
+              - insertTable
+              - horizontalLine
+              - '|'
+              - heading
+              - '|'
+              - sourceEditing
+              - codeBlock
+              - showBlocks
+              - code
+          plugins:
+            ckeditor5_alignment:
+              enabled_alignments:
+                - center
+                - justify
+                - left
+                - right
+            ckeditor5_codeBlock:
+              languages:
+                - label: Plain text
+                  language: plaintext
+                - label: C
+                  language: c
+                - label: C#
+                  language: cs
+                - label: C++
+                  language: cpp
+                - label: CSS
+                  language: css
+                - label: Diff
+                  language: diff
+                - label: HTML
+                  language: html
+                - label: Java
+                  language: java
+                - label: JavaScript
+                  language: javascript
+                - label: PHP
+                  language: php
+                - label: Python
+                  language: python
+                - label: Ruby
+                  language: ruby
+                - label: TypeScript
+                  language: typescript
+                - label: XML
+                  language: xml
+            ckeditor5_heading:
+              enabled_headings:
+                - heading2
+                - heading3
+                - heading4
+                - heading5
+                - heading6
+            ckeditor5_imageResize:
+              allow_resize: true
+            ckeditor5_list:
+              properties:
+                reversed: true
+                startIndex: true
+              multiBlock: true
+            ckeditor5_sourceEditing:
+              allowed_tags: {}
+        image_upload:
+          status: true
+          scheme: public
+          directory: inline-images
+          max_size: null
+          max_dimensions:
+            width: null
+            height: null
+    # Granted after the formats exist. As in the eCMS profile, every signed-in
+    # user can use Basic HTML and Minimal. Only admin roles use Full HTML.
+    user.role.authenticated:
+      grantPermissions:
+        - 'use text format basic_html'
+        - 'use text format minimal'

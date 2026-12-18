@@ -9,7 +9,8 @@ recipes:
   - ../site-recipes/ecms_metatag
   - ../site-recipes/bayberry_media
   - ../site-recipes/bayberry_canvas
-  - core/recipes/full_html_format_editor
+  # Editors write News bodies in Basic HTML, as in the eCMS profile.
+  - ../site-recipes/ecms_text_formats
 install:
   - node
   - datetime

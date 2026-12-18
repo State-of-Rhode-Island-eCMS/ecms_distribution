@@ -38,7 +38,7 @@ default:
   field_news_body:
     -
       value: '<p>Placeholder text. This is a sample press release so reviewers can see the layout. It is not a real announcement.</p><p>Releases open with a dateline and a short summary, then the full text. Each release can include a quote, links and contact details for the press office.</p>'
-      format: full_html
+      format: basic_html
   field_news_contact:
     -
       value: 'Governor’s Communications Office'
