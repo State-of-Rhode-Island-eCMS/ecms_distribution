@@ -2363,7 +2363,8 @@
             "homepage": "https://www.drupal.org/project/acsf",
             "support": {
                 "source": "https://git.drupalcode.org/project/acsf"
-            }
+            },
+            "published-time": "2025-10-29T09:27:47+00:00"
         },
         {
             "name": "drupal/acsf_variables",
@@ -2433,7 +2434,8 @@
             "homepage": "https://www.drupal.org/project/acsf",
             "support": {
                 "source": "https://git.drupalcode.org/project/acsf"
-            }
+            },
+            "published-time": "2025-10-29T09:27:47+00:00"
         },
         {
             "name": "drupal/address",
@@ -15778,7 +15780,8 @@
             "version": "0.2.3",
             "dist": {
                 "type": "tar",
-                "url": "https://registry.npmjs.org/jquery-ui-touch-punch/-/jquery-ui-touch-punch-0.2.3.tgz"
+                "url": "https://registry.npmjs.org/jquery-ui-touch-punch/-/jquery-ui-touch-punch-0.2.3.tgz",
+                "shasum": "eed82242733ba243f46b3e87c1841b308191da68"
             },
             "type": "npm-asset",
             "license": [
