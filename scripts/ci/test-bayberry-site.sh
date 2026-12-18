@@ -2,7 +2,8 @@
 #
 # Smoke test for a new Bayberry site. It follows the site admin workflow:
 #
-#   1. Install the site and run the Site Factory hook. Check the eCMS
+#   1. Install the site and run the Site Factory post-install hooks. Check
+#      that user 1 is blocked and the site email is set. Check the eCMS
 #      baseline: roles, meta tags, automated logout, password policy and
 #      Security Kit.
 #   2. Check that Project Browser lists only the eCMS recipes.
@@ -74,12 +75,15 @@ install_site() {
   "${drush[@]}" site:install minimal --yes --account-name=admin
   # Site Factory creates the site owner before the post-install hook runs.
   "${drush[@]}" user:create site_owner --mail=site_owner@example.com
-  # Run the real hook. Its recipe paths are relative to the docroot.
-  local log_dir
+  # Run the real hooks in name order, as Site Factory does. Recipe paths are
+  # relative to the docroot.
+  local log_dir hook
   log_dir="$(mktemp -d)"
-  DRUSH_CMD="${drush[*]}" HOOK_LOG_DIR="$log_dir" \
-    factory-hooks/post-site-install/apply-bayberry.sh local 01dev db localhost \
-    || { cat "$log_dir"/*.log; fail "apply-bayberry.sh failed"; }
+  for hook in factory-hooks/post-site-install/*.sh; do
+    DRUSH_CMD="${drush[*]}" HOOK_LOG_DIR="$log_dir" \
+      "$hook" local 01dev db localhost \
+      || { cat "$log_dir"/*.log; fail "$(basename "$hook") failed"; }
+  done
   cat "$log_dir"/*.log
 }
 
@@ -90,6 +94,17 @@ assert_eq "bayberry" "$("${drush[@]}" config:get system.theme default --format=s
 assert_eq "1" \
   "$("${drush[@]}" php:eval 'echo (int) user_load_by_name("site_owner")->hasRole("administrator");')" \
   "the site owner has the administrator role"
+assert_eq "0" \
+  "$("${drush[@]}" php:eval 'echo (int) \Drupal\user\Entity\User::load(1)->isActive();')" \
+  "user 1 is blocked"
+assert_eq "1" \
+  "$("${drush[@]}" php:eval 'echo (int) user_load_by_name("site_owner")->isActive();')" \
+  "the site owner is active"
+if "${drush[@]}" user:login --uid=1 >/dev/null 2>&1; then
+  fail "drush user:login refuses user 1"
+fi
+pass "drush user:login refuses user 1"
+assert_eq "ecms@notification.ri.gov" "$("${drush[@]}" config:get system.site mail --format=string)" "the site email is set"
 for module in acsf project_browser package_manager ecms_project_browser; do
   assert_eq "1" "$(module_enabled "$module")" "$module is enabled"
 done

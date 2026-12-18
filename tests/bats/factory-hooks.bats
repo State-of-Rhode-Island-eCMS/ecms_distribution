@@ -90,6 +90,34 @@ setup() {
   refute_called "ecms_api"
 }
 
+# post-site-install/block-user-one.sh
+
+@test "block-user-one.sh blocks user 1 on every site" {
+  for profile in minimal ecms_base; do
+    : > "$STUB_CALLS"
+    run_hook post-site-install/block-user-one.sh "$profile"
+    assert_success
+    assert_called "user:block --uid=1"
+  done
+}
+
+@test "block-user-one.sh writes to the post-install log" {
+  run_hook post-site-install/block-user-one.sh minimal
+  assert_success
+  [ -f "$HOOK_LOG_DIR"/post-install-example.ri.gov-*.log ]
+}
+
+# post-site-install/set-site-email.sh
+
+@test "set-site-email.sh sets the site email on every site" {
+  for profile in minimal ecms_base; do
+    : > "$STUB_CALLS"
+    run_hook post-site-install/set-site-email.sh "$profile"
+    assert_success
+    assert_called "config:set system.site mail ecms@notification.ri.gov --yes"
+  done
+}
+
 # db-update/site-update.sh
 
 @test "site-update.sh imports features on eCMS profile sites" {
