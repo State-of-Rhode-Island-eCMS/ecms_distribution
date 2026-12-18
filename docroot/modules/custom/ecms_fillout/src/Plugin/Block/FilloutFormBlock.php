@@ -144,6 +144,7 @@ class FilloutFormBlock extends BlockBase implements ContainerFactoryPluginInterf
           $form_id,
           (int) $this->configuration['height'],
           (int) $this->configuration['extra_room'],
+          title: (string) $media->label(),
         );
       }
     }
