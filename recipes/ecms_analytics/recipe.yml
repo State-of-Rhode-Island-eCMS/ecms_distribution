@@ -5,8 +5,8 @@ install:
   - google_tag
 # Site admins apply this recipe from Project Browser. Each site has its own
 # container ID, as on eCMS profile sites. The container starts disabled. An
-# admin adds the ID and enables the container at Configuration > System >
-# Google Tag.
+# admin adds the ID and enables the container at Configuration > Web services
+# > Google Tag. It runs only for anonymous visitors.
 config:
   strict: false
   actions:
