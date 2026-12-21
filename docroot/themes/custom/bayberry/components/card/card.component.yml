@@ -1,0 +1,48 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Card
+status: stable
+group: Cards
+description: |
+  A box that holds other components, such as a heading, text and a CTA. Suits
+  a short block of contact details, such as "Call us". Its options use the
+  same names as the eCMS Card, so pages from either theme map onto it.
+props:
+  type: object
+  required:
+    - surface
+    - border
+  properties:
+    surface:
+      type: string
+      title: Theme
+      description: The card's color. "Inherit" keeps the color of the section it sits in.
+      enum:
+        - inherit
+        - default
+        - primary
+        - primary-light
+        - inverse
+      meta:enum:
+        inherit: Inherit
+        default: Default (page background)
+        primary: Primary
+        primary-light: Primary — light
+        inverse: Inverse (dark)
+      examples:
+        - default
+    border:
+      type: string
+      title: Border
+      enum:
+        - none
+        - border
+        - accent-top
+      meta:enum:
+        none: None
+        border: Border
+        accent-top: Border with an accent top edge
+      examples:
+        - border
+slots:
+  content:
+    title: Content

@@ -12,6 +12,10 @@
     ],
     "repositories": [
         {
+            "type": "path",
+            "url": "recipes/*"
+        },
+        {
             "type": "composer",
             "url": "https://packages.drupal.org/8"
         },
@@ -41,7 +45,8 @@
         "behat/mink": "^1.8",
         "composer/installers": "^2.4",
         "cweagans/composer-patches": "^1.6",
-        "drupal/canvas": "^1.12",
+        "drupal/canvas": "^1.14.1",
+        "drupal/canvas_icon_picker": "^1.0.3",
         "drupal/config_update": "^2.0@alpha",
         "drupal/content_moderation_notifications": "^3.6",
         "drupal/core-composer-scaffold": "~11.4.0",
@@ -55,13 +60,20 @@
         "drupal/menu_force": "^2.0",
         "drupal/migrate_devel": "^2.3",
         "drupal/office_hours": "^1.11",
+        "drupal/project_browser": "^2.1",
         "drupal/upgrade_status": "^4.0",
         "drush/drush": "^12 || ^13",
         "mglaman/composer-drupal-lenient": "^1.0",
         "nnnick/chartjs": "^4.4",
         "npm-asset/jquery-ui-touch-punch": "^0.2.3",
         "oomphinc/composer-installers-extender": "^2.0",
-        "rhodeislandecms/ecms_profile": "2.0.14",
+        "rhodeislandecms/ecms_analytics": "^1.0",
+        "rhodeislandecms/ecms_fillout_media": "^1.0",
+        "rhodeislandecms/ecms_gtranslate": "^1.0",
+        "rhodeislandecms/ecms_news": "^1.0",
+        "rhodeislandecms/ecms_office_hours": "^1.0",
+        "rhodeislandecms/ecms_profile": "2.0.16",
+        "rhodeislandecms/ecms_sso": "^1.0",
         "wikimedia/composer-merge-plugin": "^2.0.1"
     },
     "minimum-stability": "dev",
@@ -84,6 +96,13 @@
             "symfony/runtime": true,
             "tbachert/spi": true,
             "wikimedia/composer-merge-plugin": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-bwjr-ntkx-rszd": "libphonenumber findNumbers() is unused; address_phonenumber pins ^8.4."
+                }
+            }
         },
         "sort-packages": true,
         "process-timeout": 0
@@ -111,7 +130,8 @@
                 "web-root": "docroot"
             },
             "file-mapping": {
-                "[web-root]/robots.txt": false
+                "[web-root]/robots.txt": false,
+                "[project-root]/recipes/README.txt": false
             }
         },
         "installer-paths": {
@@ -168,18 +188,15 @@
             ]
         },
         "patches": {
-            "drupal/acquia_search": {
-                "Endpoint::$options must be typed array for solarium/solarium 7": "patches/acquia_search-solarium7-typed-options-3554806.patch"
-            },
             "drupal/core": {
-                "3301239 - PoStreamReader::readLine() throws an error on module install": "https://www.drupal.org/files/issues/2023-01-17/drupal_core-PoStreamReader_readLine_throws_an_error_on_module_install-3301239-7.patch"
+                "3301239 - PoStreamReader::readLine() throws an error on module install": "https://www.drupal.org/files/issues/2023-01-17/drupal_core-PoStreamReader_readLine_throws_an_error_on_module_install-3301239-7.patch",
+                "3531854 - Design Tokens and CSS variables API (11.x MR 17039, trimmed for 11.4; in core from 11.5)": "patches/drupal-core-3531854-design-tokens-api-mr17039.patch"
             },
             "drupal/media_revisions_ui": {
                 "3247661 - Add filename to output": "patches/3247661-media-revisions-filename.patch"
             },
             "drupal/webform_encrypt": {
-                "3292305 - PHP Warning if unserialize fails": "https://www.drupal.org/files/issues/2022-06-23/unserialize-php-notice.patch",
-                "2943344 - Add option to encrypt all elements on a webform": "https://www.drupal.org/files/issues/2021-05-28/webform_encrypt-encrypt_all-2943344-14.patch"
+                "2943344 - Add option to encrypt all elements on a webform (#22 rebased for 2.0.0-beta3)": "https://git.drupalcode.org/-/project/56319/uploads/02ed0dcd8392d37279644272f13af55c/webform-encrypt-all-elements-2943344-beta3.patch"
             },
             "drupal/google_translator": {
                 "3387636 - Missing google_translator_disclaimer_title setting causes PHP 8.1 errors": "https://git.drupalcode.org/project/google_translator/-/merge_requests/3.diff"
@@ -208,6 +225,16 @@
             "merge-extra": false,
             "merge-extra-deep": false,
             "merge-scripts": false
+        },
+        "drupal-recipe-unpack": {
+            "ignore": [
+                "rhodeislandecms/ecms_analytics",
+                "rhodeislandecms/ecms_fillout_media",
+                "rhodeislandecms/ecms_gtranslate",
+                "rhodeislandecms/ecms_news",
+                "rhodeislandecms/ecms_office_hours",
+                "rhodeislandecms/ecms_sso"
+            ]
         }
     },
     "require-dev": {
@@ -217,14 +244,16 @@
         "php-mock/php-mock": "^2.2",
         "php-mock/php-mock-phpunit": "^2.6",
         "symfony/console": "^7.4",
+        "symfony/dotenv": "^7.4",
         "symfony/process": "^7.4",
         "symfony/yaml": "^7.4",
-        "symfony/dotenv": "^7.4"
+        "weitzman/drupal-test-traits": "^2"
     },
     "autoload-dev": {
         "psr-4": {
             "Ecms\\Deployment\\": "deployment-scripts/src/",
-            "Ecms\\Deployment\\Tests\\": "deployment-scripts/tests/"
+            "Ecms\\Deployment\\Tests\\": "deployment-scripts/tests/",
+            "Ecms\\Tests\\": "tests/src/"
         }
     }
 }

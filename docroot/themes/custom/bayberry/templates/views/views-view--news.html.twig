@@ -1,0 +1,23 @@
+{#
+/**
+ * @file
+ * The news view, as the News List component.
+ *
+ * The exposed Type filter, the rows, the empty text and the pager fill the
+ * component's slots. The rows come from views-view-unformatted--news, one li
+ * per item.
+ *
+ * @see components/news-list
+ */
+#}
+<div{{ attributes.addClass(dom_id ? 'js-view-dom-id-' ~ dom_id) }}>
+  {{ title_prefix }}
+  {{ title_suffix }}
+  {{ include('bayberry:news-list', {
+    heading: 'Latest news'|t,
+    filter: exposed,
+    items: rows,
+    empty: empty,
+    pager: pager,
+  }, with_context = false) }}
+</div>

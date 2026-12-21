@@ -1,0 +1,43 @@
+/*
+ * The User Settings, and the body text.
+ *
+ * The type styles (text-h1, text-title, text-label, ...) are generated from
+ * tokens/type-styles.yml into src/css/generated/tokens.css. Each multiplies
+ * the three User Settings modifiers, which the settings menu stores in cookies
+ * shared across .ri.gov and sets on <html>:
+ *
+ *   --fontSizeModifier    multiplier, 1 (original) and up
+ *   --lineHeightModifier  multiplier, 1 (original) and up
+ *   --wordSpaceModifier   added word spacing in em, 0 (original) and up
+ *
+ * The names and meanings match the ecms (Quahog) theme, so a visitor's
+ * settings carry between state sites. Use the type styles for all text.
+ * Tailwind's own text-sm, text-lg and so on are removed, so a size that
+ * ignores the settings can't be used by accident.
+ */
+:root {
+  --fs: var(--fontSizeModifier, 1);
+  --lh: var(--lineHeightModifier, 1);
+  --ws: var(--wordSpaceModifier, 0);
+}
+
+/*
+ * The case of H1, H2 and the site name: uppercase, or none to show them as
+ * written. This is the fallback. The site's brand setting chooses the
+ * value, which BrandHooks loads after this stylesheet.
+ */
+@layer theme {
+  :root {
+    --heading-case: none;
+  }
+}
+
+@layer base {
+  body {
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-normal);
+    font-size: calc(var(--text-body) * var(--fs));
+    line-height: calc(var(--leading-body) * var(--lh));
+    word-spacing: calc(var(--ws) * 1em);
+  }
+}

@@ -1,0 +1,30 @@
+{#
+/**
+ * @file
+ * Section Title: a heading, an optional intro and an optional link.
+ *
+ * Props:
+ * - heading: the heading text.
+ * - level: h2 | h3.
+ * - intro: a sentence or two under the heading.
+ * - cta_text, cta_url: a "see all" link. Both are needed for it to show.
+ */
+#}
+{% set tag = level|default('h2') in ['h2', 'h3'] ? level|default('h2') : 'h2' %}
+{% set heading_classes = {
+  h2: 'text-h2 text-heading',
+  h3: 'text-h3 text-heading',
+} %}
+{% set has_cta = cta_text|default('') and cta_url|default('') %}
+
+<div{{ attributes.addClass('flex', 'flex-wrap', 'items-end', 'justify-between', 'gap-x-8', 'gap-y-3').setAttribute('data-slot', 'section-title') }}>
+  <div data-slot="text">
+    <{{ tag }} class="{{ heading_classes[tag] }}" data-slot="heading">{{ heading }}</{{ tag }}>
+    {% if intro|default('') %}
+      <p class="text-lead text-on-surface-muted prose-width mt-3" data-slot="intro">{{ intro }}</p>
+    {% endif %}
+  </div>
+  {% if has_cta %}
+    {{ include('bayberry:cta', { text: cta_text, url: cta_url, variant: 'link', direction: 'forward' }, with_context = false) }}
+  {% endif %}
+</div>

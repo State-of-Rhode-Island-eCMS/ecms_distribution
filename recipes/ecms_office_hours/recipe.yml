@@ -1,0 +1,39 @@
+name: 'eCMS Office hours'
+description: 'Adds an Office hours block type. It shows whether an office or phone line is open now, with holidays and other exception days.'
+type: 'Block type'
+install:
+  - block_content
+  - office_hours
+  - ecms_canvas_components
+# The Bayberry theme renders the field with its office-hours component. Canvas
+# offers each Office hours block as a component (block.block_content.<uuid>).
+# Canvas switches off the components of core module blocks, content blocks
+# included. The block type's enable_component setting has
+# ecms_canvas_components switch each new one on, so editors can place it.
+config:
+  strict:
+    # A field storage sets the database layout, so it must match exactly.
+    - field.storage.block_content.field_office_hours
+  actions:
+    # A config action, not the type's config file: a recipe skips config that
+    # already exists, and actions also update a block type from an earlier
+    # recipe, such as bayberry_office_hours.
+    block_content.type.office_hours:
+      setThirdPartySetting:
+        module: ecms_canvas_components
+        key: enable_component
+        value: true
+    # The Bayberry Site Admin role. The label matches ecms_roles, which
+    # Entra group names map to, so the role is the same if this recipe runs
+    # first. Site Admin adds a block, then edits the hours and adds exception
+    # days. Only Drupal_Admin deletes one: a page template refers to a block
+    # by its UUID.
+    user.role.site_admin:
+      createIfNotExists:
+        label: 'Site Admin'
+      grantPermissions:
+        - 'access block library'
+        - 'create office_hours block content'
+        - 'edit any office_hours block content'
+        - 'view any office_hours block content history'
+        - 'revert any office_hours block content revisions'

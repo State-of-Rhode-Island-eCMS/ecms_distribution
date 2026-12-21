@@ -1,0 +1,39 @@
+/*
+ * Collapse the phone menu once its toggle is ready, and while the page is still
+ * loading, so the open menu doesn't flash and push the page down. The inline
+ * script in html.html.twig sets js-loading and always removes it, so the
+ * navigation shows if the toggle never becomes ready.
+ */
+@layer components {
+  [data-slot="page-header"] {
+    /*
+     * Canvas inserts a drop target even when the Tools slot is empty. Give
+     * it its own line so the branding and menu keep their published widths.
+     * A populated slot stays beside the menu.
+     */
+    &
+      > [data-slot="container"]
+      > [data-slot="tools"]:has(> .canvas--slot-empty-placeholder:only-child) {
+      width: 100%;
+      justify-content: flex-end;
+    }
+
+    @variant max-lg {
+      &
+        > [data-slot="container"]
+        > [data-slot="menu-button"]:not([hidden])[aria-expanded="false"]
+        + [data-slot="menu"] {
+        display: none;
+      }
+
+      :root.js-loading & [data-slot="menu-button"][hidden] + [data-slot="menu"] {
+        display: none;
+      }
+    }
+
+    [data-slot="menu-button"][aria-expanded="true"] > [data-slot="menu-label"],
+    [data-slot="menu-button"][aria-expanded="false"] > [data-slot="close-label"] {
+      display: none;
+    }
+  }
+}

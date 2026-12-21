@@ -1,0 +1,19 @@
+/*
+ * The part of the Tailwind theme that isn't generated.
+ *
+ * Everything else comes from the tokens: scripts/tokens-to-css.mjs writes the
+ * theme into src/css/generated/tokens.css. It removes Tailwind's defaults, so
+ * only values from this system exist as utilities. A class for a value that is
+ * off a scale produces no CSS, and tests/build.test.mjs fails on it.
+ *
+ * The design is square-cornered: there are no radius tokens. rounded-full
+ * still works for the round icon discs and status dots.
+ */
+@theme {
+  /*
+   * Letter spacing: wide for labels, caps for small capitals. Em is not a
+   * unit the token format can hold, so the two steps are set here.
+   */
+  --tracking-wide: 0.025em;
+  --tracking-caps: 0.15em;
+}

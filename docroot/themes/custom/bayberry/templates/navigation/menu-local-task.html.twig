@@ -1,0 +1,12 @@
+{#
+/**
+ * @file
+ * One tab.
+ *
+ * Variables:
+ * - attributes: HTML attributes for the item.
+ * - link: the tab's link.
+ * - is_active: whether the tab is for the current page.
+ */
+#}
+<li{{ attributes.setAttribute('data-active', is_active ? 'true' : 'false') }}>{{ link }}</li>

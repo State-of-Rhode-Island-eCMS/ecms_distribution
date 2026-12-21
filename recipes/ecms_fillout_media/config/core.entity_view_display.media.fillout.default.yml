@@ -1,0 +1,29 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.media.fillout.field_media_fillout_id
+    - media.type.fillout
+  module:
+    - ecms_fillout
+id: media.fillout.default
+targetEntityType: media
+bundle: fillout
+mode: default
+content:
+  field_media_fillout_id:
+    type: fillout_embed
+    label: hidden
+    settings:
+      height: 600
+      extra_room: 0
+      dynamic_resize: true
+      inherit_parameters: true
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  created: true
+  name: true
+  thumbnail: true
+  uid: true

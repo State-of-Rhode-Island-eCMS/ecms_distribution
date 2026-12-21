@@ -1,0 +1,15 @@
+{#
+/**
+ * @file
+ * Accordion: a list of Accordion Items.
+ *
+ * Slots:
+ * - items: accordion-item components.
+ *
+ * Each item is a native <details> element, so the rows work without
+ * JavaScript and open independently.
+ */
+#}
+<div{{ attributes.addClass('border-border', 'border-t-2').setAttribute('data-slot', 'accordion') }}>
+  {% block items %}{% endblock %}
+</div>

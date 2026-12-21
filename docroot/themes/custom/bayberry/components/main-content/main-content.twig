@@ -1,0 +1,15 @@
+{#
+/**
+ * @file
+ * Main Content: the page's <main> landmark.
+ *
+ * Slots:
+ * - content: the page content.
+ *
+ * The id is fixed because the skip link in html.html.twig points at it.
+ * tabindex="-1" lets the skip link move keyboard focus here.
+ */
+#}
+<main{{ attributes.setAttribute('id', 'main-content').setAttribute('tabindex', '-1').setAttribute('data-slot', 'main-content') }}>
+  {% block content %}{{ content }}{% endblock %}
+</main>

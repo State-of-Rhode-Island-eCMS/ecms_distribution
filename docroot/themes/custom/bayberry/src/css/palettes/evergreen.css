@@ -1,0 +1,35 @@
+/*
+ * Evergreen: the palette a new Bayberry site starts with.
+ *
+ * Deep green with warm gray neutrals and an amber accent. It belongs to no
+ * agency, so a site can launch on it and move to its own palette later.
+ *
+ * See README.md, "Palettes", for what each primitive is for.
+ */
+:root {
+  --bb-primary-300: #94d4b0;
+  --bb-primary-400: #5c9c7a;
+  --bb-primary-600: #175c3b;
+  --bb-primary-700: #114a2f;
+  --bb-primary-800: #0b241b;
+
+  --bb-action-600: #175c3b;
+  --bb-action-light: #ffffff;
+  --bb-action-light-hover: #f2f3ef;
+
+  --bb-secondary-200: #a8e0da;
+  --bb-secondary-500: #3bb3a5;
+
+  --bb-accent: #f0a93b;
+
+  --bb-ink-600: #435a4f;
+  --bb-ink-800: #12352a;
+  --bb-ink-900: #0b241b;
+  --bb-ink-950: #05140e;
+
+  --bb-neutral-100: #f2f3ef;
+  --bb-neutral-200: #dde1d9;
+  --bb-neutral-300: #cbd1c6;
+  --bb-neutral-400: #b2baae;
+  --bb-neutral-600: #4d5a51;
+}

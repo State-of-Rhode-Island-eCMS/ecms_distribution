@@ -1,0 +1,21 @@
+_meta:
+  version: '1.0'
+  entity_type: file
+  uuid: 12bc50eb-786c-4345-a2a4-a9d1a6cc0da6
+  default_langcode: en
+default:
+  filename:
+    -
+      value: sample-executive-order.pdf
+  uri:
+    -
+      value: 'public://documents/sample-executive-order.pdf'
+  filemime:
+    -
+      value: application/pdf
+  filesize:
+    -
+      value: 193
+  status:
+    -
+      value: true

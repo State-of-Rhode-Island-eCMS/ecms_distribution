@@ -1,0 +1,35 @@
+/*
+ * Governor: the palette of the Office of the Governor's site.
+ *
+ * The light values come from the transition team's mockup. The mockup has no
+ * dark mode, so primary-300, ink-600, ink-800 and ink-950 were added for it.
+ *
+ * See README.md, "Palettes", for what each primitive is for.
+ */
+:root {
+  --bb-primary-300: #a9c1f5;
+  --bb-primary-400: #6f8fc5;
+  --bb-primary-600: #2253a5;
+  --bb-primary-700: #1b4485;
+  --bb-primary-800: #040d40;
+
+  --bb-action-600: #2253a5;
+  --bb-action-light: #ffffff;
+  --bb-action-light-hover: #eef0f7;
+
+  --bb-secondary-200: #9fe3b1;
+  --bb-secondary-500: #26b34c;
+
+  --bb-accent: #f2c230;
+
+  --bb-ink-600: #434a70;
+  --bb-ink-800: #0c1856;
+  --bb-ink-900: #040d40;
+  --bb-ink-950: #02061f;
+
+  --bb-neutral-100: #eef0f7;
+  --bb-neutral-200: #d6d9eb;
+  --bb-neutral-300: #c4c9de;
+  --bb-neutral-400: #b4bad9;
+  --bb-neutral-600: #4a5278;
+}

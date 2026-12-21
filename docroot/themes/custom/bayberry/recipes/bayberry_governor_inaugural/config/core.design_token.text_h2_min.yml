@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies: {  }
+id: text_h2_min
+path: text.h2-min
+type: dimension
+scopes:
+  ":root":
+    value: 1.5
+    unit: rem

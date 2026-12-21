@@ -1,0 +1,363 @@
+_meta:
+  version: '1.0'
+  entity_type: canvas_page
+  uuid: 703cfd9f-44f2-4180-83b6-c03501e25ff6
+  default_langcode: en
+default:
+  status:
+    -
+      value: true
+  owner:
+    -
+      target_id: 0
+  title:
+    -
+      value: 'How Can We Help You'
+  components:
+    -
+      uuid: 4028b6cd-4524-4442-96c8-ac7cadc1a3ee
+      component_id: sdc.bayberry.page-title
+      inputs:
+        lead: 'Our Constituent Services Office is here to serve all Rhode Islanders. Choose what you need below.'
+        eyebrow: 'Constituent services'
+        heading: 'How can we help you?'
+    -
+      uuid: c413a3f3-3677-45ef-bf83-467153851de5
+      component_id: sdc.bayberry.dynamic-section
+      inputs:
+        width: default
+        surface: default
+        cell_align: top
+        accent_rule: false
+        column_count: 3
+        two_column_split: 50-50
+    -
+      parent_uuid: c413a3f3-3677-45ef-bf83-467153851de5
+      slot: header
+      uuid: 0eed3775-42ac-4ee9-b0fb-edd84a67d206
+      component_id: sdc.bayberry.heading
+      inputs:
+        text: 'Choose what you need'
+        level: h2
+        style: section
+        visually_hidden: true
+    -
+      parent_uuid: c413a3f3-3677-45ef-bf83-467153851de5
+      slot: cell_1
+      uuid: 8a4b38d4-a963-43a9-8ac0-1aa49a8a2753
+      component_id: sdc.bayberry.icon-card
+      inputs:
+        icon: 'bayberry:chat'
+        title: 'I have a problem'
+        link_url: '#problem'
+        link_label: 'Tell us'
+        description: "Call or let us know what's going on and we'll get back to you."
+        heading_level: h3
+    -
+      parent_uuid: c413a3f3-3677-45ef-bf83-467153851de5
+      slot: cell_2
+      uuid: fbfbd74b-1aa5-4afe-a137-814853e1906c
+      component_id: sdc.bayberry.icon-card
+      inputs:
+        icon: 'bayberry:compass'
+        title: 'Find state services'
+        link_url: '#find-help'
+        link_label: 'See services'
+        description: 'Quick links to the most-requested state services.'
+        heading_level: h3
+    -
+      parent_uuid: c413a3f3-3677-45ef-bf83-467153851de5
+      slot: cell_3
+      uuid: d97e90f1-fa3c-4ff6-9aa9-f6ddcbdacb2c
+      component_id: sdc.bayberry.icon-card
+      inputs:
+        icon: 'bayberry:calendar'
+        title: 'Invite the Governor'
+        link_url: /how-can-we-help/invite-the-governor
+        link_label: 'Request the Governor'
+        description: 'Ask the Governor to attend or speak at your event.'
+        heading_level: h3
+    -
+      uuid: 566f52ca-06a9-4072-9d7c-523f76a4502d
+      component_id: sdc.bayberry.dynamic-section
+      inputs:
+        width: narrow
+        surface: primary-light
+        anchor_id: problem
+        cell_align: top
+        accent_rule: false
+        column_count: 1
+        two_column_split: 50-50
+    -
+      parent_uuid: 566f52ca-06a9-4072-9d7c-523f76a4502d
+      slot: cell_1
+      uuid: 17372f53-9a7b-4eae-8ea8-5eecbb27846a
+      component_id: sdc.bayberry.card
+      inputs:
+        surface: default
+        border: border
+    -
+      parent_uuid: 17372f53-9a7b-4eae-8ea8-5eecbb27846a
+      slot: content
+      uuid: 86c4d3f9-3844-4941-bb69-8ccc8f815512
+      component_id: sdc.bayberry.heading
+      inputs:
+        text: 'Call us'
+        level: h2
+        style: section
+        visually_hidden: false
+    -
+      parent_uuid: 17372f53-9a7b-4eae-8ea8-5eecbb27846a
+      slot: content
+      uuid: 5cf7c6bd-c073-4a82-a273-493ecbef2a33
+      component_id: sdc.bayberry.text
+      inputs:
+        text: '<p>Call the Constituent Services at <a href="tel:+14012222080">(401) 222-2080</a>. We''re available 8am-5pm Monday through Friday. We''ll get back to you if we miss your call.</p>'
+    -
+      parent_uuid: 17372f53-9a7b-4eae-8ea8-5eecbb27846a
+      slot: content
+      uuid: e7725e2e-3f5d-4363-9b3d-e9a3c8cbdf48
+      component_id: block.block_content.b7477e2a-b8a8-4673-b3b3-581450849e23
+      inputs:
+        label: 'Office hours'
+        view_mode: full
+        label_display: '0'
+    -
+      parent_uuid: 566f52ca-06a9-4072-9d7c-523f76a4502d
+      slot: cell_1
+      uuid: 3e5198cf-c1b0-4dbf-b686-4c79779b6ce9
+      component_id: sdc.bayberry.card
+      inputs:
+        surface: default
+        border: border
+    -
+      parent_uuid: 3e5198cf-c1b0-4dbf-b686-4c79779b6ce9
+      slot: content
+      uuid: 54687486-382e-4e20-b307-103e9fbd936d
+      component_id: sdc.bayberry.heading
+      inputs:
+        text: 'Tell us about your problem'
+        level: h2
+        style: section
+        visually_hidden: false
+    -
+      parent_uuid: 3e5198cf-c1b0-4dbf-b686-4c79779b6ce9
+      slot: content
+      uuid: 4b38e2dd-5548-41ad-b069-334f133cade0
+      component_id: sdc.bayberry.text
+      inputs:
+        text: '<p>Tell us what''s going on. A real person on our Constituent Services team reads every message, and we will look into it and get back to you.</p>'
+    -
+      parent_uuid: 3e5198cf-c1b0-4dbf-b686-4c79779b6ce9
+      slot: content
+      uuid: 18f79569-517f-4417-a8fc-9bbef2e160e5
+      component_id: block.ecms_fillout_form
+      inputs:
+        label: 'Tell us about your problem'
+        media: 34559061-891c-4b4a-996f-292dfa1e5feb
+        height: 600
+        extra_room: 0
+        label_display: '0'
+    -
+      uuid: 8c737f7c-8884-4e30-97fe-71acbee34884
+      component_id: sdc.bayberry.dynamic-section
+      inputs:
+        width: narrow
+        surface: default
+        anchor_id: find-help
+        cell_align: top
+        accent_rule: false
+        column_count: 1
+        two_column_split: 50-50
+    -
+      parent_uuid: 8c737f7c-8884-4e30-97fe-71acbee34884
+      slot: header
+      uuid: 0b668494-a943-45fa-a578-cd698474f41c
+      component_id: sdc.bayberry.section-title
+      inputs:
+        intro: 'Many questions are fastest to solve with the agency directly.'
+        level: h2
+        heading: 'Find state services'
+    -
+      parent_uuid: 8c737f7c-8884-4e30-97fe-71acbee34884
+      slot: cell_1
+      uuid: 6fdb8aab-6893-414d-bef6-ed19f03ad44e
+      component_id: sdc.bayberry.accordion
+      inputs: {  }
+    -
+      parent_uuid: 6fdb8aab-6893-414d-bef6-ed19f03ad44e
+      slot: items
+      uuid: 8de42910-ee39-4158-9f14-80fd7f24347c
+      component_id: sdc.bayberry.accordion-item
+      inputs:
+        icon: 'bayberry:heart'
+        title: 'Health care, birth and death records, and licenses'
+        subtitle: 'Department of Health'
+        heading_level: h3
+    -
+      parent_uuid: 8de42910-ee39-4158-9f14-80fd7f24347c
+      slot: content
+      uuid: 1c5d5007-eb70-4af2-9645-0256c8ee9efa
+      component_id: sdc.bayberry.text
+      inputs:
+        text: '<ul><li><a href="https://health.ri.gov/">Department of Health</a></li><li><a href="https://health.ri.gov/records">Vital records</a></li><li><a href="https://health.ri.gov/licenses">Facilities licensing</a></li><li><a href="https://healthri.mylicense.com/">Professional licensing and boards</a></li><li><a href="https://health.ri.gov/programs/detail.php?pgm_id=36">WIC / Women and Infants Nutrition</a></li></ul>'
+    -
+      parent_uuid: 6fdb8aab-6893-414d-bef6-ed19f03ad44e
+      slot: items
+      uuid: 70325d54-e34f-4caf-89d9-b692d9af7cf9
+      component_id: sdc.bayberry.accordion-item
+      inputs:
+        icon: 'bayberry:basket'
+        title: 'Food, health coverage, child care and family support'
+        subtitle: 'Department of Human Services (DHS)'
+        heading_level: h3
+    -
+      parent_uuid: 70325d54-e34f-4caf-89d9-b692d9af7cf9
+      slot: content
+      uuid: 4ba71ab2-07e3-43b8-a898-f929500ef765
+      component_id: sdc.bayberry.text
+      inputs:
+        text: '<ul><li><a href="https://dhs.ri.gov/">Department of Human Services</a></li><li><a href="https://dhs.ri.gov/programs-and-services/supplemental-nutrition-assistance-program-snap">SNAP food assistance</a></li><li><a href="https://dhs.ri.gov/programs-and-services/medicaid-medicare-programs">Medicare / Medicaid</a></li><li><a href="https://dhs.ri.gov/programs-and-services/energy-assistance-programs">Energy assistance</a></li><li><a href="https://dhs.ri.gov/programs-and-services/child-care">Child care assistance (CCAP)</a></li><li><a href="https://dhs.ri.gov/programs-and-services/ri-works-program">RI Works</a></li><li><a href="https://dhs.ri.gov/programs-and-services/ssi-state-supplemental-payment">SSI / supplemental payments</a></li><li><a href="https://dhs.ri.gov/resources/family-violence-option-advocacy-program">Family violence advocacy</a></li><li><a href="https://dhs.ri.gov/programs-and-services/long-term-services-and-supports">Long-term services and supports</a></li></ul>'
+    -
+      parent_uuid: 6fdb8aab-6893-414d-bef6-ed19f03ad44e
+      slot: items
+      uuid: 8268d27e-0ec9-4643-8f18-2df921030495
+      component_id: sdc.bayberry.accordion-item
+      inputs:
+        icon: 'bayberry:briefcase'
+        title: 'Losing a job, finding work, or getting hurt at work'
+        subtitle: 'Department of Labor and Training (DLT)'
+        heading_level: h3
+    -
+      parent_uuid: 8268d27e-0ec9-4643-8f18-2df921030495
+      slot: content
+      uuid: b5331376-40ae-4a8b-b558-da728945ee1d
+      component_id: sdc.bayberry.text
+      inputs:
+        text: '<ul><li><a href="https://dlt.ri.gov/">Department of Labor and Training</a></li><li><a href="https://dltweb.dlt.ri.gov/uipua/">File an unemployment claim</a></li><li><a href="https://dlt.ri.gov/ui/reportfraud/">Report unemployment fraud</a></li><li><a href="https://dlt.ri.gov/1099/">Download a 1099-G</a></li><li><a href="https://dlt.ri.gov/tdi/">TDI / TCI</a></li><li><a href="https://dlt.ri.gov/wc/">Workers'' compensation</a></li><li><a href="https://dlt.ri.gov/forms/">Find a DLT form</a></li></ul>'
+    -
+      parent_uuid: 6fdb8aab-6893-414d-bef6-ed19f03ad44e
+      slot: items
+      uuid: 5a7841f0-b6d1-44b7-a32b-55626ddab47d
+      component_id: sdc.bayberry.accordion-item
+      inputs:
+        icon: 'bayberry:store'
+        title: 'Starting or growing a business'
+        subtitle: 'RI Commerce, Department of State, Division of Taxation'
+        heading_level: h3
+    -
+      parent_uuid: 5a7841f0-b6d1-44b7-a32b-55626ddab47d
+      slot: content
+      uuid: d4c85a11-bd72-41ee-a482-4d9e4b8de6e7
+      component_id: sdc.bayberry.text
+      inputs:
+        text: '<ul><li><a href="https://www.ri.gov/SOS/businessassistant/">Not sure where to start? RI Business Assistant checklist</a></li><li><a href="https://www.sos.ri.gov/divisions/business-services/ri-business/start-your-rhode-island-business">Register your business (Department of State)</a></li><li><a href="https://tax.ri.gov/online-services/register-your-business-online">Register for state taxes and a sales permit (Division of Taxation)</a></li><li><a href="https://commerceri.com/your-business-advisor/">Talk to a free business advisor (RI Commerce)</a></li><li><a href="https://commerceri.com/business-assistance/programs-services/">Find grants, loans and tax credits (RI Commerce)</a></li><li><a href="https://web.uri.edu/risbdc/">Get free one-on-one coaching (RI Small Business Development Center)</a></li><li><a href="https://openarestaurant.commerceri.com/en/">Opening a restaurant? Step-by-step guide (RI Commerce)</a></li><li><a href="https://riapex.org/">Sell to the government (APEX Accelerator)</a></li></ul>'
+    -
+      parent_uuid: 6fdb8aab-6893-414d-bef6-ed19f03ad44e
+      slot: items
+      uuid: faa0b720-1675-405e-8a66-8a0b34c73128
+      component_id: sdc.bayberry.accordion-item
+      inputs:
+        icon: 'bayberry:car'
+        title: "Driver's licenses, plates and vehicles"
+        subtitle: 'Division of Motor Vehicles (DMV)'
+        heading_level: h3
+    -
+      parent_uuid: faa0b720-1675-405e-8a66-8a0b34c73128
+      slot: content
+      uuid: 03e7dd5d-e48f-43fc-adca-1aa78021edc4
+      component_id: sdc.bayberry.text
+      inputs:
+        text: '<ul><li><a href="https://dmv.ri.gov/">Division of Motor Vehicles</a></li><li><a href="https://dmv.ri.gov/make-a-reservation">Make a reservation</a></li><li><a href="https://dmv.ri.gov/licenses/">Driver''s licenses</a></li><li><a href="https://dmv.ri.gov/forms/">Find a DMV form</a></li><li><a href="https://dmv.ri.gov/plates/overview/">License plates</a></li></ul>'
+    -
+      parent_uuid: 6fdb8aab-6893-414d-bef6-ed19f03ad44e
+      slot: items
+      uuid: 28221977-00ac-4cae-93f7-edeb39c67ced
+      component_id: sdc.bayberry.accordion-item
+      inputs:
+        icon: 'bayberry:home'
+        title: 'Finding a home, paying rent, or needing shelter'
+        subtitle: 'RI Housing and partners'
+        heading_level: h3
+    -
+      parent_uuid: 28221977-00ac-4cae-93f7-edeb39c67ced
+      slot: content
+      uuid: d9b73aa9-8fb0-4c0a-b89d-082a4f3ff261
+      component_id: sdc.bayberry.text
+      inputs:
+        text: '<ul><li><a href="http://www.rihomeless.org/">Homeless resources</a></li><li><a href="https://www.cesri.info/">Seeking shelter? RI CES</a></li><li><a href="https://www.rihousing.com/">RI Housing</a></li><li><a href="https://www.rihousing.com/public-housing-authorities/">Public housing authorities</a></li><li><a href="https://www.rihousing.com/renters/">Renters'' assistance</a></li><li><a href="https://www.rihousing.com/hafri/">Homeowners'' assistance</a></li><li><a href="https://www.rihousing.com/buyers/">Buying a home</a></li><li><a href="https://www.housingsearchri.org/">Find a home</a></li></ul>'
+    -
+      parent_uuid: 6fdb8aab-6893-414d-bef6-ed19f03ad44e
+      slot: items
+      uuid: e7fdca74-904d-4a9b-b58c-98a896045f08
+      component_id: sdc.bayberry.accordion-item
+      inputs:
+        icon: 'bayberry:family'
+        title: 'Getting or paying child support'
+        subtitle: 'Office of Child Support Services'
+        heading_level: h3
+    -
+      parent_uuid: e7fdca74-904d-4a9b-b58c-98a896045f08
+      slot: content
+      uuid: 66256c46-49ac-41ef-8aed-c4aaafeeaf72
+      component_id: sdc.bayberry.text
+      inputs:
+        text: '<ul><li><a href="https://ocss.ri.gov/">Office of Child Support Services</a></li><li><a href="https://ocss.ri.gov/apply-services">Apply for services</a></li></ul>'
+    -
+      parent_uuid: 6fdb8aab-6893-414d-bef6-ed19f03ad44e
+      slot: items
+      uuid: c6c3e788-e00a-41a4-99e7-c8122265fa27
+      component_id: sdc.bayberry.accordion-item
+      inputs:
+        icon: 'bayberry:sun'
+        title: 'Caring for an older Rhode Islander'
+        subtitle: 'Office of Healthy Aging'
+        heading_level: h3
+    -
+      parent_uuid: c6c3e788-e00a-41a4-99e7-c8122265fa27
+      slot: content
+      uuid: ec9da8d2-218e-4753-af64-b0e37ec2ac32
+      component_id: sdc.bayberry.text
+      inputs:
+        text: '<ul><li><a href="https://oha.ri.gov/">Office of Healthy Aging</a></li><li><a href="https://oha.ri.gov/digiAGE">DigiAGE technology help</a></li><li><a href="https://www.unitedwayri.org/get-help/2-1-1/">Get help: 211</a></li><li><a href="http://alliancebltc.org/">Alliance for Better Long Term Care</a></li></ul>'
+    -
+      parent_uuid: 6fdb8aab-6893-414d-bef6-ed19f03ad44e
+      slot: items
+      uuid: 538b3657-f03e-4e34-b5f0-a9c619b867ed
+      component_id: sdc.bayberry.accordion-item
+      inputs:
+        icon: 'bayberry:access'
+        title: 'Living and working with a disability'
+        subtitle: 'Office of Rehabilitation Services'
+        heading_level: h3
+    -
+      parent_uuid: 538b3657-f03e-4e34-b5f0-a9c619b867ed
+      slot: content
+      uuid: f641efbc-bb5c-4450-a225-d100d0ee1793
+      component_id: sdc.bayberry.text
+      inputs:
+        text: '<ul><li><a href="https://ors.ri.gov/">Office of Rehabilitation Services</a></li><li><a href="https://ors.ri.gov/resources/resource-links">ORS resources</a></li></ul>'
+    -
+      parent_uuid: 6fdb8aab-6893-414d-bef6-ed19f03ad44e
+      slot: items
+      uuid: b0c11025-8be9-4f8e-b475-a93be02cdad5
+      component_id: sdc.bayberry.accordion-item
+      inputs:
+        icon: 'bayberry:star'
+        title: 'Benefits for veterans and their families'
+        subtitle: 'Office of Veterans Services'
+        heading_level: h3
+    -
+      parent_uuid: b0c11025-8be9-4f8e-b475-a93be02cdad5
+      slot: content
+      uuid: d4daf9e1-5158-4ca3-8b93-2e039eb7698a
+      component_id: sdc.bayberry.text
+      inputs:
+        text: '<ul><li><a href="http://www.vets.ri.gov/">Office of Veterans Services</a></li></ul>'
+  path:
+    -
+      alias: /how-can-we-help
+      langcode: en
+  revision_translation_affected:
+    -
+      value: true

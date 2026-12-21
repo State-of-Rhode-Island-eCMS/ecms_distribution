@@ -1,0 +1,196 @@
+/*
+ * Surfaces: the color context for everything inside an element.
+ *
+ * Put data-surface="<name>" on an element and every semantic role below is
+ * redefined for its subtree. Components never take a color prop; they use the
+ * role utilities (bg-surface, text-heading, border-border, ...) and pick up
+ * whichever surface they sit on.
+ *
+ * This file is shared by every site. The roles point at primitives, and the
+ * site's palette (src/css/palettes/<name>.css) gives those primitives their
+ * hex values. The status colors, white and the tag come from colors.css and
+ * are the same on every site.
+ *
+ * Rules, checked by tests/tokens.test.mjs for every palette:
+ *   - Every surface defines every role, so a surface nested inside another
+ *     inherits nothing by accident.
+ *   - Every value is light-dark(<light>, <dark>), both primitives, so a role
+ *     can't have a light value and no dark one.
+ *   - Text, control and focus pairs meet WCAG 2.1 AA in both schemes.
+ *
+ * This file is the source for src/css/generated/surfaces.css; bayberry.css
+ * imports the generated copy, not this one. See scripts/surfaces-to-css.mjs.
+ *
+ * Color scheme: with no class on <html> the page follows the operating system.
+ * The User Settings menu forces one with html.light or html.dark.
+ */
+:root {
+  color-scheme: light dark;
+}
+
+:root.light {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
+/* default: the page. White in light mode. */
+:root,
+[data-surface="default"] {
+  --color-surface: light-dark(var(--bb-white), var(--bb-ink-900));
+  --color-on-surface: light-dark(var(--bb-ink-900), var(--bb-white));
+  --color-on-surface-muted: light-dark(var(--bb-neutral-600), var(--bb-neutral-200));
+  --color-heading: light-dark(var(--bb-primary-600), var(--bb-primary-300));
+  --color-link: light-dark(var(--bb-action-600), var(--bb-primary-300));
+  --color-link-hover: light-dark(var(--bb-primary-700), var(--bb-white));
+  --color-border: light-dark(var(--bb-neutral-200), var(--bb-ink-600));
+  --color-border-strong: light-dark(var(--bb-neutral-600), var(--bb-neutral-400));
+  --color-accent: light-dark(var(--bb-accent), var(--bb-accent));
+  --color-on-accent: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-action: light-dark(var(--bb-action-600), var(--bb-primary-300));
+  --color-on-action: light-dark(var(--bb-white), var(--bb-ink-900));
+  --color-action-hover: light-dark(var(--bb-ink-900), var(--bb-white));
+  --color-on-action-hover: light-dark(var(--bb-white), var(--bb-ink-900));
+  --color-focus-ring: light-dark(var(--bb-ink-900), var(--bb-white));
+  --color-focus-halo: light-dark(var(--bb-accent), var(--bb-primary-600));
+  --color-field: light-dark(var(--bb-white), var(--bb-ink-950));
+  --color-on-field: light-dark(var(--bb-ink-900), var(--bb-white));
+  --color-field-border: light-dark(var(--bb-neutral-600), var(--bb-neutral-400));
+  --color-status-open: light-dark(var(--bb-green-700), var(--bb-green-300));
+  --color-status-closed: light-dark(var(--bb-red-700), var(--bb-red-300));
+  --color-error: light-dark(var(--bb-red-700), var(--bb-red-300));
+  --color-tag: light-dark(var(--bb-mint-100), var(--bb-mint-100));
+  --color-on-tag: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-icon-disc: light-dark(var(--bb-accent), var(--bb-accent));
+  --color-on-icon-disc: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+}
+
+/* primary-light: a quiet band that sets a section apart. A pale tint in light mode. */
+[data-surface="primary-light"] {
+  --color-surface: light-dark(var(--bb-neutral-100), var(--bb-ink-800));
+  --color-on-surface: light-dark(var(--bb-ink-900), var(--bb-white));
+  --color-on-surface-muted: light-dark(var(--bb-neutral-600), var(--bb-neutral-200));
+  --color-heading: light-dark(var(--bb-primary-600), var(--bb-primary-300));
+  --color-link: light-dark(var(--bb-action-600), var(--bb-primary-300));
+  --color-link-hover: light-dark(var(--bb-primary-700), var(--bb-white));
+  --color-border: light-dark(var(--bb-neutral-300), var(--bb-ink-600));
+  --color-border-strong: light-dark(var(--bb-neutral-600), var(--bb-neutral-400));
+  --color-accent: light-dark(var(--bb-accent), var(--bb-accent));
+  --color-on-accent: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-action: light-dark(var(--bb-action-600), var(--bb-primary-300));
+  --color-on-action: light-dark(var(--bb-white), var(--bb-ink-900));
+  --color-action-hover: light-dark(var(--bb-ink-900), var(--bb-white));
+  --color-on-action-hover: light-dark(var(--bb-white), var(--bb-ink-900));
+  --color-focus-ring: light-dark(var(--bb-ink-900), var(--bb-white));
+  --color-focus-halo: light-dark(var(--bb-accent), var(--bb-primary-600));
+  --color-field: light-dark(var(--bb-white), var(--bb-ink-950));
+  --color-on-field: light-dark(var(--bb-ink-900), var(--bb-white));
+  --color-field-border: light-dark(var(--bb-neutral-600), var(--bb-neutral-400));
+  --color-status-open: light-dark(var(--bb-green-700), var(--bb-green-300));
+  --color-status-closed: light-dark(var(--bb-red-700), var(--bb-red-300));
+  --color-error: light-dark(var(--bb-red-700), var(--bb-red-300));
+  --color-tag: light-dark(var(--bb-mint-100), var(--bb-mint-100));
+  --color-on-tag: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-icon-disc: light-dark(var(--bb-accent), var(--bb-accent));
+  --color-on-icon-disc: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+}
+
+/* primary: the primary color of the page header, hero and page title. */
+[data-surface="primary"] {
+  --color-surface: light-dark(var(--bb-primary-600), var(--bb-primary-700));
+  --color-on-surface: light-dark(var(--bb-white), var(--bb-white));
+  --color-on-surface-muted: light-dark(var(--bb-neutral-100), var(--bb-neutral-100));
+  --color-heading: light-dark(var(--bb-white), var(--bb-white));
+  --color-link: light-dark(var(--bb-white), var(--bb-white));
+  --color-link-hover: light-dark(var(--bb-neutral-200), var(--bb-neutral-200));
+  --color-border: light-dark(var(--bb-primary-400), var(--bb-primary-400));
+  --color-border-strong: light-dark(var(--bb-white), var(--bb-white));
+  --color-accent: light-dark(var(--bb-accent), var(--bb-accent));
+  --color-on-accent: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-action: light-dark(var(--bb-action-light), var(--bb-action-light));
+  --color-on-action: light-dark(var(--bb-primary-600), var(--bb-primary-700));
+  --color-action-hover: light-dark(var(--bb-action-light-hover), var(--bb-action-light-hover));
+  --color-on-action-hover: light-dark(var(--bb-primary-700), var(--bb-primary-700));
+  --color-focus-ring: light-dark(var(--bb-white), var(--bb-white));
+  --color-focus-halo: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-field: light-dark(var(--bb-white), var(--bb-white));
+  --color-on-field: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-field-border: light-dark(var(--bb-white), var(--bb-white));
+  --color-status-open: light-dark(var(--bb-green-300), var(--bb-green-300));
+  --color-status-closed: light-dark(var(--bb-red-300), var(--bb-red-300));
+  --color-error: light-dark(var(--bb-red-300), var(--bb-red-300));
+  --color-tag: light-dark(var(--bb-mint-100), var(--bb-mint-100));
+  --color-on-tag: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-icon-disc: light-dark(var(--bb-accent), var(--bb-accent));
+  --color-on-icon-disc: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+}
+
+/* inverse: the dark ink of the page footer. */
+[data-surface="inverse"] {
+  --color-surface: light-dark(var(--bb-ink-900), var(--bb-ink-950));
+  --color-on-surface: light-dark(var(--bb-white), var(--bb-white));
+  --color-on-surface-muted: light-dark(var(--bb-neutral-200), var(--bb-neutral-200));
+  --color-heading: light-dark(var(--bb-white), var(--bb-white));
+  --color-link: light-dark(var(--bb-white), var(--bb-white));
+  --color-link-hover: light-dark(var(--bb-neutral-200), var(--bb-neutral-200));
+  --color-border: light-dark(var(--bb-ink-600), var(--bb-ink-600));
+  --color-border-strong: light-dark(var(--bb-neutral-400), var(--bb-neutral-400));
+  --color-accent: light-dark(var(--bb-accent), var(--bb-accent));
+  --color-on-accent: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-action: light-dark(var(--bb-secondary-500), var(--bb-secondary-500));
+  --color-on-action: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-action-hover: light-dark(var(--bb-secondary-200), var(--bb-secondary-200));
+  --color-on-action-hover: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-focus-ring: light-dark(var(--bb-white), var(--bb-white));
+  --color-focus-halo: light-dark(var(--bb-primary-600), var(--bb-primary-600));
+  --color-field: light-dark(var(--bb-white), var(--bb-white));
+  --color-on-field: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-field-border: light-dark(var(--bb-white), var(--bb-white));
+  --color-status-open: light-dark(var(--bb-green-300), var(--bb-green-300));
+  --color-status-closed: light-dark(var(--bb-red-300), var(--bb-red-300));
+  --color-error: light-dark(var(--bb-red-300), var(--bb-red-300));
+  --color-tag: light-dark(var(--bb-mint-100), var(--bb-mint-100));
+  --color-on-tag: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-icon-disc: light-dark(var(--bb-accent), var(--bb-accent));
+  --color-on-icon-disc: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+}
+
+/* official: the thin "Official State of Rhode Island website" top bar. */
+[data-surface="official"] {
+  --color-surface: light-dark(var(--bb-primary-800), var(--bb-ink-950));
+  --color-on-surface: light-dark(var(--bb-white), var(--bb-white));
+  --color-on-surface-muted: light-dark(var(--bb-neutral-200), var(--bb-neutral-200));
+  --color-heading: light-dark(var(--bb-white), var(--bb-white));
+  --color-link: light-dark(var(--bb-white), var(--bb-white));
+  --color-link-hover: light-dark(var(--bb-neutral-200), var(--bb-neutral-200));
+  --color-border: light-dark(var(--bb-ink-600), var(--bb-ink-600));
+  --color-border-strong: light-dark(var(--bb-neutral-400), var(--bb-neutral-400));
+  --color-accent: light-dark(var(--bb-accent), var(--bb-accent));
+  --color-on-accent: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-action: light-dark(var(--bb-white), var(--bb-white));
+  --color-on-action: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-action-hover: light-dark(var(--bb-neutral-200), var(--bb-neutral-200));
+  --color-on-action-hover: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-focus-ring: light-dark(var(--bb-white), var(--bb-white));
+  --color-focus-halo: light-dark(var(--bb-primary-600), var(--bb-primary-600));
+  --color-field: light-dark(var(--bb-white), var(--bb-white));
+  --color-on-field: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-field-border: light-dark(var(--bb-white), var(--bb-white));
+  --color-status-open: light-dark(var(--bb-green-300), var(--bb-green-300));
+  --color-status-closed: light-dark(var(--bb-red-300), var(--bb-red-300));
+  --color-error: light-dark(var(--bb-red-300), var(--bb-red-300));
+  --color-tag: light-dark(var(--bb-mint-100), var(--bb-mint-100));
+  --color-on-tag: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+  --color-icon-disc: light-dark(var(--bb-accent), var(--bb-accent));
+  --color-on-icon-disc: light-dark(var(--bb-ink-900), var(--bb-ink-900));
+}
+
+/* A surface paints itself, so nesting one inside another always resets both. */
+@layer base {
+  [data-surface] {
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+  }
+}

@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies: {  }
+id: text_h2_max
+path: text.h2-max
+type: dimension
+scopes:
+  ":root":
+    value: 2.0
+    unit: rem

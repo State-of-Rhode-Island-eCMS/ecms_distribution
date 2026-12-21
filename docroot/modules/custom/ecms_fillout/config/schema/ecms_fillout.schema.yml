@@ -1,0 +1,49 @@
+field.formatter.settings.fillout_embed:
+  type: mapping
+  label: 'Fillout embed formatter settings'
+  mapping:
+    height:
+      type: integer
+      label: 'Height in pixels'
+    extra_room:
+      type: integer
+      label: 'Extra space under the form in pixels'
+    dynamic_resize:
+      type: boolean
+      label: 'Resize to fit the form'
+    inherit_parameters:
+      type: boolean
+      label: 'Pass page URL parameters to the form'
+
+media.source.fillout:
+  type: media.source.field_aware
+  label: 'Fillout form media source configuration'
+
+block.settings.ecms_fillout_form:
+  type: block_settings
+  label: 'Fillout form block'
+  constraints:
+    FullyValidatable: ~
+  mapping:
+    media:
+      type: uuid
+      label: 'Fillout form media UUID'
+      nullable: true
+    height:
+      type: integer
+      label: 'Height in pixels'
+      constraints:
+        Range:
+          min: 0
+          max: 5000
+    extra_room:
+      type: integer
+      label: 'Extra space under the form in pixels'
+      constraints:
+        Range:
+          min: 0
+          max: 2000
+
+field.widget.settings.fillout_id:
+  type: field.widget.settings.string_textfield
+  label: 'Fillout form ID widget settings'

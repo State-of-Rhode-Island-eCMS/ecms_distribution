@@ -1,0 +1,21 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+id: news
+label: News
+type: 'canonical_entities:node'
+pattern: 'news/[node:title]'
+selection_criteria:
+  cdd8f4c4-283c-4d17-8c98-32a87c22bfb0:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      news: news
+    uuid: cdd8f4c4-283c-4d17-8c98-32a87c22bfb0
+selection_logic: and
+weight: 0
+relationships: {  }

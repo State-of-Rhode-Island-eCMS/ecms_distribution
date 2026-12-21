@@ -1,0 +1,36 @@
+name: "Governor site"
+description: "Everything the Office of the Governor site needs, applied after core's standard recipe."
+type: "Site"
+# Apply with DRUPAL_DEV_SITE_PATH set to the site's directory (for example
+# sites/governor). Core's recipe command ignores --uri, and without the
+# variable imported files land in sites/default/files.
+recipes:
+  # The roles and the shared eCMS profile settings. Paths are relative to the
+  # docroot.
+  - ../site-recipes/ecms_baseline
+  - ../site-recipes/bayberry_theme
+  - ../site-recipes/bayberry_media
+  - ../site-recipes/bayberry_canvas
+  - recipes/ecms_news
+  - recipes/ecms_office_hours
+  - bayberry_governor_office_hours
+  - ../site-recipes/bayberry_social
+  - bayberry_governor_page_template
+  - bayberry_governor_content
+config:
+  actions:
+    # The Governor's palette (src/css/palettes/governor.css), and its brand:
+    # the fonts and uppercase headings of the transition team's mockup.
+    bayberry.settings:
+      setBayberryBrand:
+        palette: governor
+        font_display: barlow_semi_condensed
+        font_body: montserrat
+        heading_case: uppercase
+        card_style: accent
+        icon_style: disc
+        footer_edge: none
+    # The office is in Providence. Office hours are shown in this time zone.
+    system.date:
+      simpleConfigUpdate:
+        timezone.default: America/New_York

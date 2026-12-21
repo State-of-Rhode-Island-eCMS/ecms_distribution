@@ -1,0 +1,25 @@
+{#
+/**
+ * @file
+ * Icon: a line icon, on a disc or plain. Decorative, so hidden from assistive technology.
+ *
+ * Props:
+ * - name: an icon in the "bayberry" icon pack (bayberry.icons.yml), which is
+ *   the files in assets/icons.
+ * - size: md | sm.
+ *
+ * The site's icon_style setting chooses between a disc and a plain icon; see
+ * icon.tailwind.css. Core's Icon API inlines the SVG, so its strokes take the
+ * surface's icon color. An unknown name renders an empty box.
+ */
+#}
+{% set size_classes = {
+  md: 'icon-md',
+  sm: 'icon-sm',
+} %}
+{% set icon_name = name|default('') %}
+{% if icon_name is not empty %}
+  <span{{ attributes.addClass('icon-mark', 'inline-flex', 'flex-none', 'items-center', 'justify-center', 'rounded-full', size_classes[size|default('md')]|default(size_classes.md)).setAttribute('aria-hidden', 'true').setAttribute('data-slot', 'icon') }}>
+    {{- icon('bayberry', icon_name) -}}
+  </span>
+{% endif %}

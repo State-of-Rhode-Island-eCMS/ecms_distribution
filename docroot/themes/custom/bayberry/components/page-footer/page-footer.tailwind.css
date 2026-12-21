@@ -1,0 +1,25 @@
+/*
+ * The decorative edge has its own band in normal flow, even when the footer
+ * follows arbitrary Canvas content. The site chooses its height (zero for
+ * none). Take the wave color from the footer before changing surfaces.
+ */
+@layer theme {
+  :root {
+    --footer-edge: 0px;
+  }
+}
+
+@layer components {
+  [data-slot="page-footer"] {
+    --wave-color: var(--color-border-strong);
+  }
+
+  [data-slot="footer-edge"]::before {
+    content: "";
+    display: block;
+    height: var(--footer-edge);
+    background-color: var(--wave-color);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 28'%3E%3Cpath d='M-1 25C16 25 18 4 36 4C45 4 50 9 49 14C46 10 40 10 38 14C35 21 46 25 65 25' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center bottom / auto 100% repeat-x;
+  }
+}
