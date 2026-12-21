@@ -2,9 +2,44 @@
 
 **PR 0 · December 21, 2026 · Distribution `3531836` · Profile checkout `89b08768`**
 
-This is the starting point for four experiments. The [Energy inventory](energy.md) records what visitors see on two public Quahog landing pages. The [Governor baseline](governor.md) records what must survive a Bayberry update. Implementation starts after the experiments and decision review.
+This is the starting point for four experiments. The [Energy inventory](energy.md) records what visitors see on two public Quahog landing pages. The [Governor baseline](governor.md) records what must survive a Bayberry update. The experiments are complete. [Where this stands](#where-this-stands) says what can start and how to resume.
 
 The proposed pilot uses one shared Canvas page template, `bayberry_default`. A site setting selects Simple or Standard navigation. Bayberry controls typography. Energy should retain its identity through its name, logo, imagery, palette and approved settings. Both landing pages should use Standard and remain editable without agency-specific code.
+
+## Where this stands
+
+**Paused December 21, 2026, before PR 1.** The four spikes are done and nothing has been implemented. PR 1 sets up an isolated Energy site and can start when work resumes. Each later PR waits only for the check it depends on.
+
+The sequence is PR 1 isolated site, 2a shared page template, 2b neutral component examples, 3 Scarborough palette, 4 navigation setting, 5 sidebar layouts, 6 remaining components and the Transportation page, and 7 an author building Renewable Energy independently.
+
+| Open check | Holds |
+| --- | --- |
+| Update an installed page template without losing local edits or drafts | PR 2a merge |
+| Publishing, alias and menu responsibilities | Any permission change in PR 2a |
+| One agency contact shown in two places, edited by Site Admin in Canvas | Checked in PR 2a on the real template |
+| Design approval of color, typography and both navigation styles | PR 3 |
+| Simple and Standard navigation from one menu | Checked in PR 4 on the real template |
+| Design approval of the introduction and layouts, and the editorial decision on the gallery | PR 6 |
+
+### What the spikes and audit found
+
+Tested on Canvas 1.14.2.
+
+- **Opening an outdated page creates a draft.** Canvas updates components to their active version when an editor opens a page or template, then saves a draft even without an edit. A template update has to tell these drafts from real ones. Compare the draft with the published tree after applying the same version update in memory.
+- **Saving a changed template from code discards its draft.** This is intended Canvas behavior.
+- **Never remove or rename a prop that saved content uses.** Canvas drops the saved value when the page is next opened.
+- **Block placements have no automatic version update.** Update them explicitly in installed templates.
+- **`dr canvas:doctor` covers part of the checking PR 1 needs.** Run it in CI with named checks.
+
+### When work resumes
+
+1. Bring `bayberry-phase-2` up to date with `master`.
+2. Read the [Canvas release notes](https://www.drupal.org/project/canvas/releases) since 1.14.2. If the version has changed, repeat the findings above on a disposable copy before relying on them. Then hold that version for the pilot.
+3. Check three upstream issues that affect the plan: [drafts moving into Workspaces](https://git.drupalcode.org/project/canvas/-/work_items/3592187), [recipes without version pins](https://git.drupalcode.org/project/canvas/-/work_items/3571366) and [pages whose drafts cannot be published](https://git.drupalcode.org/project/canvas/-/work_items/3592147).
+4. Compare the Governor site with the [baseline](governor.md). If its content, brand or component versions have changed, capture it again.
+5. Recheck both Energy pages against the [inventory](energy.md), especially the gallery and the event promotion.
+6. Ask design, editorial and backend for any decision still open in the table above.
+7. Start PR 1 on `bayberry-agency-foundation`, branched from `bayberry-phase-2`.
 
 ## What the baseline changes
 
@@ -40,4 +75,4 @@ The [Canvas recipe](../../../site-recipes/bayberry_canvas/recipe.yml) grants pub
 
 The December 21 capture used logged-out sessions, 1440 × 900 and 390 × 844 CSS pixels, device pixel ratio 1, light and dark schemes, and default font size, line spacing and word spacing (1, 1, 0). The evidence set contains eight full-page Energy images, sixteen full-page Governor images and two open mobile menu views. Capture metadata includes the URL, time, viewport, scheme and text settings. Store these files outside Git.
 
-For each spike, record the question, starting commit, test case, observed result, evidence location, decision, limitations and affected PRs. Review the four records together. Resolve any blocker to safe updates, reusable agency data, single-template navigation or accessible design before PR 1. Assign an owner and target PR to each remaining issue.
+For each spike, record the question, starting commit, test case, observed result, evidence location, decision, limitations and affected PRs. Review the four records together. Resolve each blocker before the PR it holds, as listed in [Where this stands](#where-this-stands). Assign an owner and target PR to each remaining issue.
