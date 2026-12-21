@@ -72,7 +72,7 @@
         "rhodeislandecms/ecms_gtranslate": "^1.0",
         "rhodeislandecms/ecms_news": "^1.0",
         "rhodeislandecms/ecms_office_hours": "^1.0",
-        "rhodeislandecms/ecms_profile": "2.0.15",
+        "rhodeislandecms/ecms_profile": "2.0.16",
         "rhodeislandecms/ecms_sso": "^1.0",
         "wikimedia/composer-merge-plugin": "^2.0.1"
     },
@@ -96,6 +96,13 @@
             "symfony/runtime": true,
             "tbachert/spi": true,
             "wikimedia/composer-merge-plugin": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-bwjr-ntkx-rszd": "libphonenumber findNumbers() is unused; address_phonenumber pins ^8.4."
+                }
+            }
         },
         "sort-packages": true,
         "process-timeout": 0
