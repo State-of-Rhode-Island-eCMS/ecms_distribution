@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "35f4a864594439e0954e6731b551d233",
+    "content-hash": "ad5fc504b6dc108dc5efb3607042c35d",
     "packages": [
         {
             "name": "acquia/http-hmac-php",
@@ -18267,11 +18267,11 @@
         },
         {
             "name": "rhodeislandecms/ecms_profile",
-            "version": "dev-rc/2.0.15",
+            "version": "2.0.15",
             "source": {
                 "type": "git",
                 "url": "git@github.com:State-of-Rhode-Island-eCMS/ecms_profile.git",
-                "reference": "89b08768c22e8b44227a32f87b8d3a2db745f2b5"
+                "reference": "78c85ed89bc1ef33c0bb844250497610c9af7990"
             },
             "require": {
                 "composer/installers": "^1.9 || ^2.0",
@@ -18471,7 +18471,7 @@
                 }
             ],
             "description": "Drupal installation profile for the State of Rhode Island's eCMS system",
-            "time": "2026-12-18T20:33:47+00:00"
+            "time": "2026-12-21T19:14:19+00:00"
         },
         {
             "name": "rhodeislandecms/ecms_sso",
@@ -27936,8 +27936,7 @@
     "stability-flags": {
         "drupal/config_update": 15,
         "drupal/feeds": 10,
-        "drupal/jsonapi_extras": 20,
-        "rhodeislandecms/ecms_profile": 20
+        "drupal/jsonapi_extras": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

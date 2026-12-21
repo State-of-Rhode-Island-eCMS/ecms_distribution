@@ -72,7 +72,7 @@
         "rhodeislandecms/ecms_gtranslate": "^1.0",
         "rhodeislandecms/ecms_news": "^1.0",
         "rhodeislandecms/ecms_office_hours": "^1.0",
-        "rhodeislandecms/ecms_profile": "dev-rc/2.0.15",
+        "rhodeislandecms/ecms_profile": "2.0.15",
         "rhodeislandecms/ecms_sso": "^1.0",
         "wikimedia/composer-merge-plugin": "^2.0.1"
     },
