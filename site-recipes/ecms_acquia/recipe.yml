@@ -1,0 +1,25 @@
+name: 'eCMS Acquia hosting'
+description: 'Acquia Connector, Purge, syslog, and page caching for sites on Acquia Site Factory.'
+type: 'Site'
+install:
+  - acquia_connector
+  - acquia_purge
+  - purge
+  - purge_drush
+  - purge_processor_cron
+  - purge_processor_lateruntime
+  - purge_queuer_coretags
+  - purge_ui
+  - syslog
+config:
+  # The config directory holds the purger and log channels of the ecms_profile
+  # ecms_acquia recipe.
+  strict: false
+  actions:
+    # Pages stay in Varnish for one year. Acquia Purge clears them when their
+    # content changes.
+    system.performance:
+      simpleConfigUpdate:
+        cache.page.max_age: 31536000
+        css.preprocess: true
+        js.preprocess: true
