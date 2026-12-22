@@ -5,8 +5,9 @@
 #   1. Install the site and run the Site Factory post-install hooks. Check
 #      that user 1 is blocked and the site email is set. Check the eCMS
 #      baseline: roles, meta tags, automated logout, password policy and
-#      Security Kit. Check the default Bayberry recipes: theme, media,
-#      Canvas and the Social media menu.
+#      Security Kit. Check the Acquia hosting modules and page caching.
+#      Check the default Bayberry recipes: theme, media, Canvas and the
+#      Social media menu.
 #   2. Check that Project Browser lists only the eCMS recipes.
 #   3. Apply ecms_fillout_media, ecms_gtranslate, ecms_office_hours,
 #      ecms_sso, ecms_analytics and ecms_news through Project Browser.
@@ -202,6 +203,17 @@ assert_eq "90:0" \
 assert_eq "1:same-origin" \
   "$("${drush[@]}" php:eval '$c = \Drupal::config("seckit.settings"); echo (int) $c->get("seckit_ssl.hsts") . ":" . $c->get("seckit_various.coop_policy");')" \
   "Security Kit sends HSTS and the same-origin COOP header"
+
+echo "# Acquia hosting"
+for module in acquia_connector acquia_purge purge purge_drush purge_processor_cron purge_processor_lateruntime purge_queuer_coretags purge_ui syslog; do
+  assert_eq "1" "$(module_enabled "$module")" "$module is enabled"
+done
+assert_eq "acquia_purge" \
+  "$("${drush[@]}" php:eval 'echo implode(",", array_column(\Drupal::config("purge.plugins")->get("purgers") ?? [], "plugin_id"));')" \
+  "Acquia Purge is the only purger"
+assert_eq "31536000:1:1" \
+  "$("${drush[@]}" php:eval '$c = \Drupal::configFactory()->getEditable("system.performance"); echo $c->get("cache.page.max_age") . ":" . (int) $c->get("css.preprocess") . ":" . (int) $c->get("js.preprocess");')" \
+  "pages are cached for one year with CSS and JS aggregation"
 
 echo "# Project Browser catalog"
 assert_eq "ecms_analytics,ecms_fillout_media,ecms_gtranslate,ecms_news,ecms_office_hours,ecms_sso" "$(catalog)" "Project Browser lists only the eCMS recipes"
